@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { readFile } from 'node:fs/promises';
 import { config } from '../config.js';
 import { CompleteLoadHistory, InsertLoadHistory, newId } from '../atoms/LoadHistoryAtoms.js';
-import { GovernedHttpClient } from '../atoms/GovernedHttpClient.js';
+import { GovernedHttpClient, RedactCredentialedUri } from '../atoms/GovernedHttpClient.js';
 import { psaStore } from '../psa/filesystemPsa.js';
 import { SafeObjectSegment, IsoDateOrNull } from '../adapters/operationalPublicSources.js';
 import { NormalizeOrgName } from '../atoms/OrgNameMatching.js';
@@ -23,6 +23,39 @@ type OwnershipRow = {
   associationDate: string | null;
   entityTypeFlags: Record<string, boolean>;
 };
+
+type OwnershipInput = Record<string, unknown>;
+type MatchedOwnership = { ccn: string; state: string; facilityName: string; row: OwnershipRow };
+type FacilityUniverse = Map<string, { ccn: string; state: string; facilityType: FacilityType; facilityName: string }>;
+type ArchivedOwnershipSource = { objectKey: string; contentHash: string; byteLength: number };
+type OwnershipStage = {
+  facilityType: FacilityType;
+  publisherUri: string;
+  sourceLabel: 'publisher fetch' | 'governed PSA replay';
+  publisherRowCount: number;
+  matchedFacilities: number;
+  matched: MatchedOwnership[];
+  object: ArchivedOwnershipSource;
+  loadHistoryId: string;
+};
+const INITIAL_OWNERSHIP_STAGE: OwnershipStage = {
+  facilityType: 'hospital', publisherUri: '', sourceLabel: 'publisher fetch', publisherRowCount: 0,
+  matchedFacilities: 0, matched: [], object: { objectKey: '', contentHash: '', byteLength: 0 }, loadHistoryId: '',
+};
+type OwnershipSourceAccess = {
+  fetchPage(uri: string): Promise<OwnershipInput[]>;
+  readCached(path: string): Promise<string>;
+  retain(objectKey: string, bytes: Buffer): Promise<ArchivedOwnershipSource>;
+};
+
+function CreateOwnershipSourceAccess(): OwnershipSourceAccess {
+  const http = new GovernedHttpClient({ requestCeiling: 60 });
+  return {
+    fetchPage: async uri => (await http.FetchJson<OwnershipInput[]>(uri)).json,
+    readCached: path => readFile(path, 'utf8'),
+    retain: (objectKey, bytes) => psaStore.PutObject(objectKey, bytes),
+  };
+}
 
 const shown = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
@@ -59,32 +92,42 @@ export class RetrieveAndLoadOwnershipNetwork {
   ChainCount = 0;
   MetricCount = 0;
   MatchedFacilityCount = 0;
-  private client_ = new GovernedHttpClient({ requestCeiling: 60 });
+  private OwnershipSources: OwnershipStage[] = [];
+  private OwnershipSource = INITIAL_OWNERSHIP_STAGE;
+  private StoredOwnershipInterestCount = 0;
+  private CachedOwnershipFiles: Partial<Record<FacilityType, string>> = {};
+  private OwnershipUniverse: FacilityUniverse = new Map();
 
-  constructor(private client: pg.PoolClient) {}
+  constructor(private readonly client: pg.PoolClient, private readonly SourceAccess = CreateOwnershipSourceAccess()) {}
 
   private async fetchAllPages(uri: string): Promise<Array<Record<string, unknown>>> {
     const pageSize = 6500;
-    const out: Array<Record<string, unknown>> = [];
+    const out: OwnershipInput[] = [];
     for (let offset = 0, page = 1; page <= 20; offset += pageSize, page += 1) {
       const params = new URLSearchParams({ size: String(pageSize), offset: String(offset) });
-      const { json } = await this.client_.FetchJson<Array<Record<string, unknown>>>(`${uri}?${params.toString()}`);
-      out.push(...json);
-      if (json.length < pageSize) break;
+      const records = await this.SourceAccess.fetchPage(`${uri}?${params.toString()}`);
+      if (!Array.isArray(records) || records.some(row => row === null || typeof row !== 'object' || Array.isArray(row))) {
+        throw new Error('CMS ownership returned invalid records.');
+      }
+      out.push(...records);
+      if (records.length < pageSize) return out;
     }
-    return out;
+    throw new Error('CMS ownership reached its page ceiling before the end of the publisher file.');
   }
 
-  private async loadFacilityUniverse(): Promise<Map<string, { ccn: string; state: string; facilityType: FacilityType; facilityName: string }>> {
+  private async ReadOwnershipFacilityUniverse() {
+    if (!this.OwnershipSnapshotLockIsHeld || !this.HcrisSnapshotId) return;
     const rows = await this.client.query<{ ccn: string; facility_type: FacilityType; state_code: string; facility_name: string }>(
-      `SELECT DISTINCT ccn, facility_type, state_code, facility_name FROM bw_dso.dso_facility_cost_report WHERE load_class='REAL'`,
+      `SELECT DISTINCT ccn, facility_type, state_code, facility_name FROM bw_dso.dso_facility_cost_report
+       WHERE load_class='REAL' AND load_history_id=$1`,
+      [this.HcrisSnapshotId],
     );
-    const map = new Map<string, { ccn: string; state: string; facilityType: FacilityType; facilityName: string }>();
+    this.OwnershipUniverse = new Map();
     for (const row of rows.rows) {
       const key = `${row.facility_type}|${NormalizeOrgName(row.facility_name)}`;
-      if (!map.has(key)) map.set(key, { ccn: row.ccn, state: row.state_code, facilityType: row.facility_type, facilityName: row.facility_name });
+      if (!this.OwnershipUniverse.has(key)) this.OwnershipUniverse.set(key, { ccn: row.ccn, state: row.state_code, facilityType: row.facility_type, facilityName: row.facility_name });
     }
-    return map;
+    if (!this.OwnershipUniverse.size) throw new Error('OFR-05 requires its succeeded HCRIS facility snapshot.');
   }
 
   private parseRow(raw: Record<string, unknown>): OwnershipRow {
@@ -102,7 +145,9 @@ export class RetrieveAndLoadOwnershipNetwork {
     };
   }
 
-  private async writeOwnershipRows(facilityType: FacilityType, matched: Array<{ ccn: string; state: string; facilityName: string; row: OwnershipRow }>, fromSysId: string, loadHistoryId: string) {
+  private async writeOwnershipRows(facilityType: FacilityType, matched: MatchedOwnership[], fromSysId: string, loadHistoryId: string) {
+    if (!this.OwnershipSnapshotLockIsHeld || !matched.length) return 0;
+    let written = 0;
     const BATCH = 300;
     const COLUMNS_PER_ROW = 10;
     for (let i = 0; i < matched.length; i += BATCH) {
@@ -116,15 +161,18 @@ export class RetrieveAndLoadOwnershipNetwork {
         );
         return `($${base + 1},$${base + 2},$${base + 3},$${base + 4},$${base + 5},$${base + 6},$${base + 7},$${base + 8},$${base + 9}::date,$${base + 10}::jsonb,'${fromSysId}','REAL','${loadHistoryId}')`;
       });
-      await this.client.query(
+      const inserted = await this.client.query(
         `INSERT INTO bw_dso.dso_ownership_interest
          (ccn,facility_type,state_code,facility_name,owner_type,owner_organization_name,role_text,percentage_ownership,association_date,entity_type_flags,from_sys_id,load_class,load_history_id)
          VALUES ${placeholders.join(',')}
          ON CONFLICT (ccn, facility_type, owner_organization_name, role_text, association_date, load_class, load_history_id) DO NOTHING`,
         values,
       );
+      written += inserted.rowCount ?? 0;
     }
-    this.OwnershipRowCount += matched.length;
+    if (written === 0) throw new Error(`No ${facilityType} ownership interests could be stored.`);
+    this.OwnershipRowCount += written;
+    return written;
   }
 
   private async addMetric(state: string, fromSysId: string, loadHistoryId: string, metricId: string, label: string, value: number, display: string, unit: string) {
@@ -169,7 +217,7 @@ export class RetrieveAndLoadOwnershipNetwork {
   }
 
   private async BeginOwnershipChainSnapshot() {
-    // ADR-003 T1/A1/L1/R1. Only related ownership chains are replaced.
+    // architecture-record: T1 A1 L1 R1 ADR-003
     await this.client.query('BEGIN');
     this.OwnershipTransactionIsOpen = true;
   }
@@ -234,12 +282,14 @@ export class RetrieveAndLoadOwnershipNetwork {
     if (!this.OwnershipSnapshotLockIsHeld) return;
     await this.client.query('COMMIT');
     this.OwnershipTransactionIsOpen = false;
+    this.OwnershipSnapshotLockIsHeld = false;
   }
 
   private async RollBackOwnershipChainSnapshot() {
     if (!this.OwnershipTransactionIsOpen) return;
     await this.client.query('ROLLBACK');
     this.OwnershipTransactionIsOpen = false;
+    this.OwnershipSnapshotLockIsHeld = false;
   }
 
   private OwnershipChainState = '';
@@ -334,79 +384,166 @@ export class RetrieveAndLoadOwnershipNetwork {
   async Run(cachedFiles?: Partial<Record<FacilityType, string>>) {
     if (this.Status !== 'INITIAL') return;
     this.Status = 'RUNNING';
-    const spec = { requestId: OWNERSHIP_REQUEST, fromSysId: OWNERSHIP_SYSTEM };
+    this.CachedOwnershipFiles = cachedFiles ?? {};
     try {
-      const universe = await this.loadFacilityUniverse();
-      if (!universe.size) throw new Error('OFR-05 requires OFR-04 dso_facility_cost_report to be loaded first');
-
-      await this.client.query(`DELETE FROM bw_dso.dso_ownership_interest WHERE load_class='REAL'`);
-      await this.client.query(`DELETE FROM bw_dso.dso_ownership_chain_rollup WHERE load_class='REAL'`);
-      await this.client.query(`DELETE FROM bw_cube.cube_ownership_metric WHERE load_class='REAL'`);
-
-      for (const [facilityType, uri] of [['hospital', config.cmsOwnershipHospitalUri], ['snf', config.cmsOwnershipSnfUri]] as const) {
-        const cachedPath = cachedFiles?.[facilityType];
-        const id = newId('LH-OWNERSHIP');
-        await InsertLoadHistory(this.client, {
-          load_history_id: id, data_request_id: spec.requestId, started_at: new Date(),
-          source_uri: cachedPath ? `${uri} (facilityType=${facilityType}; governed PSA replay)` : `${uri} (facilityType=${facilityType})`, load_class: 'REAL',
-        });
-        try {
-          const raw = cachedPath
-            ? JSON.parse(await readFile(cachedPath, 'utf8')) as Array<Record<string, unknown>>
-            : await this.fetchAllPages(uri);
-          const bytes = Buffer.from(JSON.stringify(raw));
-          const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const key = `psa/CMS_OWNERSHIP/REAL/${stamp}/${SafeObjectSegment(facilityType)}-all-owners.json`;
-          await psaStore.EnsureRootReady();
-          const object = await psaStore.PutObject(key, bytes);
-          await this.client.query(
-            `INSERT INTO bw_psa_meta.object_index (object_key,from_sys_id,load_history_id,load_class,content_hash,byte_length)
-             VALUES ($1,$2,$3,'REAL',$4,$5)`,
-            [key, spec.fromSysId, id, object.contentHash, object.byteLength],
-          );
-
-          const matched: Array<{ ccn: string; state: string; facilityName: string; row: OwnershipRow }> = [];
-          const matchedFacilities = new Set<string>();
-          for (const rawRow of raw) {
-            const parsed = this.parseRow(rawRow);
-            if (!parsed.facilityNameRaw) continue;
-            const key2 = `${facilityType}|${NormalizeOrgName(parsed.facilityNameRaw)}`;
-            const facility = universe.get(key2);
-            if (!facility) continue;
-            matched.push({ ccn: facility.ccn, state: facility.state, facilityName: facility.facilityName, row: parsed });
-            matchedFacilities.add(facility.ccn);
-          }
-          this.MatchedFacilityCount += matchedFacilities.size;
-          await this.writeOwnershipRows(facilityType, matched, spec.fromSysId, id);
-          await CompleteLoadHistory(this.client, id, {
-            status: 'SUCCEEDED', row_count: matched.length, content_hash: object.contentHash,
-            as_of_date: new Date().toISOString().slice(0, 10),
-            notes: `${raw.length} national ${facilityType} ownership rows ${cachedPath ? 'replayed from governed PSA' : 'fetched'}; ${matched.length} matched to ${matchedFacilities.size} KY/FL facilities by exact normalized facility name.`,
-          });
-        } catch (error) {
-          await CompleteLoadHistory(this.client, id, { status: 'FAILED', notes: error instanceof Error ? error.message : String(error) });
-          throw error;
-        }
-      }
-
-      const metricLoadHistoryId = newId('LH-OWNERSHIP-METRICS');
-      await InsertLoadHistory(this.client, {
-        load_history_id: metricLoadHistoryId, data_request_id: spec.requestId, started_at: new Date(),
-        source_uri: 'CMS ownership PUFs — computed chain rollups and metrics', load_class: 'REAL',
-      });
+      this.RequireCompleteCachedFilePair();
+      await this.BeginOwnershipChainSnapshot();
+      await this.AcquireOwnershipChainSnapshot();
+      await this.ReadHcrisChainSourceSnapshot();
+      await this.ReadOwnershipFacilityUniverse();
+      await this.StageOwnershipInputs();
+      await this.ClearPreviousOwnershipInterests();
+      await this.ClearPreviousOwnershipChains();
+      await this.ClearPreviousOwnershipMetrics();
+      await this.WriteStagedOwnershipSources();
+      await this.OpenOwnershipMetricsLoad();
       for (const state of config.ofrStates) {
-        await this.computeChainsAndMetrics(state, spec.fromSysId, metricLoadHistoryId);
+        await this.computeChainsAndMetrics(state, OWNERSHIP_SYSTEM, this.ChainLoadHistoryId);
       }
-      await CompleteLoadHistory(this.client, metricLoadHistoryId, {
-        status: 'SUCCEEDED', row_count: this.MetricCount, as_of_date: new Date().toISOString().slice(0, 10),
-        notes: `${this.ChainCount} multi-facility ownership chains and ${this.MetricCount} metrics computed.`,
-      });
-
+      await this.CompleteOwnershipMetricsLoad();
+      await this.CommitOwnershipChainSnapshot();
       this.Status = 'SUCCEEDED';
     } catch (error) {
+      await this.RollBackOwnershipChainSnapshot();
       this.Status = 'FAILED';
-      this.ErrorMessage = error instanceof Error ? error.message : String(error);
+      this.ErrorMessage = RedactCredentialedUri(error instanceof Error ? error.message : String(error));
     }
+  }
+
+  private RequireCompleteCachedFilePair() {
+    if (Boolean(this.CachedOwnershipFiles.hospital) !== Boolean(this.CachedOwnershipFiles.snf)) {
+      throw new Error('Cached CMS ownership replay requires both hospital and nursing facility files.');
+    }
+  }
+
+  private async StageOwnershipInputs() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    this.OwnershipSources = [];
+    for (const [facilityType, publisherUri] of [
+      ['hospital', config.cmsOwnershipHospitalUri], ['snf', config.cmsOwnershipSnfUri],
+    ] as const) {
+      const cachedPath = this.CachedOwnershipFiles[facilityType];
+      const source = cachedPath
+        ? await this.ReadCachedOwnershipSource(facilityType, cachedPath)
+        : await this.fetchAllPages(publisherUri);
+      const matched = this.MatchOwnershipInterests(facilityType, source);
+      if (!config.ofrStates.every(state => matched.some(row => row.state === state))) {
+        throw new Error(`The ${facilityType} ownership file did not match facilities in both Kentucky and Florida.`);
+      }
+      const loadHistoryId = newId('LH-OWNERSHIP');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const object = await this.SourceAccess.retain(
+        `psa/CMS_OWNERSHIP/REAL/${stamp}-${loadHistoryId}/${SafeObjectSegment(facilityType)}-all-owners.json`,
+        Buffer.from(JSON.stringify(source)),
+      );
+      this.OwnershipSources.push({
+        facilityType, publisherUri, sourceLabel: cachedPath ? 'governed PSA replay' : 'publisher fetch',
+        publisherRowCount: source.length,
+        matchedFacilities: new Set(matched.map(row => `${row.state}/${row.ccn}`)).size, matched, object, loadHistoryId,
+      });
+    }
+  }
+
+  private async ReadCachedOwnershipSource(facilityType: FacilityType, filePath: string) {
+    const bytes = await this.SourceAccess.readCached(filePath);
+    try {
+      const source: unknown = JSON.parse(bytes);
+      if (!Array.isArray(source) || source.some(row => row === null || typeof row !== 'object' || Array.isArray(row))) {
+        throw new Error();
+      }
+      return source as OwnershipInput[];
+    } catch {
+      throw new Error(`The retained ${facilityType} ownership file does not contain valid CMS records.`);
+    }
+  }
+
+  private MatchOwnershipInterests(facilityType: FacilityType, source: OwnershipInput[]) {
+    const matched: MatchedOwnership[] = [];
+    for (const raw of source) {
+      const row = this.parseRow(raw);
+      if (!row.facilityNameRaw) continue;
+      const facility = this.OwnershipUniverse.get(`${facilityType}|${NormalizeOrgName(row.facilityNameRaw)}`);
+      if (facility) matched.push({ ccn: facility.ccn, state: facility.state, facilityName: facility.facilityName, row });
+    }
+    return matched;
+  }
+
+  private async ClearPreviousOwnershipInterests() {
+    if (!this.OwnershipSnapshotLockIsHeld || this.OwnershipSources.length !== 2) return;
+    await this.client.query(`DELETE FROM bw_dso.dso_ownership_interest WHERE load_class='REAL'`);
+  }
+
+  private async ClearPreviousOwnershipMetrics() {
+    if (!this.OwnershipSnapshotLockIsHeld || this.OwnershipSources.length !== 2) return;
+    await this.client.query(`DELETE FROM bw_cube.cube_ownership_metric WHERE load_class='REAL'`);
+  }
+
+  private async WriteStagedOwnershipSources() {
+    if (!this.OwnershipSnapshotLockIsHeld || this.OwnershipSources.length !== 2) return;
+    for (this.OwnershipSource of this.OwnershipSources) {
+      await this.OpenStagedOwnershipSourceLoad();
+      await this.IndexStagedOwnershipSource();
+      await this.StoreStagedOwnershipInterests();
+      await this.CompleteStagedOwnershipSourceLoad();
+      this.RecordCompletedOwnershipSource();
+    }
+  }
+
+  private async OpenStagedOwnershipSourceLoad() {
+    if (!this.OwnershipSnapshotLockIsHeld || !this.OwnershipSource.loadHistoryId) return;
+    await InsertLoadHistory(this.client, {
+      load_history_id: this.OwnershipSource.loadHistoryId, data_request_id: OWNERSHIP_REQUEST, started_at: new Date(),
+      source_uri: `${this.OwnershipSource.publisherUri} (facilityType=${this.OwnershipSource.facilityType}; ${this.OwnershipSource.sourceLabel})`,
+      load_class: 'REAL',
+    });
+  }
+
+  private async IndexStagedOwnershipSource() {
+    if (!this.OwnershipSnapshotLockIsHeld || !this.OwnershipSource.object.objectKey) return;
+    await this.client.query(
+      `INSERT INTO bw_psa_meta.object_index (object_key,from_sys_id,load_history_id,load_class,content_hash,byte_length)
+       VALUES ($1,$2,$3,'REAL',$4,$5)`,
+      [this.OwnershipSource.object.objectKey, OWNERSHIP_SYSTEM, this.OwnershipSource.loadHistoryId,
+        this.OwnershipSource.object.contentHash, this.OwnershipSource.object.byteLength],
+    );
+  }
+
+  private async StoreStagedOwnershipInterests() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    this.StoredOwnershipInterestCount = await this.writeOwnershipRows(
+      this.OwnershipSource.facilityType, this.OwnershipSource.matched, OWNERSHIP_SYSTEM, this.OwnershipSource.loadHistoryId,
+    );
+  }
+
+  private async CompleteStagedOwnershipSourceLoad() {
+    if (!this.OwnershipSnapshotLockIsHeld || this.StoredOwnershipInterestCount === 0) return;
+    await CompleteLoadHistory(this.client, this.OwnershipSource.loadHistoryId, {
+      status: 'SUCCEEDED', row_count: this.StoredOwnershipInterestCount, content_hash: this.OwnershipSource.object.contentHash,
+      as_of_date: new Date().toISOString().slice(0, 10),
+      notes: `${this.OwnershipSource.publisherRowCount} national rows via ${this.OwnershipSource.sourceLabel}; ${this.StoredOwnershipInterestCount} interests stored for ${this.OwnershipSource.matchedFacilities} KY/FL facilities.`,
+    });
+  }
+
+  private RecordCompletedOwnershipSource() {
+    this.OwnershipSourceLoadIds.push(this.OwnershipSource.loadHistoryId);
+    this.MatchedFacilityCount += this.OwnershipSource.matchedFacilities;
+  }
+
+  private async OpenOwnershipMetricsLoad() {
+    if (!this.OwnershipSnapshotLockIsHeld || this.OwnershipSourceLoadIds.length !== 2) return;
+    this.ChainLoadHistoryId = newId('LH-OWNERSHIP-METRICS');
+    await InsertLoadHistory(this.client, {
+      load_history_id: this.ChainLoadHistoryId, data_request_id: OWNERSHIP_REQUEST, started_at: new Date(),
+      source_uri: 'CMS ownership PUFs — computed chain rollups and metrics', load_class: 'REAL',
+    });
+  }
+
+  private async CompleteOwnershipMetricsLoad() {
+    if (!this.OwnershipSnapshotLockIsHeld || !this.ChainLoadHistoryId) return;
+    await CompleteLoadHistory(this.client, this.ChainLoadHistoryId, {
+      status: 'SUCCEEDED', row_count: this.MetricCount, as_of_date: new Date().toISOString().slice(0, 10),
+      notes: JSON.stringify({ chainCount: this.ChainCount, sourceLoadIds: this.OwnershipSourceLoadIds, hcrisSnapshotId: this.HcrisSnapshotId }),
+    });
   }
 }
 
