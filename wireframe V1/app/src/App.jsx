@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SIMPLE_SUBTABS, SIMPLE_TABS, SIMPLE_VIEWS, SimplePage } from './components/SimpleHome.jsx';
 import { readSimpleLink, writeSimpleLink } from './lib/simpleMode/simpleLinks.js';
-import { readWorkspaceLink, replaceAddress, writeWorkspaceLink } from './lib/workspaceLinks.js';
+import { isWestVirginiaPackLink, readWorkspaceLink, replaceAddress, writeWorkspaceLink } from './lib/workspaceLinks.js';
 import {
   EVIDENCE_ROOMS,
   FINDINGS,
@@ -102,6 +102,20 @@ const DEFAULT_WEIGHTS = {
 
 const DEFAULT_NAV_WIDTH = 320;
 const DEFAULT_SAM_HEIGHT = 420;
+const WEST_VIRGINIA_PACK = {
+  ...PRODUCT_FAMILY,
+  brand: 'DecisionPro West Virginia',
+  evidenceBadge: 'Public REAL + labeled gaps',
+};
+const EfficiencyPackPage = lazy(() => import('./components/EfficiencyPackPage.jsx'));
+
+function EfficiencyPackRoute(props) {
+  return (
+    <Suspense fallback={<main className="main" role="status">Loading sample pack…</main>}>
+      <EfficiencyPackPage {...props} />
+    </Suspense>
+  );
+}
 
 function sameNavSnapshot(a, b) {
   return (
@@ -153,13 +167,16 @@ function AppShell() {
   const initialProductState = useRef(null);
   if (initialProductState.current === null) {
     const state = new URLSearchParams(window.location.search).get('state');
-    initialProductState.current = parseProductState(state) || 'NEUTRAL';
+    initialProductState.current = isWestVirginiaPackLink(window.location.search)
+      ? 'WV'
+      : parseProductState(state) || 'NEUTRAL';
   }
   const initialStateCode = initialProductState.current === 'NEUTRAL'
     ? null
     : initialProductState.current;
   const [productStateCode, setProductStateCode] = useState(initialStateCode);
   const [view, setView] = useState(() => {
+    if (initialStateCode === 'WV') return 'efficiency';
     if (initialStateCode) return 'role-selector';
     return new URLSearchParams(window.location.search).get('compare')?.toUpperCase() === 'FL'
       ? 'fl-comparison'
@@ -183,7 +200,7 @@ function AppShell() {
   const [evidenceObjectId, setEvidenceObjectId] = useState(null);
   const [navDepth, setNavDepth] = useState(0);
   const navStackRef = useRef([]);
-  const [askSamOpen, setAskSamOpen] = useState(() => readViewportLayout() !== 'handheld');
+  const [askSamOpen, setAskSamOpen] = useState(() => initialStateCode !== 'WV' && readViewportLayout() !== 'handheld');
   const [askSamStatus, setAskSamStatus] = useState(null);
   const onAskSamStatusChange = useCallback((next) => setAskSamStatus(next), []);
   const [navCollapsed, setNavCollapsed] = useState(() => isCompactLayout(readViewportLayout()));
@@ -232,10 +249,11 @@ function AppShell() {
   walkthroughOpenRef.current = walkthroughOpen;
   showMeOpenRef.current = showMeOpen;
 
-  const product = useMemo(
-    () => (productStateCode ? getProductState(productStateCode) : PRODUCT_FAMILY),
-    [productStateCode],
-  );
+  const westVirginiaPackActive = productStateCode === 'WV';
+  const product = useMemo(() => {
+    if (westVirginiaPackActive) return WEST_VIRGINIA_PACK;
+    return productStateCode ? getProductState(productStateCode) : PRODUCT_FAMILY;
+  }, [productStateCode, westVirginiaPackActive]);
   const isFlorida = productStateCode === 'FL';
 
   useEffect(() => {
@@ -290,7 +308,7 @@ function AppShell() {
   // A direct link to an expert workspace page (lib/workspaceLinks.js) opens that page under the linked role,
   // skipping the role selector. Read once, before the effect below writes the address.
   useEffect(() => {
-    if (initialStateCode === null) return;
+    if (initialStateCode === null || initialStateCode === 'WV') return;
     const link = readWorkspaceLink(window.location.search, listRoleProfiles().map((r) => r.id));
     if (!link) return;
     applyRoleDefaults(link.role, { pushHistory: false });
@@ -312,7 +330,7 @@ function AppShell() {
   // Keep ?role=&go= (and the room, object, law or pack) in step with the expert workspace page on screen, so any
   // page can be copied and shared; simple mode and the selectors clear them.
   useEffect(() => {
-    if (!productStateCode) return;
+    if (!productStateCode || productStateCode === 'WV') return;
     const url = new URL(window.location.href);
     const page = !selectionGate && !simpleActive && selectedRole
       ? { role: selectedRole, view, room: activeEvidenceId, object: evidenceObjectId, law: activeLawId, pack: activePackId, blend: blendedIds, weights }
@@ -1236,6 +1254,7 @@ function AppShell() {
             >
               <option value="KY">DecisionPro Kentucky</option>
               <option value="FL">DecisionPro Florida</option>
+              {westVirginiaPackActive && <option value="WV">DecisionPro West Virginia</option>}
             </select>
           </div> : null}
           {selectedRole && roleProfile ? (
@@ -1288,7 +1307,7 @@ function AppShell() {
           >
             Feedback
           </button>
-          <button
+          {!westVirginiaPackActive && <button
             type="button"
             className="explain-page-btn explain-page-btn-full"
             onClick={() => setExplainOpen(true)}
@@ -1296,7 +1315,7 @@ function AppShell() {
           >
             <span className="explain-page-btn-label-full">Explain this Page</span>
             <span className="explain-page-btn-label-short" aria-hidden="true">Explain</span>
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -1401,7 +1420,12 @@ function AppShell() {
 
           <div id="left-nav-body" className="left-nav-body" hidden={navCollapsed}>
             <div className={`left-nav-scroll${simpleActive ? ' is-simple-nav' : ''}`}>
-              {simpleActive ? (
+              {westVirginiaPackActive ? (
+                <div className="nav-section">
+                  <button type="button" className="nav-primary active" aria-current="page"
+                    onClick={scrollContentToTop}>Efficiency Analysis</button>
+                </div>
+              ) : simpleActive ? (
                 <>
                   {SIMPLE_TABS.map((tab) => (
                     <div className="nav-section" key={tab.view}>
@@ -1479,6 +1503,16 @@ function AppShell() {
                   data-walkthrough-target="nav-operational-intelligence"
                 >
                   Operational intelligence
+                </button>
+              </div>
+
+              <div className="nav-section">
+                <button
+                  type="button"
+                  className={`nav-primary ${view === 'efficiency' ? 'active' : ''}`}
+                  onClick={() => navigate({ view: 'efficiency', evidenceObjectId: null })}
+                >
+                  Efficiency Analysis
                 </button>
               </div>
 
@@ -1615,7 +1649,7 @@ function AppShell() {
               />
             ) : null}
 
-            <div
+            {!westVirginiaPackActive && <div
               className="nav-section ask-sam-nav"
               style={
                 askSamOpen
@@ -1661,7 +1695,7 @@ function AppShell() {
                   }}
                 />
               </div>
-            </div>
+            </div>}
           </div>
 
           {!navCollapsed ? (
@@ -1736,6 +1770,13 @@ function AppShell() {
               stateCode={productStateCode}
               onBrowseSources={openAuthoritativeSources}
               onOpenRoom={openEvidenceRoom}
+            />
+          )}
+
+          {view === 'efficiency' && (
+            <EfficiencyPackRoute
+              stateCode={productStateCode}
+              onBack={westVirginiaPackActive && (!compactLayout || !navCollapsed) ? openStateLanding : undefined}
             />
           )}
 

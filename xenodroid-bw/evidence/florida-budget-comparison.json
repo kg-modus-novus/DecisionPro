@@ -1,0 +1,17 @@
+{
+  "sourceUri": "https://www.pbcgov.com/pubInf/Agenda/20260203/6A2.pdf",
+  "sourceName": "Florida, Report on Local Government Spending",
+  "printedPage": 4,
+  "pdfPage": 6,
+  "publisherDate": "2026-01",
+  "verifiedOn": "2026-12-10",
+  "publisherDocumentSha256": "a710a11b14ba43fde26e6e8231317adecae26fc46b6dce06069ed7e31df754ab",
+  "startingPeriod": "FY2019–20",
+  "comparisonPeriod": "proposed FY2026–27",
+  "startingBudgetBillions": 91.27,
+  "populationFactor": 1.102,
+  "inflationFactor": 1.26,
+  "publisherBaselineBillions": 126.69,
+  "proposedBudgetBillions": 117.36,
+  "publisherDifferenceBillions": 9.33
+}

@@ -7,6 +7,9 @@
  * fetch per adapter.
  */
 
+// architecture-record: R1 ADR-002
+const RETRY_AFTER_CAP_MS = 120_000;
+
 const DEFAULT_USER_AGENT =
   'DecisionProOFR-DataRequest/1.0 (+https://decisionpro.io/data-requests)';
 
@@ -74,133 +77,109 @@ export class GovernedHttpClient {
 
   constructor(options: GovernedHttpClientOptions = {}) {
     this.userAgent = options.userAgent ?? DEFAULT_USER_AGENT;
+    // architecture-record: R1 ADR-002
     this.minDelayMs = options.minDelayMs ?? envInt('DPRO_OFR_DELAY_MS', 1200);
+    // architecture-record: R1 ADR-002
     this.largeResponseDelayMs = options.largeResponseDelayMs ?? envInt('DPRO_OFR_LARGE_DELAY_MS', 4000);
     this.largeResponseThresholdBytes = options.largeResponseThresholdBytes ?? 262_144;
     this.requestCeiling = options.requestCeiling ?? envInt('DPRO_OFR_REQUEST_CEILING', 400);
+    // architecture-record: R1 ADR-002
     this.timeoutMs = options.timeoutMs ?? 120_000;
     this.maxAttempts = options.maxAttempts ?? 3;
   }
 
+  // architecture-record: R1 ADR-002
   private async pace() {
     const wait = Math.max(0, this.minDelayMs - (Date.now() - this.lastRequestAt));
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   }
 
-  async FetchJson<T = unknown>(uri: string, init: RequestInit = {}): Promise<{
-    json: T; bytes: Buffer; finalUri: string; status: number; contentType: string | null;
-    etag: string | null; lastModified: string | null;
-  }> {
+  private async FetchResponse<T>(
+    uri: string,
+    init: RequestInit,
+    readPayload: (bytes: Buffer) => T,
+    retryClientErrors: boolean,
+  ) {
     const safeUri = RedactCredentialedUri(uri);
-    if (this.requestCount >= this.requestCeiling) {
-      throw new Error(`GovernedHttpClient request ceiling (${this.requestCeiling}) reached before fetching ${safeUri}`);
-    }
     let lastError = '';
     for (let attempt = 1; attempt <= this.maxAttempts; attempt += 1) {
+      // architecture-record: R1 ADR-002
+      if (this.requestCount >= this.requestCeiling) {
+        throw new Error(`GovernedHttpClient request ceiling reached before fetching ${safeUri}`);
+      }
       await this.pace();
+      // architecture-record: R1 ADR-002
+      let retryDelay = attempt * 800;
+      let retryable = true;
       const controller = new AbortController();
+      // architecture-record: R1 ADR-002
       const timer = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
         this.requestCount += 1;
         this.lastRequestAt = Date.now();
-        const response = await fetch(uri, {
-          ...init,
-          signal: controller.signal,
-          headers: {
-            Accept: 'application/json',
-            'User-Agent': this.userAgent,
-            ...(init.headers || {}),
-          },
-        });
-        const bytes = Buffer.from(await response.arrayBuffer());
-        if (!response.ok) {
-          lastError = `HTTP ${response.status} ${response.statusText}`;
-          if (response.status !== 429 && response.status < 500) {
-            throw new Error(`Governed fetch failed for ${safeUri}: ${lastError}`);
-          }
-        } else {
+        const headers = new Headers(init.headers);
+        if (!headers.has('User-Agent')) headers.set('User-Agent', this.userAgent);
+        const response = await fetch(uri, { ...init, headers, signal: controller.signal });
+        if (response.ok) {
+          const bytes = Buffer.from(await response.arrayBuffer());
           if (bytes.byteLength > this.largeResponseThresholdBytes) {
-            await new Promise((resolve) => setTimeout(resolve, this.largeResponseDelayMs));
+            // architecture-record: R1 ADR-002
+            await new Promise(resolve => setTimeout(resolve, this.largeResponseDelayMs));
           }
-          return {
-            json: JSON.parse(bytes.toString('utf8')) as T,
-            bytes,
-            finalUri: RedactCredentialedUri(response.url || uri),
-            status: response.status,
-            contentType: response.headers.get('content-type'),
-            etag: response.headers.get('etag'),
-            lastModified: response.headers.get('last-modified'),
-          };
+          return { payload: readPayload(bytes), bytes, finalUri: RedactCredentialedUri(response.url || uri), status: response.status,
+            contentType: response.headers.get('content-type'), etag: response.headers.get('etag'),
+            lastModified: response.headers.get('last-modified') };
         }
+        lastError = `HTTP ${response.status}`;
+        retryable = retryClientErrors || response.status === 429 || response.status >= 500;
+        const after = response.headers.get('retry-after');
+        if (after) {
+          const delay = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now();
+          if (!Number.isNaN(delay)) retryDelay = Math.max(delay, retryDelay);
+        }
+        await response.body?.cancel();
       } catch (error) {
-        lastError = error instanceof Error ? error.message : String(error);
-        // An error thrown inside this block (e.g. the HTTP-failed branch
-        // above) already has the URL redacted; this second pass only
-        // matters for network/abort errors whose message Node may have
-        // embedded the raw URL into (e.g. AbortError, DNS failures).
-        lastError = RedactCredentialedUri(lastError);
+        // JSON parse errors may quote response content. Report only the reason, without echoing bytes.
+        lastError = error instanceof SyntaxError
+          ? 'Publisher returned malformed JSON'
+          : RedactCredentialedUri(error instanceof Error ? error.message : String(error));
       } finally {
         clearTimeout(timer);
       }
-      await new Promise((resolve) => setTimeout(resolve, attempt * 800));
+      if (retryDelay > RETRY_AFTER_CAP_MS) {
+        lastError += ' (publisher Retry-After exceeds the 120-second cap)';
+        break;
+      }
+      if (!retryable || attempt === this.maxAttempts) break;
+      if (this.requestCount < this.requestCeiling) {
+        // architecture-record: R1 ADR-002
+        await new Promise(resolve => setTimeout(resolve, retryDelay));
+      }
     }
-    throw new Error(`Governed fetch exhausted retries for ${safeUri}: ${lastError}`);
+    throw new Error(`Governed fetch failed for ${safeUri}: ${lastError}`);
   }
 
-  /** Same governance as FetchJson, but for non-JSON publisher pages (e.g. a CMS demonstration HTML page). */
-  async FetchText(uri: string, init: RequestInit = {}): Promise<{
-    text: string; bytes: Buffer; finalUri: string; status: number; contentType: string | null;
-    etag: string | null; lastModified: string | null;
-  }> {
-    const safeUri = RedactCredentialedUri(uri);
-    if (this.requestCount >= this.requestCeiling) {
-      throw new Error(`GovernedHttpClient request ceiling (${this.requestCeiling}) reached before fetching ${safeUri}`);
-    }
-    let lastError = '';
-    for (let attempt = 1; attempt <= this.maxAttempts; attempt += 1) {
-      await this.pace();
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      try {
-        this.requestCount += 1;
-        this.lastRequestAt = Date.now();
-        const response = await fetch(uri, {
-          ...init,
-          signal: controller.signal,
-          headers: {
-            Accept: 'text/html,application/xhtml+xml',
-            'User-Agent': this.userAgent,
-            ...(init.headers || {}),
-          },
-        });
-        const bytes = Buffer.from(await response.arrayBuffer());
-        if (!response.ok) {
-          lastError = `HTTP ${response.status} ${response.statusText}`;
-          if (response.status !== 429 && response.status < 500) {
-            throw new Error(`Governed fetch failed for ${safeUri}: ${lastError}`);
-          }
-        } else {
-          if (bytes.byteLength > this.largeResponseThresholdBytes) {
-            await new Promise((resolve) => setTimeout(resolve, this.largeResponseDelayMs));
-          }
-          return {
-            text: bytes.toString('utf8'),
-            bytes,
-            finalUri: RedactCredentialedUri(response.url || uri),
-            status: response.status,
-            contentType: response.headers.get('content-type'),
-            etag: response.headers.get('etag'),
-            lastModified: response.headers.get('last-modified'),
-          };
-        }
-      } catch (error) {
-        lastError = error instanceof Error ? error.message : String(error);
-        lastError = RedactCredentialedUri(lastError);
-      } finally {
-        clearTimeout(timer);
-      }
-      await new Promise((resolve) => setTimeout(resolve, attempt * 800));
-    }
-    throw new Error(`Governed fetch exhausted retries for ${safeUri}: ${lastError}`);
+  async FetchBytes(uri: string, init: RequestInit = {}) {
+    const { payload: _payload, ...response } = await this.FetchResponse(uri, init, () => undefined, false);
+    return response;
+  }
+
+  async FetchJson<T = unknown>(uri: string, init: RequestInit = {}) {
+    const headers = new Headers(init.headers);
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    // Preserve OFR JSON callers' retry on malformed response bytes and client HTTP errors.
+    const { payload: json, ...response } = await this.FetchResponse(
+      uri, { ...init, headers }, (bytes) => JSON.parse(bytes.toString('utf8')) as T, true,
+    );
+    return { ...response, json };
+  }
+
+  async FetchText(uri: string, init: RequestInit = {}) {
+    const headers = new Headers(init.headers);
+    if (!headers.has('Accept')) headers.set('Accept', 'text/html,application/xhtml+xml');
+    const { payload: text, ...response } = await this.FetchResponse(
+      uri, { ...init, headers }, (bytes) => bytes.toString('utf8'), true,
+    );
+    return { ...response, text };
   }
 }

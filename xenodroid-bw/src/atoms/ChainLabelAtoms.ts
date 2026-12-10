@@ -10,7 +10,7 @@
  * is suppressed. The rule is an allowlist, never a person-name detector.
  */
 
-const ORGANIZATION_MARKERS = [
+export const ORGANIZATION_LABEL_MARKERS = Object.freeze([
   'INC', 'INCORPORATED', 'LLC', 'L.L.C', 'LLP', 'LP', 'LTD', 'CORP', 'CORPORATION', 'CO', 'COMPANY',
   'HOLDING', 'HOLDINGS', 'GROUP', 'PARTNERS', 'PARTNERSHIP', 'ASSOCIATES', 'ENTERPRISES', 'MANAGEMENT',
   'HEALTH', 'HEALTHCARE', 'HEALTH CARE', 'CARE', 'SENIOR', 'LIVING', 'NURSING', 'REHAB', 'REHABILITATION',
@@ -21,9 +21,9 @@ const ORGANIZATION_MARKERS = [
   'UNIVERSITY', 'COUNTY', 'CITY', 'STATE', 'DEPARTMENT', 'AUTHORITY', 'DISTRICT', 'COMMONWEALTH',
   'TRUST', 'FUND', 'ALLIANCE', 'ASSOCIATION', 'COOPERATIVE', 'CONSORTIUM', 'AMERICA', 'AMERICAN', 'NATIONAL',
   'REGIONAL', 'PACS', 'ENSIGN', 'GENESIS', 'SIGNATURE', 'TRILOGY', 'ENCORE', 'LYON', 'PROVIDENCE', 'CONSULATE',
-];
+]);
 
-const MARKER_PATTERN = new RegExp(`(^|[^A-Z])(${ORGANIZATION_MARKERS.map((m) => m.replace(/[.]/g, '\\.')).join('|')})([^A-Z]|$)`, 'i');
+const MARKER_PATTERN = new RegExp(`(^|[^A-Z])(${ORGANIZATION_LABEL_MARKERS.map((m) => m.replace(/[.]/g, '\\.')).join('|')})([^A-Z]|$)`, 'i');
 
 export type ChainLabelResolution = {
   chainId: string | null;
