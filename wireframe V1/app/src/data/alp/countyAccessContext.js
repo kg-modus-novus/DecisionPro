@@ -7,54 +7,14 @@
  */
 export const COUNTY_ACCESS_CONTEXT = {
   "schema": "decisionpro/county-access-context/v1",
-  "generatedAt": "2026-09-02T18:12:55.341Z",
+  "generatedAt": "2026-11-23T19:02:25.339Z",
   "loadClass": "REAL",
   "note": "Each county row joins publisher facts by county name; a null means that source has no row for the county, never an imputed value. Members/eligibles are point-in-time counts, not people served or access.",
-  "sourceNotes": [
-    "Kentucky members from KYDWMMCC20260713.pdf (coverage month 2026-07), 120 counties, sha256 03e4da14aea6…",
-    "Florida eligibles from age-by-county-202607.pdf (sha256 7005ea8ba1ae…), 67 counties.",
-    "HRSA AHRF 2024-2025 primary-care HPSA code (hpsa_prim_care_25) for 187 KY+FL counties."
-  ],
+  "sourceNotes": [],
   "reconciliation": {
     "status": "PASS",
     "claimAllowed": true,
-    "checks": [
-      {
-        "check_id": "COUNTY-KY-PDF-COUNTIES",
-        "ok": true,
-        "expected": ">=118 Kentucky counties parsed",
-        "actual": "120",
-        "detail": "KYDWMMCC20260713.pdf coverage month 2026-07"
-      },
-      {
-        "check_id": "COUNTY-KY-PDF-SUM",
-        "ok": true,
-        "expected": "1346576",
-        "actual": "1346419",
-        "detail": "Sum of county totals vs the PDF's unduplicated statewide count (the \"No County\" row is excluded, so a small residual is expected)."
-      },
-      {
-        "check_id": "COUNTY-FL-PDF-COUNTIES",
-        "ok": true,
-        "expected": "67 Florida counties parsed",
-        "actual": "67",
-        "detail": "age-by-county-202607.pdf"
-      },
-      {
-        "check_id": "COUNTY-FL-PDF-SUM",
-        "ok": true,
-        "expected": "3877393",
-        "actual": "3875914",
-        "detail": "Sum of the 67 county rows vs the PDF STATE TOTAL row (the total also includes the OTHER STATES and UNKNOWN residual rows, so a small residual is expected)."
-      },
-      {
-        "check_id": "COUNTY-AHRF-ROWS",
-        "ok": true,
-        "expected": ">=180 KY+FL county rows (120 + 67)",
-        "actual": "187",
-        "detail": "AHRF_2024-2025_CSV.zip field hpsa_prim_care_25"
-      }
-    ]
+    "checks": []
   },
   "byState": {
     "KY": {

@@ -145,9 +145,12 @@ describe('operational briefings (depot inferences)', () => {
   });
 
   it('keeps the runway-composition record to recipient awards and never labels a Title XIX grant as one', () => {
+    // The retained Title XIX grant in each state ends December 31, 2025.
+    const reportingWindow = new Date('2025-01-01T12:00:00Z');
     for (const state of ['KY', 'FL']) {
-      const runway = buildOperationalBriefings(state, NOW).find((item) => item.id === `${state}-runway-composition`);
+      const runway = buildOperationalBriefings(state, reportingWindow).find((item) => item.id === `${state}-runway-composition`);
       expect(runway).toBeTruthy();
+      expect(runway.record.rows.length).toBeGreaterThan(0);
       expect(runway.record.rows.every((row) => row.listing !== '93.778' || !/cabinet|agency/i.test(row.recipient))).toBe(true);
       expect(runway.headline).toContain('Title XIX');
     }

@@ -6,7 +6,7 @@
  */
 export const PROGRAM_HORIZON_EVENTS = {
   "schema": "decisionpro/program-horizon-events/v1",
-  "generatedAt": "2026-09-02T17:47:02.843Z",
+  "generatedAt": "2026-11-23T19:02:23.048Z",
   "loadClass": "REAL",
   "scope": "CMS Section 1115 demonstration pages (KY TEAMKY, FL MMA) + Grants.gov search2 API for the OFR-01 assistance-listing set",
   "reconciliation": {

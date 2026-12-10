@@ -435,7 +435,7 @@ function programOverlap(state) {
     state,
     kind: 'observed',
     headline: `${count(recipients.length)} ${stateName(state)} organizations draw ${money(amount)} under more than one federal program; whether that funds two services or one service twice is unverified.`,
-    lede: 'Organizations funded under both block-grant and Medicaid streams may serve distinct populations or fund the same objective twice. The named list, with listings and dollars, is where a scope reconciliation starts; receiving funds under two programs is not itself duplication.',
+    lede: 'Organizations funded under both block-grant and Medicaid streams may serve distinct populations. The named list, with programs and dollars, gives reviewers a starting point to compare whom each award serves and what it funds.',
     figures: [
       { label: 'Multi-program sub-recipients', value: count(recipients.length) },
       { label: 'Dollars across their edges', value: money(amount) },

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OperationalIntelligence } from '../components/OperationalIntelligence.jsx';
 import { GlossaryModal } from '../components/GlossaryModal.jsx';
 import { GlossaryProvider } from './GlossaryContext.jsx';
-import { getOperationalBriefings } from '../data/operationalBriefings.js';
+import * as briefingData from '../data/operationalBriefings.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -42,7 +42,7 @@ describe('Operational briefing strip', () => {
     expect(grid).toBeTruthy();
     expect(strip.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    const expected = getOperationalBriefings(stateCode);
+    const expected = briefingData.getOperationalBriefings(stateCode);
     let cards = [...host.querySelectorAll('.ops-briefing-card')];
     expect(cards.length).toBe(Math.min(3, expected.length));
     expect(cards[0].querySelector('.ops-briefing-headline').textContent).toBe(expected[0].headline);
@@ -80,6 +80,8 @@ describe('Operational briefing strip', () => {
   });
 
   it('deep-links a funding briefing into the pre-filtered Funding & Resilience room', () => {
+    const report = briefingData.buildOperationalBriefings('FL', new Date('2025-01-01T12:00:00Z'));
+    vi.spyOn(briefingData, 'getOperationalBriefings').mockReturnValue(report);
     const { host, onOpenRoom } = mount('FL');
     click(host.querySelector('.ops-briefing-show-all'));
     const card = host.querySelector('[data-briefing-id="FL-runway-composition"]');

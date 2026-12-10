@@ -5,7 +5,7 @@
  */
 export const NONPROFIT_FINANCIALS = {
   "schema": "decisionpro/nonprofit-financials/v1",
-  "generatedAt": "2026-09-02T17:46:57.666Z",
+  "generatedAt": "2026-11-23T19:02:17.962Z",
   "loadClass": "REAL",
   "formType": "990",
   "vintages": [
@@ -238,9 +238,9 @@ export const NONPROFIT_FINANCIALS = {
       },
       "depotLinkedCandidates": {
         "note": "Filings for organizations that reach the depot through another governed source (an exact identity crosswalk assertion or an identity-resolved sub-award edge), latest filing period per EIN, lowest liquidity first. This is the relevance-gated resilience list: Medicaid-adjacent by evidence, still a review prompt and never a finding of distress.",
-        "linkedEinCount": 40,
-        "filingsMatched": 38,
-        "lowLiquidityCount": 7,
+        "linkedEinCount": 39,
+        "filingsMatched": 37,
+        "lowLiquidityCount": 6,
         "organizations": [
           {
             "ein": "610937079",
@@ -293,24 +293,6 @@ export const NONPROFIT_FINANCIALS = {
             ]
           },
           {
-            "ein": "616033693",
-            "orgName": "UNIVERSITY OF KENTUCKY RESEARCH FOUNDATION",
-            "taxPeriod": "202306",
-            "extractVintage": "24",
-            "liquidityMonths": 0,
-            "priorPeriodLiquidityMonths": 0,
-            "lowLiquidityBothPeriods": true,
-            "totalRevenue": 462956333,
-            "totalExpenses": 447136661,
-            "depotLinks": [
-              "sub-award recipient (identity-resolved edge)"
-            ],
-            "subawardAmount": 265757,
-            "subawardListings": [
-              "93.778"
-            ]
-          },
-          {
             "ein": "611355382",
             "orgName": "KENTUCKY MOUNTAIN HEALTH ALLIANCE INC",
             "taxPeriod": "202312",
@@ -356,7 +338,7 @@ export const NONPROFIT_FINANCIALS = {
               "EIN↔UEI (exact crosswalk)",
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 35802823,
+            "subawardAmount": 31353172,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -423,7 +405,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 13513105,
+            "subawardAmount": 11927936,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -442,7 +424,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 19544831,
+            "subawardAmount": 18087189,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -477,7 +459,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 12323509,
+            "subawardAmount": 10896477,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -515,7 +497,7 @@ export const NONPROFIT_FINANCIALS = {
               "EIN↔UEI (exact crosswalk)",
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 13393497,
+            "subawardAmount": 12159137,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -535,7 +517,7 @@ export const NONPROFIT_FINANCIALS = {
               "EIN↔UEI (exact crosswalk)",
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 19536574,
+            "subawardAmount": 16587547,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -650,7 +632,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 15481044,
+            "subawardAmount": 13870202,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -1245,7 +1227,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 294840797.63,
+            "subawardAmount": 198055421.77,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1283,7 +1265,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 247244918.77999997,
+            "subawardAmount": 146419228.5,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1303,7 +1285,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 299689766.03999996,
+            "subawardAmount": 163551725.42,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1323,7 +1305,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 620345305.86,
+            "subawardAmount": 423874259.01,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1343,7 +1325,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 254385905.78,
+            "subawardAmount": 145077425.8,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1363,7 +1345,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 514067992.46000004,
+            "subawardAmount": 298714058.64,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1437,7 +1419,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 1565189.16,
+            "subawardAmount": 877453.0199999999,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1600,7 +1582,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 39053.39,
+            "subawardAmount": 26577.19,
             "subawardListings": [
               "93.778",
               "93.958",
@@ -1620,7 +1602,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 3530014.59,
+            "subawardAmount": 4603457.59,
             "subawardListings": [
               "93.958",
               "93.959"
@@ -2225,7 +2207,7 @@ export const NONPROFIT_FINANCIALS = {
             "depotLinks": [
               "sub-award recipient (identity-resolved edge)"
             ],
-            "subawardAmount": 492533.52,
+            "subawardAmount": 288758.02,
             "subawardListings": [
               "93.778",
               "93.958",

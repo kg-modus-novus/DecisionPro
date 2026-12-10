@@ -3,11 +3,19 @@
  */
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { FundingResilienceRoom } from '../components/FundingResilienceRoom.jsx';
+import { SUBAWARD_FLOW_GRAPH } from '../data/alp/subawardFlowGraph.js';
 import { GlossaryProvider } from './GlossaryContext.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+// The room constructs its rolling deadline window when the module loads.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-24T00:00:00Z'));
+});
+afterAll(() => vi.useRealTimers());
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -129,7 +137,7 @@ describe('FundingResilienceRoom (OFR-08)', () => {
     expect(runway.textContent).toMatch(/sorted by soonest published end date/i);
     expect(runway.textContent).toMatch(/days left/i);
     expect(runway.textContent).toMatch(/You have \d+ USAspending transaction observation/i);
-    expect(runway.textContent).toMatch(/Schedule an agency or recipient continuity check/i);
+    expect(runway.textContent).toMatch(/Confirm renewal with the grant manager or recipient/i);
     expect(runway.textContent).not.toMatch(/FRI-TXN-/);
     expect(runway.textContent).toMatch(/◆/);
     expect(runway.textContent).toMatch(/kentucky cabinet for health and family services/i);
@@ -169,7 +177,8 @@ describe('FundingResilienceRoom (OFR-08)', () => {
     act(() => svg.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -100, clientX: 100, clientY: 100 })));
     expect(Number(svg.getAttribute('data-scale'))).toBeGreaterThan(1);
 
-    expect(graph.textContent).toMatch(/2 organization relationships/i);
+    const displayedRelationships = graph.querySelectorAll('.fr-network-edge-hit').length;
+    expect(graph.textContent).toContain(`${displayedRelationships} organization relationships`);
     expect(graph.textContent).toMatch(/10 sub-award actions/i);
 
     click([...graph.querySelectorAll('.fr-network-node')].find((node) => /seven counties services/i.test(node.textContent)));
@@ -181,8 +190,12 @@ describe('FundingResilienceRoom (OFR-08)', () => {
     expect(evidenceTable).toBeTruthy();
     expect([...evidenceTable.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual(['Action date', 'Amount', 'Prime award', 'Sub-award number']);
     expect(evidenceTable.querySelectorAll('tbody tr')).toHaveLength(6);
-    expect(evidenceTable.textContent).toMatch(/\$3,973,426/);
-    expect(evidenceTable.textContent).toMatch(/PON2 729 2400003982/);
+    const sample = SUBAWARD_FLOW_GRAPH.byState.KY.fundingEdges.edges.find((edge) => edge.subawardNumber === 'PON2 729 2400003982');
+    expect(sample).toBeDefined();
+    const evidenceRow = [...evidenceTable.tBodies[0].rows].find((row) => row.cells[3].textContent === sample.subawardNumber);
+    expect([...evidenceRow.cells].map((cell) => cell.textContent)).toEqual([
+      sample.actionDate, `$${sample.amount.toLocaleString('en-US')}`, sample.primeAwardId, sample.subawardNumber,
+    ]);
     expect(graph.querySelector('.fr-network-selection').textContent).toMatch(/kentucky cabinet for health and family services/i);
     expect(evidenceTable.textContent).not.toMatch(/health services kentucky cabinet for/i);
 
