@@ -20,6 +20,13 @@ const minimumGroup = 11;
 const baselineBuffer = 0.05;
 const needDrivers = ['LAND', 'AGE', 'POVERTY'];
 const methodVersion = '1.1.0';
+const growthMethodVersion = '1.2.0';
+const growthBaselineWindow = {
+  primaryLag: 10,
+  earliestLag: 15,
+  latestLag: 5,
+  minimumControlSeparation: 2,
+} as const;
 const stateFinanceExpenditureTotals = new Set(['SF0132', 'SF0133', 'SF0134', 'SF0135', 'SF0175', 'SF0176', 'SF0177', 'SF0178']);
 const censusSeriesBreaks = [{ code: 'SF0358', firstYearAfterBreak: 2022 }];
 const censusExpenditureFamilyByCode = new Map<string, string>(Object.entries({
@@ -172,7 +179,7 @@ type IndexedVariant = {
   result: ReturnType<typeof measureIndexedGrowth>;
 };
 type BaselineCohort = {
-  exemplar: EvidenceRow<FunctionRow>; latestYear: number; firstYear: number;
+  exemplar: EvidenceRow<FunctionRow>; latestYear: number; primaryYear: number; baselineYears: number[];
   evidence: SourceEvidence[]; variants: IndexedVariant[];
 };
 type PeerCase = {
@@ -197,7 +204,7 @@ const initialBaselineCohort: BaselineCohort = {
     state: '', functionCode: '', year: 0, measure: '', amount: 0,
     evidence: { loadId: '', uri: '', date: '', rowCount: 0, objects: [] },
   },
-  latestYear: 0, firstYear: 0, evidence: [], variants: [],
+  latestYear: 0, primaryYear: 0, baselineYears: [], evidence: [], variants: [],
 };
 type ThresholdRule = ConfirmedThresholdApplicability & { authority: PublishedThresholdAuthority };
 type BandEstimate = { value: ReturnType<typeof measureBunching>; bands: EvidenceRow<BandRow>[] };
@@ -320,6 +327,10 @@ export class EfficiencyReviewCandidateOwner {
   private BaselineRows: IndexedVariant[] = [];
   private BaselineCohorts: BaselineCohort[] = [];
   private CurrentBaselineCohort = initialBaselineCohort;
+  private ComparableGrowthYears: number[] = [];
+  private PrimaryGrowthBaselineYear = 0;
+  private EarlierGrowthBaselineYear = 0;
+  private LaterGrowthBaselineYear = 0;
   private BaselineYears: number[] = [];
   private CurrentFunctionYear = 0;
   private BaselinePriceSeries: [string, EvidenceRow<PriceRow>[]][] = [];
@@ -498,6 +509,7 @@ export class EfficiencyReviewCandidateOwner {
     try {
       this.InitializeCandidateDetection();
       this.MethodCode = method;
+      this.SelectMethodVersion();
       this.MethodRequestId = `efficiency-screen-${method}`;
       this.MethodDetection = detect;
       await this.DetectCandidatesWithRepresentativeLock();
@@ -505,6 +517,10 @@ export class EfficiencyReviewCandidateOwner {
       this.MethodDetectionIsRunning = false;
       this.MethodDetection = async () => {};
     }
+  }
+
+  private SelectMethodVersion() {
+    this.MethodVersion = this.MethodCode === 'E15' ? growthMethodVersion : methodVersion;
   }
 
   private async DetectCandidatesWithRepresentativeLock() {
@@ -554,6 +570,10 @@ export class EfficiencyReviewCandidateOwner {
     this.BaselineRows = [];
     this.BaselineCohorts = [];
     this.CurrentBaselineCohort = initialBaselineCohort;
+    this.ComparableGrowthYears = [];
+    this.PrimaryGrowthBaselineYear = 0;
+    this.EarlierGrowthBaselineYear = 0;
+    this.LaterGrowthBaselineYear = 0;
     this.BaselineYears = [];
     this.CurrentFunctionYear = 0;
     this.BaselinePriceSeries = [];
@@ -826,27 +846,53 @@ export class EfficiencyReviewCandidateOwner {
 
   private MeasureBaselineGrowthVariants() {
     for (this.FunctionCohort of this.FunctionCohorts) {
+      this.IndexComparableGrowthYears();
       this.SelectGrowthBaselineYears();
       this.DoesFunctionSeriesCrossKnownCensusBreak();
       if (this.FunctionSeriesCrossesKnownCensusBreak) continue;
-      if (this.BaselineYears.length !== 3 || this.BaselinePriceSeries.length < 2 ||
-        this.FunctionYears.get(String(this.CurrentFunctionYear))?.length !== states.size ||
-        new Set(this.FunctionYears.get(String(this.CurrentFunctionYear))!.map(row => row.state)).size !== states.size) continue;
+      if (this.BaselineYears.length < 3 || this.BaselinePriceSeries.length < 2) continue;
       this.MeasureGrowthForBaselineYears();
       if (this.BaselineRows.length !== states.size * this.BaselineYears.length * this.BaselinePriceSeries.length * 2) continue;
       this.BaselineCohorts.push({
-        exemplar: this.FunctionCohort[0], latestYear: this.CurrentFunctionYear, firstYear: this.BaselineYears[0],
+        exemplar: this.FunctionCohort[0], latestYear: this.CurrentFunctionYear,
+        primaryYear: this.PrimaryGrowthBaselineYear, baselineYears: this.BaselineYears,
         evidence: this.CohortEvidence, variants: this.BaselineRows,
       });
     }
   }
 
-  private SelectGrowthBaselineYears() {
+  private IndexComparableGrowthYears() {
     this.FunctionYears = groupRows(this.FunctionCohort, row => String(row.year));
     this.CurrentFunctionYear = Math.max(...this.FunctionCohort.map(row => row.year));
-    this.BaselineYears = [this.CurrentFunctionYear - 10, this.CurrentFunctionYear - 9, this.CurrentFunctionYear - 8]
-      .filter(year => this.FunctionYears.get(String(year))?.length === states.size &&
-        new Set(this.FunctionYears.get(String(year))!.map(row => row.state)).size === states.size);
+    this.ComparableGrowthYears = [...this.FunctionYears.values()]
+      .filter(rows => rows.length === states.size && new Set(rows.map(row => row.state)).size === states.size &&
+        rows.every(row => (row.measure === 'fte' ? row.amount >= minimumGroup : row.amount > 0) &&
+          (this.PopulationByStateYear.get(`${row.state}/${row.year}`)?.population ?? 0) > 0) &&
+        [...this.PricesByIndex.values()].filter(index =>
+          index.filter(row => row.year === rows[0].year && row.indexValue > 0).length === 1).length >= 2)
+      .map(rows => rows[0].year)
+      .sort((left, right) => left - right);
+  }
+
+  private SelectGrowthBaselineYears() {
+    this.PrimaryGrowthBaselineYear = this.CurrentFunctionYear - growthBaselineWindow.primaryLag;
+    this.EarlierGrowthBaselineYear = this.ComparableGrowthYears.find(year =>
+      year >= this.CurrentFunctionYear - growthBaselineWindow.earliestLag &&
+      year <= this.PrimaryGrowthBaselineYear - growthBaselineWindow.minimumControlSeparation) ?? 0;
+    this.LaterGrowthBaselineYear = this.ComparableGrowthYears.filter(year =>
+      year <= this.CurrentFunctionYear - growthBaselineWindow.latestLag &&
+      year >= this.PrimaryGrowthBaselineYear + growthBaselineWindow.minimumControlSeparation).at(-1) ?? 0;
+    this.BaselineYears = [];
+    this.BaselinePriceSeries = [];
+    if (!this.ComparableGrowthYears.includes(this.CurrentFunctionYear) ||
+      !this.ComparableGrowthYears.includes(this.PrimaryGrowthBaselineYear) ||
+      !this.EarlierGrowthBaselineYear || !this.LaterGrowthBaselineYear) return;
+    this.BaselineYears = [...new Set([
+      this.EarlierGrowthBaselineYear, this.PrimaryGrowthBaselineYear,
+      ...[this.PrimaryGrowthBaselineYear + 1, this.PrimaryGrowthBaselineYear + 2]
+        .filter(year => this.ComparableGrowthYears.includes(year)),
+      this.LaterGrowthBaselineYear,
+    ])];
     this.BaselinePriceSeries = [...this.PricesByIndex].filter(([, index]) =>
       [this.CurrentFunctionYear, ...this.BaselineYears].every(year =>
         index.filter(row => row.year === year && row.indexValue > 0).length === 1));
@@ -907,8 +953,8 @@ export class EfficiencyReviewCandidateOwner {
     }
     if (this.BaselineCohorts.length === 0) {
       this.GapRows.push(...packStates.map(state => makeGap(state, 'growth-baseline-inputs',
-        'The required overlapping 50-state series and sensitivity inputs were unavailable.',
-        'Load reconciled state function, population and two annual price series covering a shared ten-year comparison window.')));
+        'The overlapping 50-state inputs were unavailable for the primary base and separated earlier and later controls.',
+        'Reconcile state-function, population, and two annual price series for the endpoint, ten-year primary base, and complete earlier and later controls.')));
     }
     this.GapRows.push(...packStates.map(state => makeGap(state, 'agency-growth-coverage',
       'Comparable agency spending series and an agency peer definition were unavailable.',
@@ -936,7 +982,7 @@ export class EfficiencyReviewCandidateOwner {
       peerMedian: median(scenario.filter(row => row.state !== this.PackState).map(row => row.result.residualPercentPoints)),
     }));
     this.DisplayedBaselineComparisons = this.BaselineComparisons.filter(({ variant }) =>
-      variant.baseYear === this.CurrentBaselineCohort.firstYear);
+      variant.baseYear === this.CurrentBaselineCohort.primaryYear);
     this.ExpectedValues = this.DisplayedBaselineComparisons.map(({ variant }) => variant.result.baselinePercent);
     this.Residuals = this.BaselineComparisons.map(({ variant }) => variant.result.residualPercentPoints);
     this.SensitivityRange = [Math.min(...this.Residuals), Math.max(...this.Residuals)];
@@ -960,21 +1006,25 @@ export class EfficiencyReviewCandidateOwner {
     this.MeasuredRows.push({
       state: this.PackState,
       subjectKey: `${this.CurrentBaselineCohort.exemplar.functionCode}/${this.CurrentBaselineCohort.exemplar.measure}`,
-      period: `${this.CurrentBaselineCohort.firstYear}–${this.CurrentBaselineCohort.latestYear}`,
+      period: `${this.CurrentBaselineCohort.primaryYear}–${this.CurrentBaselineCohort.latestYear}`,
       groupCount: states.size, evidence: this.CurrentBaselineCohort.evidence,
       valueBasis: this.CurrentBaselineCohort.exemplar.measure === 'fte' ? 'State FTE' : 'Published expenditure',
       identifiers: [this.CurrentBaselineCohort.exemplar.functionCode],
       figures: {
         functionCode: this.CurrentBaselineCohort.exemplar.functionCode, measure: this.CurrentBaselineCohort.exemplar.measure,
-        baseYear: this.CurrentBaselineCohort.firstYear, year: this.CurrentBaselineCohort.latestYear,
+        baseYear: this.CurrentBaselineCohort.primaryYear, year: this.CurrentBaselineCohort.latestYear,
         growthPercent: this.DisplayedBaselineComparisons[0].variant.result.growthPercent,
         baselineBufferPercent: baselineBuffer * 100,
         baselineLow: Math.min(...this.ExpectedValues), baselineHigh: Math.max(...this.ExpectedValues),
         residualLow: this.SensitivityRange[0], residualHigh: this.SensitivityRange[1],
       },
-      inputs: { comparisons: this.BaselineComparisons, peerInputs: this.BaselinePeerInputRows },
+      inputs: {
+        primaryBaseYear: this.CurrentBaselineCohort.primaryYear,
+        sensitivityBaseYears: this.CurrentBaselineCohort.baselineYears,
+        comparisons: this.BaselineComparisons, peerInputs: this.BaselinePeerInputRows,
+      },
       range: this.SensitivityRange,
-      limits: ['The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.',
+      limits: [`The growth figure and displayed baseline range use the same primary base year. Sensitivity checks ${this.CurrentBaselineCohort.baselineYears.join(', ')} with two price series and a zero to 5% service-cost allowance.`,
         'Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons.',
         ...(this.CurrentBaselineCohort.exemplar.measure === 'fte'
           ? ['The FTE baseline varies population and buffer. Prices do not change physical staffing counts.'] : [])],
@@ -1808,7 +1858,7 @@ export class EfficiencyReviewCandidateOwner {
     // architecture-record: T1 A1 R1 ADR-002
     await CompleteLoadHistory(this.Client as pg.PoolClient, this.LoadHistoryId, {
       status: 'SUCCEEDED', row_count: this.DetectedRowCount,
-      notes: JSON.stringify({ sourceLoadIds: this.InputLoadIds, gaps: this.GapRows.length,
+      notes: JSON.stringify({ methodVersion: this.MethodVersion, sourceLoadIds: this.InputLoadIds, gaps: this.GapRows.length,
         suppressed: this.SuppressedCount, coverage: this.MethodCoverage, coverageDetail: this.MethodCoverageDetail }),
     }, 'RUNNING');
   }

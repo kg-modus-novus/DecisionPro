@@ -3279,15 +3279,15 @@ export const EFFICIENCY_PACKS = {
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
         "residualLow": 4.483465745405802,
-        "residualHigh": 19.290714450439424
+        "residualHigh": 42.49440650472529
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
           4.483465745405802,
-          19.290714450439424
+          42.49440650472529
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -3318,7 +3318,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3339,15 +3339,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 14.307621311533566,
+        "residualLow": 6.98209933504824,
         "residualHigh": 39.99168674692173
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          14.307621311533566,
+          6.98209933504824,
           39.99168674692173
         ],
         "confidenceGrade": 2,
@@ -3379,68 +3379,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
-          "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
-        ]
-      }
-    },
-    {
-      "stateCode": "FL",
-      "methodCode": "E15",
-      "subjectKey": "SF0222/expenditure",
-      "period": "2014–2024",
-      "asOfDate": "2026-12-10",
-      "groupCount": 50,
-      "figures": {
-        "functionCode": "SF0222",
-        "measure": "expenditure",
-        "baseYear": 2014,
-        "year": 2024,
-        "growthPercent": 109.42447646326683,
-        "baselineBufferPercent": 5,
-        "baselineLow": 52.69259748523618,
-        "baselineHigh": 63.10675362516558,
-        "residualLow": 19.610126279887055,
-        "residualHigh": 56.73187897803065
-      },
-      "claim": {
-        "formulaId": "E15",
-        "methodVersion": "1.1.0",
-        "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
-        "range": [
-          19.610126279887055,
-          56.73187897803065
-        ],
-        "confidenceGrade": 2,
-        "sourceUris": [
-          "https://fred.stlouisfed.org/series/CPIAUCNS",
-          "https://fred.stlouisfed.org/series/GDPDEF",
-          "https://www2.census.gov/programs-surveys/state/data/GS00STATEFIN01.zip",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/nst-est2019-alldata.csv",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv"
-        ],
-        "valueBasis": "Published expenditure",
-        "period": "2014–2024",
-        "asOfDate": "2026-12-10",
-        "reconciliation": [
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 32
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 133600
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 800
-          }
-        ],
-        "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3461,16 +3400,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 96.54259605791343,
-        "residualHigh": 113.27209233074608
+        "residualLow": 86.39037666305785,
+        "residualHigh": 116.75954718444359
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          96.54259605791343,
-          113.27209233074608
+          86.39037666305785,
+          116.75954718444359
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -3501,7 +3440,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3522,15 +3461,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 57.27537281577163,
+        "residualLow": 33.73560105743451,
         "residualHigh": 83.54421036871813
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          57.27537281577163,
+          33.73560105743451,
           83.54421036871813
         ],
         "confidenceGrade": 2,
@@ -3562,7 +3501,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3583,15 +3522,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 105.88098894148816,
+        "residualLow": 35.568011105033264,
         "residualHigh": 154.11403422554991
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          105.88098894148816,
+          35.568011105033264,
           154.11403422554991
         ],
         "confidenceGrade": 2,
@@ -3623,68 +3562,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
-          "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
-        ]
-      }
-    },
-    {
-      "stateCode": "FL",
-      "methodCode": "E15",
-      "subjectKey": "SF0311/expenditure",
-      "period": "2014–2024",
-      "asOfDate": "2026-12-10",
-      "groupCount": 50,
-      "figures": {
-        "functionCode": "SF0311",
-        "measure": "expenditure",
-        "baseYear": 2014,
-        "year": 2024,
-        "growthPercent": 92.54501220497866,
-        "baselineBufferPercent": 5,
-        "baselineLow": 52.69259748523618,
-        "baselineHigh": 63.10675362516558,
-        "residualLow": 6.382684138165054,
-        "residualHigh": 39.852414719742484
-      },
-      "claim": {
-        "formulaId": "E15",
-        "methodVersion": "1.1.0",
-        "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
-        "range": [
-          6.382684138165054,
-          39.852414719742484
-        ],
-        "confidenceGrade": 2,
-        "sourceUris": [
-          "https://fred.stlouisfed.org/series/CPIAUCNS",
-          "https://fred.stlouisfed.org/series/GDPDEF",
-          "https://www2.census.gov/programs-surveys/state/data/GS00STATEFIN01.zip",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/nst-est2019-alldata.csv",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv"
-        ],
-        "valueBasis": "Published expenditure",
-        "period": "2014–2024",
-        "asOfDate": "2026-12-10",
-        "reconciliation": [
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 32
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 133600
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 800
-          }
-        ],
-        "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3705,15 +3583,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 134.94617253039195,
+        "residualLow": 80.04797058680768,
         "residualHigh": 218.89150016981768
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          134.94617253039195,
+          80.04797058680768,
           218.89150016981768
         ],
         "confidenceGrade": 2,
@@ -3745,7 +3623,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3766,16 +3644,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 272.1990718737543,
-        "residualHigh": 327.326479194528
+        "residualLow": 63.406412324071695,
+        "residualHigh": 354.14840452406133
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          272.1990718737543,
-          327.326479194528
+          63.406412324071695,
+          354.14840452406133
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -3806,7 +3684,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3827,15 +3705,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 52.69259748523618,
         "baselineHigh": 63.10675362516558,
-        "residualLow": 155.2440393274788,
+        "residualLow": 49.05170989661643,
         "residualHigh": 273.1989657927975
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          155.2440393274788,
+          49.05170989661643,
           273.1989657927975
         ],
         "confidenceGrade": 2,
@@ -3867,7 +3745,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3888,15 +3766,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 19.101428806965565,
+        "residualLow": 12.14758186934236,
         "residualHigh": 37.885742526632605
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          19.101428806965565,
+          12.14758186934236,
           37.885742526632605
         ],
         "confidenceGrade": 2,
@@ -3928,7 +3806,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -3949,16 +3827,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 39.90196020723538,
-        "residualHigh": 65.16794519903544
+        "residualLow": 34.78057311027423,
+        "residualHigh": 90.78583926937873
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          39.90196020723538,
-          65.16794519903544
+          34.78057311027423,
+          90.78583926937873
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -3989,7 +3867,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4015,7 +3893,7 @@ export const EFFICIENCY_PACKS = {
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
           9.043983474185481,
@@ -4050,7 +3928,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4072,15 +3950,15 @@ export const EFFICIENCY_PACKS = {
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
         "residualLow": 45.290623129893454,
-        "residualHigh": 69.79011820893145
+        "residualHigh": 76.85148363961918
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
           45.290623129893454,
-          69.79011820893145
+          76.85148363961918
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4111,7 +3989,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4132,16 +4010,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 69.88019575918307,
-        "residualHigh": 96.03470234596294
+        "residualLow": 40.65378123275443,
+        "residualHigh": 131.54228072976025
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          69.88019575918307,
-          96.03470234596294
+          40.65378123275443,
+          131.54228072976025
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4172,7 +4050,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4193,15 +4071,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 42.58260028303932,
+        "residualLow": 37.211187245110274,
         "residualHigh": 96.80405739963194
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          42.58260028303932,
+          37.211187245110274,
           96.80405739963194
         ],
         "confidenceGrade": 2,
@@ -4233,7 +4111,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4254,16 +4132,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 100.16630107157283,
-        "residualHigh": 168.98465105996925
+        "residualLow": 89.47563800496243,
+        "residualHigh": 196.5287915005115
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          100.16630107157283,
-          168.98465105996925
+          89.47563800496243,
+          196.5287915005115
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4294,7 +4172,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4302,29 +4180,29 @@ export const EFFICIENCY_PACKS = {
     {
       "stateCode": "KY",
       "methodCode": "E15",
-      "subjectKey": "SF0311/expenditure",
+      "subjectKey": "SF0282/expenditure",
       "period": "2014–2024",
       "asOfDate": "2026-12-10",
       "groupCount": 50,
       "figures": {
-        "functionCode": "SF0311",
+        "functionCode": "SF0282",
         "measure": "expenditure",
         "baseYear": 2014,
         "year": 2024,
-        "growthPercent": 73.559272156555,
+        "growthPercent": 59.586252290181264,
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 29.07965409434332,
-        "residualHigh": 50.11664529834786
+        "residualLow": 5.808089710540727,
+        "residualHigh": 39.78766182576075
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          29.07965409434332,
-          50.11664529834786
+          5.808089710540727,
+          39.78766182576075
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4355,7 +4233,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4376,15 +4254,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 79.51361435164011,
+        "residualLow": 64.95534719007966,
         "residualHigh": 99.89861339689844
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          79.51361435164011,
+          64.95534719007966,
           99.89861339689844
         ],
         "confidenceGrade": 2,
@@ -4416,7 +4294,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4437,16 +4315,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 209.16965678524994,
-        "residualHigh": 238.5649084534892
+        "residualLow": 83.97048581702511,
+        "residualHigh": 251.1113037447181
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          209.16965678524994,
-          238.5649084534892
+          83.97048581702511,
+          251.1113037447181
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4477,7 +4355,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4498,16 +4376,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 35.25478053650735,
         "baselineHigh": 44.47961806221168,
-        "residualLow": 43.45933274245345,
-        "residualHigh": 114.66624511050807
+        "residualLow": 42.46951511560242,
+        "residualHigh": 148.4179216812772
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          43.45933274245345,
-          114.66624511050807
+          42.46951511560242,
+          148.4179216812772
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4538,7 +4416,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4559,16 +4437,16 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 24.466911197259435,
         "baselineHigh": 32.95597922551352,
-        "residualLow": 36.67766872622337,
-        "residualHigh": 54.954758853723234
+        "residualLow": 21.256035662855478,
+        "residualHigh": 62.39551396585382
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          36.67766872622337,
-          54.954758853723234
+          21.256035662855478,
+          62.39551396585382
         ],
         "confidenceGrade": 2,
         "sourceUris": [
@@ -4599,68 +4477,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
-          "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
-        ]
-      }
-    },
-    {
-      "stateCode": "WV",
-      "methodCode": "E15",
-      "subjectKey": "SF0234/expenditure",
-      "period": "2014–2024",
-      "asOfDate": "2026-12-10",
-      "groupCount": 50,
-      "figures": {
-        "functionCode": "SF0234",
-        "measure": "expenditure",
-        "baseYear": 2014,
-        "year": 2024,
-        "growthPercent": 166.26693689521827,
-        "baselineBufferPercent": 5,
-        "baselineLow": 24.466911197259435,
-        "baselineHigh": 32.95597922551352,
-        "residualLow": 80.45935429922903,
-        "residualHigh": 141.80002569795883
-      },
-      "claim": {
-        "formulaId": "E15",
-        "methodVersion": "1.1.0",
-        "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
-        "range": [
-          80.45935429922903,
-          141.80002569795883
-        ],
-        "confidenceGrade": 2,
-        "sourceUris": [
-          "https://fred.stlouisfed.org/series/CPIAUCNS",
-          "https://fred.stlouisfed.org/series/GDPDEF",
-          "https://www2.census.gov/programs-surveys/state/data/GS00STATEFIN01.zip",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/nst-est2019-alldata.csv",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv"
-        ],
-        "valueBasis": "Published expenditure",
-        "period": "2014–2024",
-        "asOfDate": "2026-12-10",
-        "reconciliation": [
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 32
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 133600
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 800
-          }
-        ],
-        "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4681,15 +4498,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 24.466911197259435,
         "baselineHigh": 32.95597922551352,
-        "residualLow": 643.2136781864868,
+        "residualLow": 490.8677759459075,
         "residualHigh": 878.0975402006047
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          643.2136781864868,
+          490.8677759459075,
           878.0975402006047
         ],
         "confidenceGrade": 2,
@@ -4721,7 +4538,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4742,15 +4559,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 24.466911197259435,
         "baselineHigh": 32.95597922551352,
-        "residualLow": 48.87543013081033,
+        "residualLow": 18.51691648630712,
         "residualHigh": 92.6784891256867
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          48.87543013081033,
+          18.51691648630712,
           92.6784891256867
         ],
         "confidenceGrade": 2,
@@ -4782,68 +4599,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
-          "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
-        ]
-      }
-    },
-    {
-      "stateCode": "WV",
-      "methodCode": "E15",
-      "subjectKey": "SF0311/expenditure",
-      "period": "2014–2024",
-      "asOfDate": "2026-12-10",
-      "groupCount": 50,
-      "figures": {
-        "functionCode": "SF0311",
-        "measure": "expenditure",
-        "baseYear": 2014,
-        "year": 2024,
-        "growthPercent": 61.09252422704199,
-        "baselineBufferPercent": 5,
-        "baselineLow": 24.466911197259435,
-        "baselineHigh": 32.95597922551352,
-        "residualLow": 28.136545001528468,
-        "residualHigh": 47.451871855930236
-      },
-      "claim": {
-        "formulaId": "E15",
-        "methodVersion": "1.1.0",
-        "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
-        "range": [
-          28.136545001528468,
-          47.451871855930236
-        ],
-        "confidenceGrade": 2,
-        "sourceUris": [
-          "https://fred.stlouisfed.org/series/CPIAUCNS",
-          "https://fred.stlouisfed.org/series/GDPDEF",
-          "https://www2.census.gov/programs-surveys/state/data/GS00STATEFIN01.zip",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/nst-est2019-alldata.csv",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv"
-        ],
-        "valueBasis": "Published expenditure",
-        "period": "2014–2024",
-        "asOfDate": "2026-12-10",
-        "reconciliation": [
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 32
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 133600
-          },
-          {
-            "asOfDate": "2026-12-10",
-            "result": "Source load reconciled",
-            "sourceRowCount": 800
-          }
-        ],
-        "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4864,15 +4620,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 24.466911197259435,
         "baselineHigh": 32.95597922551352,
-        "residualLow": 86.58095714717157,
+        "residualLow": 70.92660426507449,
         "residualHigh": 111.64813269255086
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          86.58095714717157,
+          70.92660426507449,
           111.64813269255086
         ],
         "confidenceGrade": 2,
@@ -4904,7 +4660,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -4925,15 +4681,15 @@ export const EFFICIENCY_PACKS = {
         "baselineBufferPercent": 5,
         "baselineLow": 24.466911197259435,
         "baselineHigh": 32.95597922551352,
-        "residualLow": 34.05800908305804,
+        "residualLow": 20.53787870609079,
         "residualHigh": 51.91270932021504
       },
       "claim": {
         "formulaId": "E15",
-        "methodVersion": "1.1.0",
+        "methodVersion": "1.2.0",
         "formula": "Compound population and price ratios with the documented buffer, then subtract baseline growth from nominal growth in percentage points. Compare the residual with the state-peer median for each variant.",
         "range": [
-          34.05800908305804,
+          20.53787870609079,
           51.91270932021504
         ],
         "confidenceGrade": 2,
@@ -4965,7 +4721,7 @@ export const EFFICIENCY_PACKS = {
           }
         ],
         "limits": [
-          "The growth figure and displayed baseline range use the same base year. The sensitivity calculation checks three adjacent base years, two price series, and a zero to 5% service-cost allowance.",
+          "The growth figure and displayed baseline range use the same primary base year. Sensitivity checks 2012, 2014, 2015, 2016, 2019 with two price series and a zero to 5% service-cost allowance.",
           "Medicaid expansion, university hospital revenue, federal relief in 2021–22, mandates and changes in reporting can affect these comparisons."
         ]
       }
@@ -5267,7 +5023,7 @@ export const EFFICIENCY_PACKS = {
     },
     {
       "methodCode": "E15",
-      "completedAt": "2026-12-10T17:51:10.922543+00:00"
+      "completedAt": "2026-12-10T17:55:02.618257+00:00"
     }
   ],
   "floridaBudgetComparison": {
@@ -5275,7 +5031,7 @@ export const EFFICIENCY_PACKS = {
     "sourceUri": "https://www.pbcgov.com/pubInf/Agenda/20260203/6A2.pdf",
     "period": "FY2019–20 to proposed FY2026–27",
     "asOfDate": "2026-12-10",
-    "publisherComparison": "The January 2026 report gives a self-reported $126.69 billion indexed baseline and a $117.36 billion proposed budget, a difference of $9.33 billion.",
+    "publisherComparison": "Florida’s state efficiency office gives a self-reported $126.69 billion indexed baseline and a $117.36 billion proposed budget, a difference of $9.33 billion.",
     "reproducedComparison": "Applying the published rates gives $91.27 billion × 1.102 × 1.26 = $126.73 billion, about $40 million above the published baseline.",
     "coverage": "The arithmetic uses the statewide budget illustration in a report on local governments.",
     "limits": [

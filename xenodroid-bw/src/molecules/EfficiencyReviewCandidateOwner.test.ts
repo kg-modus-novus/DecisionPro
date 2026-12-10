@@ -114,8 +114,8 @@ test('E01 holds out the target state and requires history, driver and price cove
   assert.ok(!noOutlier.persisted[0].gaps.some(gap => gap.gap_code === 'claim-provenance'));
 });
 
-test('E15 compares all variants and requires three base years and two price indices', async () => {
-  const years = [2015, 2016, 2017, 2025];
+test('E15 displays the fixed primary base and checks earlier and later controls and two price indices', async () => {
+  const years = [2010, 2013, 2015, 2016, 2017, 2019, 2020, 2025];
   const input = {
     functions: years.flatMap(year => states.map(state => ({
       state, year, functionCode: '01', measure: 'expenditure',
@@ -135,17 +135,40 @@ test('E15 compares all variants and requires three base years and two price indi
   assert.ok(!claim.sourceUris.includes(fredPriceEvidence.uri));
   for (const uri of CENSUS_POPULATION_SOURCE_URIS) assert.ok(claim.sourceUris.includes(uri));
   assert.deepEqual(loadNotes[0].sourceLoadIds, [censusPopulationEvidence.loadId, fredPriceEvidence.loadId, evidence.loadId]);
-  assert.equal(claim.inputs.comparisons.length, 12);
+  assert.equal(claim.methodVersion, '1.2.0');
+  assert.deepEqual(claim.inputs.sensitivityBaseYears, [2010, 2015, 2016, 2017, 2020]);
+  assert.equal(claim.inputs.primaryBaseYear, 2015);
+  assert.equal(claim.inputs.comparisons.length, 20);
   assert.equal(claim.inputs.peerInputs.length, 50);
-  assert.equal(claim.inputs.peerInputs[0].baseYears.length, 3);
+  assert.equal(claim.inputs.peerInputs[0].baseYears.length, 5);
   assert.ok(claim.range[1] > claim.range[0] && claim.range[0] > 0);
   assert.equal(claim.figure.growthPercent, 100);
   assert.equal(claim.figure.baseYear, 2015);
   assert.equal(claim.figure.baselineBufferPercent, 5);
+  assert.ok(Math.abs(claim.figure.baselineLow - 15.5) < 0.0001);
+  assert.ok(Math.abs(claim.figure.baselineHigh - 32.3) < 0.0001);
+  assert.match(claim.limits[0], /2010, 2015, 2016, 2017, 2020/);
+
+  const lateControlFails = arrange({
+    ...input,
+    functions: input.functions.map(row => row.state === 'KY' && row.year === 2020
+      ? { ...row, amount: 199 } : row),
+  });
+  await lateControlFails.owner.DetectBaselineGrowthCandidates();
+  assert.ok(!lateControlFails.persisted[0].rows.some(row => row.state_code === 'KY'));
+  assert.ok(!lateControlFails.persisted[0].gaps.some(row => row.gap_code === 'growth-baseline-inputs'));
+
+  const missingEarlyControl = arrange({
+    ...input,
+    prices: input.prices.filter(row => row.year >= 2015 || row.indexCode === 'CPI'),
+  });
+  await missingEarlyControl.owner.DetectBaselineGrowthCandidates();
+  assert.equal(missingEarlyControl.persisted[0].rows.length, 0);
+  assert.ok(missingEarlyControl.persisted[0].gaps.some(row => row.gap_code === 'growth-baseline-inputs'));
 });
 
 test('E15 omits a Census classification break, broad totals and nested current operations', async () => {
-  const years = [2015, 2016, 2017, 2025];
+  const years = [2010, 2013, 2015, 2016, 2017, 2019, 2020, 2025];
   const { owner, persisted } = arrange({
     functions: ['SF0192', 'SF0193', 'SF0216', 'SF0217', 'SF0358', 'SF0176', 'SF0177'].flatMap(functionCode =>
       years.flatMap(year => states.map(state => ({
