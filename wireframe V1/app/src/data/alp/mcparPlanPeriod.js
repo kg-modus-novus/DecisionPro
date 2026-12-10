@@ -7,7 +7,7 @@
  */
 export const MCPAR_PLAN_PERIOD = {
   "schema": "decisionpro/mcpar-plan-period/v1",
-  "generatedAt": "2026-09-02T17:47:05.439Z",
+  "generatedAt": "2026-11-23T19:02:25.332Z",
   "loadClass": "REAL",
   "publisher": "Centers for Medicare & Medicaid Services",
   "sourceUri": "https://download.medicaid.gov/data/mmcc-mcpar-puf-2024.csv",

@@ -71,3 +71,15 @@ describe('OFR-05 CMS ownership & control network', () => {
     }
   });
 });
+
+it('publishes only reconciled typed ownership chain claims', () => {
+  const checks = OWNERSHIP_NETWORK.reconciliation.checks;
+  expect(checks.find(check => check.check_id === 'OFR-OWNERSHIP-CURRENT-HCRIS-CHAIN-VALUES')).toMatchObject({
+    ok: true, actual: '0 mismatches across 55 chains',
+  });
+  for (const state of ['KY', 'FL']) {
+    for (const chain of OWNERSHIP_NETWORK.byState[state].ownershipChains.chains) {
+      expect(new Set(chain.facilities.map(f => f.facilityType + '/' + f.ccn)).size).toBe(chain.facilityCount);
+    }
+  }
+});

@@ -48,7 +48,7 @@ export class ExportOwnershipNetworkForUi {
       );
       const chains = await this.client.query<ChainRow>(
         `SELECT state_code, owner_organization_name, facility_count::text, total_beds::text, avg_total_margin::text
-         FROM bw_dso.dso_ownership_chain_rollup WHERE load_class='REAL' ORDER BY facility_count DESC`,
+         FROM bw_dso.dso_ownership_chain_rollup chain WHERE load_class='REAL' ORDER BY state_code, chain.facility_count DESC, owner_organization_name`,
       );
       const members = await this.client.query<MemberRow>(
         `WITH ranked_chains AS (
@@ -62,15 +62,15 @@ export class ExportOwnershipNetworkForUi {
            WHERE load_class='REAL'
            ORDER BY ccn, processing_date DESC NULLS LAST, load_history_id DESC
          )
-         SELECT DISTINCT ON (i.state_code, i.owner_organization_name, i.ccn)
+         SELECT DISTINCT ON (i.state_code, i.owner_organization_name, i.ccn, i.facility_type)
            i.state_code, i.owner_organization_name, i.ccn, i.facility_name, i.facility_type,
            i.role_text, i.percentage_ownership, i.association_date::text,
            p.overall_rating, p.total_fines
          FROM bw_dso.dso_ownership_interest i
          JOIN ranked_chains r ON r.state_code=i.state_code AND r.owner_organization_name=i.owner_organization_name
-         LEFT JOIN latest_provider p ON p.ccn=i.ccn
+         LEFT JOIN latest_provider p ON p.ccn=i.ccn AND i.facility_type='snf'
          WHERE i.load_class='REAL' AND i.owner_type='organization' AND r.chain_rank <= $1
-         ORDER BY i.state_code, i.owner_organization_name, i.ccn, i.association_date DESC NULLS LAST`,
+         ORDER BY i.state_code, i.owner_organization_name, i.ccn, i.facility_type, i.association_date DESC NULLS LAST`,
         [CHAIN_CAP],
       );
 
@@ -90,7 +90,8 @@ export class ExportOwnershipNetworkForUi {
 
       const check = new CheckOwnershipNetworkNumbers(this.client);
       await check.Run();
-      this.ReconciliationStatus = check.Status === 'SUCCEEDED' ? 'PASS' : 'FAIL';
+      if (check.Status !== 'SUCCEEDED') throw new Error(check.ErrorMessage);
+      this.ReconciliationStatus = 'PASS';
 
       const byState: Record<string, unknown> = {};
       for (const state of config.ofrStates) {
@@ -140,6 +141,7 @@ export class ExportOwnershipNetworkForUi {
             note: 'Owner organizations controlling more than one loaded facility — a review candidate list for common-ownership analysis, never itself a finding of anticompetitive conduct, quality failure, or program integrity violation.',
             chains: chains.rows.filter((c) => c.state_code === state).slice(0, CHAIN_CAP).map((c) => {
               const facilities = members.rows.filter((m) => m.state_code === state && m.owner_organization_name === c.owner_organization_name);
+              if (facilities.length !== Number(c.facility_count)) throw new Error('Published ownership chain member count did not reconcile.');
               const rated = facilities.filter((m) => m.overall_rating != null);
               return {
                 ownerOrganizationName: c.owner_organization_name,

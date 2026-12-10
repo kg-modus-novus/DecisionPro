@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   FUNDING_RESILIENCE_ROOM,
   FUNDING_RESILIENCE_TYPES,
   FUNDING_RESILIENCE_SOURCE_IDS,
   fundingResilienceCsvRows,
 } from '../data/alp/fundingResilienceRoom.js';
+import { normalizeRunwayAssessment } from './fundingRunwayGovernance.js';
 
 describe('OFR-08 Funding & Resilience Evidence Room data layer', () => {
   it('is state-neutral: exactly KY and FL, each populated only from its own hydration', () => {
@@ -119,18 +120,52 @@ describe('OFR-08 Funding & Resilience Evidence Room data layer', () => {
     }
   });
 
-  it('keeps runway identities governed and Release B continuation evidence honest', () => {
-    const rows = FUNDING_RESILIENCE_ROOM.byState.KY.items.filter((item) => item.type === 'award-cliff');
-    expect(rows.length).toBeGreaterThan(0);
-    const cabinet = rows.find((item) => item.rawSourceName === 'HEALTH SERVICES KENTUCKY CABINET FOR');
-    expect(cabinet.organizationName).toBe('Kentucky Cabinet for Health and Family Services');
-    expect(cabinet.entityTypeLabel).toBe('Government agency');
-    expect(cabinet.continuationAssessment.status).toBe('no_public_continuation_found');
-    expect(cabinet.continuationAssessment.reasonCode).toBe('public_search_reconciled_no_affirmative_continuation');
-    expect(cabinet.gapAssessment.status).toBe('not_assessable');
-    expect(cabinet.gapAssessment.missingInputs).not.toContain('Reconciled public continuation search');
-    expect(cabinet.gapAssessment.missingInputs.length).toBeGreaterThan(0);
-    expect(cabinet.gapAssessment.gapRefs).not.toContain('GAP-FRI-LEGACY-RAW-CAPTURE');
-    expect(rows.every((item) => !['monitor', 'potential_gap', 'gap_mitigated', 'confirmed_gap'].includes(item.gapAssessment.status))).toBe(true);
+  it('uses the reconciled public search for the Kentucky cabinet award ending September 29, 2027', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // The room builds its rolling deadline window at module initialization.
+      vi.setSystemTime(new Date('2026-11-24T00:00:00Z'));
+      vi.resetModules();
+      const { FUNDING_RESILIENCE_ROOM: snapshot } = await import('../data/alp/fundingResilienceRoom.js');
+      const rows = snapshot.byState.KY.items.filter((item) => item.type === 'award-cliff');
+      const cabinet = rows.find((item) => item.awardKey === 'ASST_NON_B09SM090591_075');
+
+      expect(cabinet).toMatchObject({
+        date: '2027-09-29',
+        organizationName: 'Kentucky Cabinet for Health and Family Services',
+        rawSourceName: 'HEALTH SERVICES KENTUCKY CABINET FOR',
+        entityTypeLabel: 'Government agency',
+        continuationAssessment: {
+          status: 'no_public_continuation_found',
+          reasonCode: 'public_search_reconciled_no_affirmative_continuation',
+        },
+        gapAssessment: { status: 'not_assessable' },
+      });
+      expect(cabinet.continuationEvidenceSummary.pageCount).toBeGreaterThan(0);
+      expect(cabinet.continuationEvidenceSummary.observationCount).toBeGreaterThan(0);
+      expect(cabinet.continuationAssessment.evidence).not.toHaveLength(0);
+      expect(cabinet.gapAssessment.missingInputs).not.toContain('Reconciled public continuation search');
+      expect(cabinet.gapAssessment.missingInputs).not.toContain('Fresh continuation evidence');
+      expect(cabinet.gapAssessment.missingInputs.length).toBeGreaterThan(0);
+      expect(cabinet.gapAssessment.gapRefs).not.toContain('GAP-FRI-LEGACY-RAW-CAPTURE');
+      expect(rows.every((item) => !['monitor', 'potential_gap', 'gap_mitigated', 'confirmed_gap'].includes(item.gapAssessment.status))).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps continuation unassessed when transaction context lacks a reconciled assessment', () => {
+    const assessment = normalizeRunwayAssessment({
+      periodEnd: '2027-09-29',
+      continuationEvidenceSummary: { pageCount: 1, observationCount: 1 },
+    });
+
+    expect(assessment).toMatchObject({
+      continuationStatus: 'not_assessed',
+      continuationReasonCode: 'legacy_source_public_search_not_run',
+      continuationEvidence: [],
+      gapStatus: 'not_assessable',
+    });
+    expect(assessment.gapRefs).toContain('GAP-FRI-LEGACY-RAW-CAPTURE');
   });
 });
