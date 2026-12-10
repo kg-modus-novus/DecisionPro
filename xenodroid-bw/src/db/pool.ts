@@ -43,6 +43,9 @@ export async function migrate() {
     '016_tmsis_nppes_counts.sql',
     '017_policy_event.sql',
     '018_biller_oversight_aggregate.sql',
+    '019_efficiency_sources.sql',
+    '020_efficiency_candidates.sql',
+    '021_efficiency_single_audit_provenance.sql',
   ];
   await withClient(async (c) => {
     for (const name of files) {

@@ -47,6 +47,13 @@ import { ExportPotentialFraudRadarForUi } from './molecules/ExportPotentialFraud
 import { ExportPolicyEventsForUi } from './molecules/ExportPolicyEventsForUi.js';
 import { BillerOversightAggregateOwner, GROUP_MIN_BILLERS, GROUP_MIN_STATE_PAID, GROUP_PATTERNS, QUALIFYING_GROUPS_SQL, SCREEN_STATE_CODES_SQL } from './molecules/BillerOversightAggregateOwner.js';
 import { ExportOversightAggregatesForUi } from './molecules/ExportOversightAggregatesForUi.js';
+import { EfficiencyReviewCandidateOwner } from './molecules/EfficiencyReviewCandidateOwner.js';
+import { ExportEfficiencyPacksForUi } from './molecules/ExportEfficiencyPacksForUi.js';
+import { AssertLocalEfficiencyLoad, runEfficiencySourceLoad } from './efficiencyLoad.js';
+import { WithEfficiencyLoadHistoryLock } from './atoms/LoadHistoryAtoms.js';
+import { SingleAuditFindingOwner, SINGLE_AUDIT_SOURCE } from './molecules/SingleAuditFindingOwner.js';
+import { StateFunctionAggregateOwner, SOURCES as EFFICIENCY_CENSUS_SOURCES } from './molecules/StateFunctionAggregateOwner.js';
+import { PopulationAndPriceBaselineOwner, SOURCES as EFFICIENCY_BASELINE_SOURCES } from './molecules/PopulationAndPriceBaselineOwner.js';
 import fsPromises from 'node:fs/promises';
 import nodePath from 'node:path';
 import { AssessFundingRunwayContinuation } from './molecules/AssessFundingRunwayContinuation.js';
@@ -925,6 +932,104 @@ async function cmdExportFacilityOnly() {
   });
 }
 
+const efficiencyScreenMolecules = {
+  E01: 'DetectPeerBenchmarkCandidates',
+  E05: 'DetectYearEndSpendingCandidates',
+  E06: 'DetectContractRenewalCandidates',
+  E07: 'DetectThresholdBunchingCandidates',
+  E14: 'DetectRepeatAuditFindingCandidates',
+  E15: 'DetectBaselineGrowthCandidates',
+} as const;
+
+function readEfficiencyLoadSource(args: string[]) {
+  const [source, kind, extra] = args;
+  const code = source?.toUpperCase();
+  if (extra === undefined) {
+    if (code === 'FAC' && kind === undefined) return { code } as const;
+    if (code === 'CENSUS' && (kind === 'asfin' || kind === 'aspep-payroll' || kind === 'aspep-fte')) return { code, kind } as const;
+    if (code === 'BASELINE' && (kind === 'population' || kind === 'prices' || kind === 'needs')) return { code, kind } as const;
+    if ((code === 'KY' || code === 'FL' || code === 'WV') && (kind === 'spending' || kind === 'contracts')) return { code, kind } as const;
+  }
+  throw new Error(
+    'Usage: efficiency-load FAC | Census <asfin|aspep-payroll|aspep-fte> | baseline <population|prices|needs> | <KY|FL|WV> <spending|contracts>',
+  );
+}
+
+const efficiencyCensusMolecules = {
+  asfin: 'LoadAsfinSnapshot',
+  'aspep-payroll': 'LoadAspepPayrollSnapshot',
+  'aspep-fte': 'LoadAspepFteSnapshot',
+} as const;
+
+const efficiencyBaselineMolecules = {
+  population: 'LoadPopulationSnapshot',
+  prices: 'LoadPricesSnapshot',
+  needs: 'LoadNeedsSnapshot',
+} as const;
+
+async function cmdEfficiencyLoad() {
+  AssertLocalEfficiencyLoad();
+  const source = readEfficiencyLoadSource(process.argv.slice(3));
+  await migrate();
+  await withClient(async (client) => {
+    if (source.code === 'FAC') {
+      const owner = new SingleAuditFindingOwner(client);
+      // architecture-record: T1 L1 R1 ADR-002
+      await WithEfficiencyLoadHistoryLock(client, SINGLE_AUDIT_SOURCE.requestId, () => owner.LoadSingleAuditFindingAggregate());
+      log(`efficiency-load FAC ${owner.Status} auditees=${owner.AuditeeCount} findings=${owner.FindingCount} retained=${owner.SourceObjectCount} load=${owner.LoadHistoryId}`);
+      if (owner.Status === 'GAP') log(`efficiency-load FAC ${owner.GapReason} Next step: ${owner.GapUnblock}`);
+      return;
+    }
+    if (source.code === 'CENSUS') {
+      const owner = new StateFunctionAggregateOwner(client);
+      // architecture-record: T1 L1 R1 ADR-002
+      await WithEfficiencyLoadHistoryLock(client, EFFICIENCY_CENSUS_SOURCES[source.kind].requestId,
+        () => owner[efficiencyCensusMolecules[source.kind]]());
+      log(`efficiency-load Census ${source.kind} ${owner.LoadError ? 'GAP' : 'SUCCEEDED'} rows=${owner.ReplacedRowCount} load=${owner.LoadHistoryId}`);
+      if (owner.LoadError) log(`efficiency-load ${owner.LoadError}`);
+      return;
+    }
+    if (source.code === 'BASELINE') {
+      const owner = new PopulationAndPriceBaselineOwner(client);
+      // architecture-record: T1 L1 R1 ADR-002
+      await WithEfficiencyLoadHistoryLock(client, EFFICIENCY_BASELINE_SOURCES[source.kind].requestId,
+        () => owner[efficiencyBaselineMolecules[source.kind]]());
+      log(`efficiency-load baseline ${source.kind} ${owner.LoadError ? 'GAP' : 'SUCCEEDED'} rows=${owner.ReplacedRowCount} load=${owner.LoadHistoryId}`);
+      if (owner.LoadError) log(`efficiency-load ${owner.LoadError}`);
+      return;
+    }
+    const result = await runEfficiencySourceLoad(client, source.code, source.kind);
+    log(`efficiency-load ${source.code} ${source.kind} ${result.status} rows=${result.rowCount} retained=${result.sourceObjectCount} load=${result.loadHistoryId}`);
+    if (result.reason) log(`efficiency-load ${result.reason}${result.unblock ? ` Next step: ${result.unblock}` : ''}`);
+  });
+}
+
+async function cmdEfficiencyScreen() {
+  const methods = Object.keys(efficiencyScreenMolecules) as (keyof typeof efficiencyScreenMolecules)[];
+  const requested = process.argv[3]?.toUpperCase();
+  if (process.argv.length > 4 || (requested && !methods.some(method => method === requested))) {
+    throw new Error(`Usage: efficiency-screen [${methods.join('|')}]`);
+  }
+  await migrate();
+  await withClient(async (client) => {
+    const owner = new EfficiencyReviewCandidateOwner(client);
+    for (const method of methods.filter(method => !requested || method === requested)) {
+      await owner[efficiencyScreenMolecules[method]]();
+      log(`efficiency-screen ${method} OK candidates=${owner.DetectedRowCount} gaps=${owner.GapCount} suppressed=${owner.SuppressedCount}`);
+    }
+  });
+}
+
+async function cmdEfficiencyExport() {
+  await migrate();
+  await withClient(async (client) => {
+    const exportPacks = new ExportEfficiencyPacksForUi(client);
+    await exportPacks.Run();
+    if (exportPacks.Status !== 'SUCCEEDED') throw new Error(`efficiency-export: ${exportPacks.ErrorMessage}`);
+    log(`efficiency-export OK runs=${exportPacks.RunCount} candidates=${exportPacks.CandidateCount} gaps=${exportPacks.GapCount} path=${exportPacks.ExportPath}`);
+  });
+}
+
 async function main() {
   const cmd = process.argv[2] || 'gate';
   if (cmd === 'admin-api') {
@@ -965,6 +1070,9 @@ async function main() {
     'policy-events-load': cmdPolicyEventsLoad,
     'policy-events-export': cmdPolicyEventsExport,
     'ofr-award-grain-refresh': cmdAwardGrainRefresh,
+    'efficiency-load': cmdEfficiencyLoad,
+    'efficiency-screen': cmdEfficiencyScreen,
+    'efficiency-export': cmdEfficiencyExport,
     gate: cmdGate,
     'admin-api': cmdAdminApi,
   };

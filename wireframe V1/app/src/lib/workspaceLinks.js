@@ -18,9 +18,20 @@
 //   fid     the service-year that module focuses on (state|code|year)
 
 export const WORKSPACE_VIEWS = Object.freeze([
-  'role-home', 'blender', 'pack', 'brief', 'evidence', 'sources', 'operational', 'fraud', 'legislation', 'law-object',
+  'role-home', 'blender', 'pack', 'brief', 'evidence', 'sources', 'operational', 'efficiency', 'fraud', 'legislation', 'law-object',
 ]);
 export const DEFAULT_LINK_ROLE = 'legislator';
+
+export function efficiencyPackHref(stateCode) {
+  return `?state=${stateCode}&view=sme&go=efficiency`;
+}
+
+export function isWestVirginiaPackLink(search) {
+  const params = new URLSearchParams(search);
+  return params.get('state')?.toUpperCase() === 'WV'
+    && params.get('view') === 'sme'
+    && params.get('go') === 'efficiency';
+}
 
 const WORKSPACE_KEYS = Object.freeze(['role', 'go', 'room', 'object', 'law', 'pack', 'blend', 'w']);
 // The Blender, a pack and the brief score option packs from the blend and the weights,
