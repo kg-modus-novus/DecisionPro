@@ -137,7 +137,14 @@ describe('operational briefings (depot inferences)', () => {
     for (const state of ['KY', 'FL']) {
       const county = buildOperationalBriefings(state, NOW).find((item) => item.id === `${state}-county-access`);
       expect(county).toBeTruthy();
-      expect(county.headline).toMatch(/together serving [\d,]+ Medicaid (members|eligibles)/);
+      expect(county.headline).toMatch(/were home to [\d,]+ Medicaid (members|eligibles)/);
+      expect(county.record.rows).toHaveLength(6);
+      const noncanonicalRows = new Set(['JACKSONVILLE', 'KERSHAW', 'OCALA', 'DUVALL', 'WORCESTER', 'LEE COUNTY']);
+      expect(county.record.rows.some(row => noncanonicalRows.has(row.county))).toBe(false);
+      if (state === 'FL') {
+        expect(county.record.rows.some(row => row.key === 'LEE' || row.key === 'BRADFORD')).toBe(false);
+        expect(county.record.rows.find(row => row.key === 'TAYLOR')?.facilities).toBe(2);
+      }
       expect(county.figures.some((figure) => /primary-care HPSA/.test(figure.label) && /\d+ of \d+/.test(figure.value))).toBe(true);
       expect(county.record.columns.map((column) => column.key)).toContain('per1k');
       expect(county.record.rows.some((row) => typeof row.per1k === 'number')).toBe(true);
@@ -145,9 +152,12 @@ describe('operational briefings (depot inferences)', () => {
   });
 
   it('keeps the runway-composition record to recipient awards and never labels a Title XIX grant as one', () => {
+    // The retained Title XIX grant in each state ends December 31, 2025.
+    const reportingWindow = new Date('2025-01-01T12:00:00Z');
     for (const state of ['KY', 'FL']) {
-      const runway = buildOperationalBriefings(state, NOW).find((item) => item.id === `${state}-runway-composition`);
+      const runway = buildOperationalBriefings(state, reportingWindow).find((item) => item.id === `${state}-runway-composition`);
       expect(runway).toBeTruthy();
+      expect(runway.record.rows.length).toBeGreaterThan(0);
       expect(runway.record.rows.every((row) => row.listing !== '93.778' || !/cabinet|agency/i.test(row.recipient))).toBe(true);
       expect(runway.headline).toContain('Title XIX');
     }

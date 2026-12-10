@@ -4,7 +4,7 @@
  */
 export const SOURCE_RECONCILIATION = {
   "schema": "decisionpro/source-reconciliation/v1",
-  "generatedAt": "2026-09-01T00:16:36.591Z",
+  "generatedAt": "2026-11-23T19:02:10.944Z",
   "note": "Last Source Reconciliation run for Authoritative sources UI. Owning-source reconcile is pass/fail; concordance is advisory.",
   "process": {
     "name": "Source Reconciliation",
@@ -89,8 +89,8 @@ export const SOURCE_RECONCILIATION = {
     }
   },
   "lastRun": {
-    "ranAt": "2026-09-01T00:16:36.591Z",
-    "trigger": "export-ui",
+    "ranAt": "2026-11-23T19:02:10.944Z",
+    "trigger": "accuracy-check",
     "overallStatus": "PASS",
     "claimAllowed": true,
     "checkError": null,

@@ -854,7 +854,7 @@ async function cmdCountyAccessContext() {
     await build.Run();
     for (const r of build.Checks) log(`accuracy ${r.check_id} ${r.ok ? 'PASS' : 'FAIL'} expected=${r.expected} actual=${r.actual} (${r.detail})`);
     if (build.Status !== 'SUCCEEDED') throw new Error(`county-access-context: ${build.ErrorMessage}`);
-    const exporter = new ExportCountyAccessContextForUi(c, build.Checks, build.Notes);
+    const exporter = new ExportCountyAccessContextForUi(c);
     await exporter.Run();
     if (exporter.Status !== 'SUCCEEDED') throw new Error(exporter.ErrorMessage);
     log(`export county-access-context OK counties=${exporter.CountyCount} path=${exporter.ExportPath}`);
@@ -895,6 +895,27 @@ async function cmdMcparPlanPeriodExport() {
     for (const r of mcpar.Checks) log(`accuracy ${r.check_id} ${r.ok ? 'PASS' : 'FAIL'} expected=${r.expected} actual=${r.actual} (${r.detail})`);
     log(`export mcpar-plan-period OK states=${mcpar.StateCount} plans=${mcpar.PlanCount} sanctions=${mcpar.SanctionCount} reconciliation=${mcpar.ReconciliationStatus} path=${mcpar.ExportPath}`);
     if (mcpar.ReconciliationStatus !== 'PASS') throw new Error('mcpar-plan-period reconciliation FAILED — see accuracy lines above');
+  });
+}
+
+async function cmdRebuildRetainedHcris() {
+  await withClient(async client => {
+    const owner = new RetrieveAndLoadFacilityFinancialDistress(client);
+    await owner.RebuildRetainedSnapshot();
+    if (owner.Status !== 'SUCCEEDED') throw new Error(owner.ErrorMessage);
+    log(`retained HCRIS snapshot OK facilities=${owner.FacilityCount} metrics=${owner.MetricCount} countyGroups=${owner.CountyCount}`);
+  });
+}
+
+async function cmdRebuildHcrisOwnershipChains() {
+  await withClient(async client => {
+    const owner = new RetrieveAndLoadOwnershipNetwork(client);
+    await owner.RebuildHcrisChainEvidence();
+    if (owner.Status !== 'SUCCEEDED') throw new Error(owner.ErrorMessage);
+    const exporter = new ExportOwnershipNetworkForUi(client);
+    await exporter.Run();
+    if (exporter.Status !== 'SUCCEEDED') throw new Error(exporter.ErrorMessage);
+    log(`ownership chain rollups OK chains=${owner.ChainCount} reconciliation=${exporter.ReconciliationStatus}`);
   });
 }
 
@@ -1033,6 +1054,8 @@ async function main() {
     'ofr-ownership-only': cmdRefreshOwnershipOnly,
     'ofr-ownership-replay': cmdReplayOwnership,
     'ofr-facility-export': cmdExportFacilityOnly,
+    'ofr-hcris-rebuild-retained': cmdRebuildRetainedHcris,
+    'ofr-hcris-ownership-chains': cmdRebuildHcrisOwnershipChains,
     'ofr-depot-export': cmdOfrDepotExport,
     'mcpar-plan-period-export': cmdMcparPlanPeriodExport,
     'ofr-provider-facilities': cmdProviderFacilities,

@@ -317,7 +317,7 @@ function buildStateItems(state) {
     }
   }
 
-  // OFR-04: negative-margin facility-years.
+  // OFR-04: facilities with negative margins in their selected cost reports.
   const facility = FACILITY_FINANCIAL_DISTRESS.byState[state];
   if (facility) {
     for (const f of facility.negativeMarginWatchlist?.facilities || []) {
@@ -330,7 +330,8 @@ function buildStateItems(state) {
         title: f.facilityName || `CCN ${f.ccn}`,
         ccn: f.ccn,
         metricLabel: 'Total margin', metricValue: f.totalMargin == null ? '—' : `${(f.totalMargin * 100).toFixed(1)}%`,
-        date: null, dateLabel: `Report year ${f.reportYear}`,
+        date: f.reportPeriod?.through ?? null,
+        dateLabel: f.reportPeriod?.through ? `Report ended ${f.reportPeriod.through}` : `Report year ${f.reportYear}`,
         status: 'review candidate',
         detail: `${f.facilityType || 'Facility'} · ${f.county || 'County not reported'}${f.medicaidDayShare != null ? ` · Medicaid day share ${(f.medicaidDayShare * 100).toFixed(1)}%` : ''}${providerDetail}`,
         guardrail: 'A negative margin is a review prompt only, never a closure prediction or distress finding.',

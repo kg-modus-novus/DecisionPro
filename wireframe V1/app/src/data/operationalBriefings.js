@@ -435,7 +435,7 @@ function programOverlap(state) {
     state,
     kind: 'observed',
     headline: `${count(recipients.length)} ${stateName(state)} organizations draw ${money(amount)} under more than one federal program; whether that funds two services or one service twice is unverified.`,
-    lede: 'Organizations funded under both block-grant and Medicaid streams may serve distinct populations or fund the same objective twice. The named list, with listings and dollars, is where a scope reconciliation starts; receiving funds under two programs is not itself duplication.',
+    lede: 'Organizations receiving funds under multiple federal programs may serve distinct populations. The named list, with programs and dollars, gives reviewers a starting point to compare whom each award serves and what it funds.',
     figures: [
       { label: 'Multi-program sub-recipients', value: count(recipients.length) },
       { label: 'Dollars across their edges', value: money(amount) },
@@ -464,69 +464,80 @@ function programOverlap(state) {
 
 // Same normalization as the warehouse (BuildCountyAccessContext.countyKey),
 // including the publisher spelling variants it reconciles.
-const COUNTY_ALIASES = { DADE: 'MIAMIDADE', HILLSBOURGH: 'HILLSBOROUGH' };
-const countyKey = (name) => {
-  const key = String(name || '').toUpperCase().replace(/\bCOUNTY\b/g, '').replace(/[^A-Z]/g, '');
-  return COUNTY_ALIASES[key] || key;
-};
-
 function countyAccess(state) {
-  const facility = FACILITY_FINANCIAL_DISTRESS.byState[state];
-  const counties = facility?.countyRollups?.counties || [];
-  const allNegative = counties.filter((county) => county.allFacilitiesNegativeMargin);
+  const context = COUNTY_ACCESS_CONTEXT.byState?.[state];
+  const membersLabel = context?.membersLabel || 'Medicaid members';
+  if (!COUNTY_ACCESS_CONTEXT.reconciliation.claimAllowed ||
+    !context?.counties.some(county => county.hcrisFacilityCount > 0)) {
+    return briefing({
+      id: `${state}-county-access-gap`,
+      state,
+      kind: 'gap',
+      headline: `${stateName(state)} county access comparisons need a reconciled set of facility and county records.`,
+      lede: 'Match CMS cost reports and Care Compare beds to the HRSA county list, then verify the county membership and eligibility denominators.',
+      figures: [],
+      question: 'Which source period or county keys need to be reconciled before comparing local capacity?',
+      owner: OWNERS[state].access,
+      sourceSystems: ['CMS_HCRIS', 'CMS_PROVIDER_DATA', state === 'FL' ? 'FL_ELIGIBILITY_REPORTS' : 'KY_DMS_COUNTY_COUNTS', 'HRSA_AHRF'],
+      goalId: GOALS[state].access,
+      asOf: latestAsOf(COUNTY_ACCESS_CONTEXT.generatedAt),
+    });
+  }
+
+  const allNegative = context.counties.filter(county =>
+    county.hcrisFacilityCount > 0 && county.hcrisFacilityCount === county.hcrisNegativeMarginCount);
   if (!allNegative.length) return null;
-  const context = new Map((COUNTY_ACCESS_CONTEXT.byState?.[state]?.counties || []).map((row) => [row.countyKey, row]));
-  const membersLabel = COUNTY_ACCESS_CONTEXT.byState?.[state]?.membersLabel || 'Medicaid members';
-  const enriched = allNegative.map((county) => ({ ...county, context: context.get(countyKey(county.county)) || null }));
-  const single = enriched.filter((county) => county.singleFacilityCounty);
-  const singleMembers = single.reduce((sum, county) => sum + Number(county.context?.medicaidMembers || 0), 0);
-  const singleWithMembers = single.filter((county) => county.context?.medicaidMembers != null).length;
-  const hpsaSingle = single.filter((county) => county.context?.hpsaPrimaryCareCode && county.context.hpsaPrimaryCareCode !== '0').length;
-  const thinnest = [...enriched].filter((county) => county.context?.snfBedsPer1kMembers != null).sort((a, b) => a.context.snfBedsPer1kMembers - b.context.snfBedsPer1kMembers)[0];
-  const highest = [...enriched].sort((a, b) => (b.avgMedicaidDayShare || 0) - (a.avgMedicaidDayShare || 0))[0];
+
+  const single = allNegative.filter(county => county.hcrisFacilityCount === 1);
+  const singleMembers = single.reduce((sum, county) => sum + Number(county.medicaidMembers || 0), 0);
+  const singleWithMembers = single.filter(county => county.medicaidMembers != null).length;
+  const hpsaSingle = single.filter(county => county.hpsaPrimaryCareCode && county.hpsaPrimaryCareCode !== '0').length;
+  const thinnest = [...allNegative].filter(county => county.snfBedsPer1kMembers != null)
+    .sort((left, right) => left.snfBedsPer1kMembers - right.snfBedsPer1kMembers)[0];
   return briefing({
     id: `${state}-county-access`,
     state,
     kind: 'inferred',
-    headline: `In ${count(allNegative.length)} ${stateName(state)} counties every hospital or nursing facility that files a cost report is losing money; ${count(single.length)} of those counties have just one facility${singleWithMembers ? `, together serving ${count(singleMembers)} ${state === 'FL' ? 'Medicaid eligibles' : 'Medicaid members'}` : ''}.`,
-    lede: `Where a county's only nursing facility is operating at a loss on a high-Medicaid payer mix, an exit would leave that county's members without local capacity${hpsaSingle ? `; ${count(hpsaSingle)} of the single-facility counties already carry a primary-care shortage designation` : ''}. Members, shortage status, and certified beds per member size that exposure county by county.`,
+    headline: `In ${count(allNegative.length)} ${stateName(state)} counties, all hospitals and nursing facilities with selected dated cost reports had negative total margins. ${count(single.length)} counties had only one reporting facility${singleWithMembers ? ` and were home to ${count(singleMembers)} ${state === 'FL' ? 'Medicaid eligibles' : 'Medicaid members'}` : ''}.`,
+    lede: `One reporting facility with a negative margin can warrant a closer look at local capacity${hpsaSingle ? `, and ${count(hpsaSingle)} of these single-reporting-facility counties have a primary-care shortage designation` : ''}. Certified nursing facility beds per 1,000 ${state === 'FL' ? 'eligibles' : 'members'} provide another measure of local capacity.`,
     figures: [
-      { label: 'Counties, all facilities negative', value: count(allNegative.length) },
-      { label: 'Of which single-facility', value: count(single.length) },
-      { label: `${state === 'FL' ? 'Eligibles' : 'Members'} in single-facility counties`, value: singleWithMembers ? count(singleMembers) : 'not loaded' },
-      { label: 'Single-facility counties in a primary-care HPSA', value: singleWithMembers ? `${count(hpsaSingle)} of ${count(single.length)}` : 'not loaded' },
-      { label: 'Fewest certified SNF beds per 1,000', value: thinnest ? `${thinnest.county} · ${thinnest.context.snfBedsPer1kMembers}` : highest ? `${highest.county} · ${pct(highest.avgMedicaidDayShare)} Medicaid days` : '—' },
+      { label: 'Counties with negative margins at all reporting facilities', value: count(allNegative.length) },
+      { label: 'Of which one reporting facility', value: count(single.length) },
+      { label: `${state === 'FL' ? 'Eligibles' : 'Members'} in counties with one reporting facility`, value: singleWithMembers ? count(singleMembers) : 'not loaded' },
+      { label: 'Counties with one reporting facility in a primary-care HPSA', value: singleWithMembers ? `${count(hpsaSingle)} of ${count(single.length)}` : 'not loaded' },
+      { label: 'Fewest certified SNF beds per 1,000', value: thinnest ? `${thinnest.county} · ${thinnest.snfBedsPer1kMembers}` : '—' },
     ],
-    question: 'For each single-facility county, what is the nearest alternative capacity for its members, and has the facility\'s current participation and licensure status been confirmed?',
+    question: 'For counties with one reporting facility, what other capacity is nearby, and what are the facility’s current participation and licensure statuses?',
     owner: OWNERS[state].access,
     sourceSystems: ['CMS_HCRIS', 'CMS_PROVIDER_DATA', state === 'FL' ? 'FL_ELIGIBILITY_REPORTS' : 'KY_DMS_COUNTY_COUNTS', 'HRSA_AHRF'],
     goalId: GOALS[state].access,
     roomLink: { roomId: 'funding-resilience', types: ['facility-distress'], label: 'Open the facility list in Funding & Resilience →' },
     record: {
       kind: 'table',
-      caption: `Counties where every cost-reporting facility had a negative total margin (Medicare cost-report basis), fewest certified beds per 1,000 ${membersLabel.toLowerCase()} first.`,
+      caption: `Counties where every facility with a selected dated report had a negative total margin (Medicare cost-report basis), fewest certified beds per 1,000 ${membersLabel.toLowerCase()} first.`,
       columns: [
         { key: 'county', label: 'County', align: 'left' },
         { key: 'facilities', label: 'Cost-report facilities' },
         { key: 'members', label: state === 'FL' ? 'Eligibles' : 'Members' },
         { key: 'beds', label: 'Certified SNF beds' },
         { key: 'per1k', label: 'Beds / 1,000' },
-        { key: 'share', label: 'Avg Medicaid day share' },
+        { key: 'share', label: 'Medicaid share of patient days' },
         { key: 'hpsa', label: 'Primary-care HPSA', align: 'left' },
-        { key: 'single', label: 'Single facility', align: 'left' },
+        { key: 'single', label: 'One reporting facility', align: 'left' },
       ],
-      rows: [...enriched]
-        .sort((a, b) => (a.context?.snfBedsPer1kMembers ?? 1e9) - (b.context?.snfBedsPer1kMembers ?? 1e9) || (b.avgMedicaidDayShare || 0) - (a.avgMedicaidDayShare || 0))
-        .map((county) => ({
-          key: county.county, county: county.county, facilities: county.facilityCount,
-          members: county.context?.medicaidMembers ?? '—', beds: county.context?.certifiedSnfBeds ?? '—', per1k: county.context?.snfBedsPer1kMembers ?? '—',
-          share: county.avgMedicaidDayShare == null ? '—' : pct(county.avgMedicaidDayShare),
-          hpsa: county.context?.hpsaPrimaryCareLabel ? county.context.hpsaPrimaryCareLabel.replace(' primary-care HPSA', '').replace('No primary-care HPSA designation', 'none') : '—',
-          single: county.singleFacilityCounty ? 'yes' : 'no',
+      rows: [...allNegative]
+        .sort((left, right) => (left.snfBedsPer1kMembers ?? Infinity) - (right.snfBedsPer1kMembers ?? Infinity) ||
+          (right.hcrisAvgMedicaidDayShare ?? 0) - (left.hcrisAvgMedicaidDayShare ?? 0))
+        .map(county => ({
+          key: county.countyKey, county: county.county, facilities: county.hcrisFacilityCount,
+          members: county.medicaidMembers ?? '—', beds: county.certifiedSnfBeds ?? '—', per1k: county.snfBedsPer1kMembers ?? '—',
+          share: county.hcrisAvgMedicaidDayShare == null ? '—' : pct(county.hcrisAvgMedicaidDayShare),
+          hpsa: county.hpsaPrimaryCareLabel ? county.hpsaPrimaryCareLabel.replace(' primary-care HPSA', '').replace('No primary-care HPSA designation', 'none') : '—',
+          single: county.hcrisFacilityCount === 1 ? 'yes' : 'no',
         })),
     },
-    guardrail: 'Medicare cost-report basis; a negative year is not a closure prediction, and members are a point-in-time count, not people served. Rank for review order only.',
-    asOf: latestAsOf(facility?.metrics?.['ofr-hcris-facility-count']?.asOfDate, FACILITY_FINANCIAL_DISTRESS.generatedAt, COUNTY_ACCESS_CONTEXT.generatedAt),
+    guardrail: 'Margins are on a Medicare cost-report basis. County Medicaid counts describe eligibility or membership at a point in time.',
+    asOf: latestAsOf(COUNTY_ACCESS_CONTEXT.generatedAt),
   });
 }
 
@@ -541,7 +552,7 @@ function compoundFacility(state) {
       kind: 'gap',
       headline: `${stateName(state)} facilities running at a loss cannot yet be read against their CMS star ratings: no rating context is loaded for the state.`,
       lede: 'The negative-margin list stands on its own; the quality dimension is missing, so no facility here can be described as both loss-making and low-rated until the rating source is loaded.',
-      figures: [{ label: 'Negative-margin facility-years', value: count(facility.negativeMarginWatchlist?.totalCount) }, { label: 'With rating context', value: '0' }],
+      figures: [{ label: 'Facilities with negative margins', value: count(facility.negativeMarginWatchlist?.totalCount) }, { label: 'With rating context', value: '0' }],
       question: compound.gap?.unblock || 'Load the state nursing-home slice of CMS Provider Data.',
       owner: 'DecisionPro data operations',
       sourceSystems: ['CMS_HCRIS', 'CMS_PROVIDER_DATA'],
