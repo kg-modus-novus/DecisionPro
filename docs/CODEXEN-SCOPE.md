@@ -28,10 +28,15 @@ enqueue locks + **R1** restart and resume from a durable operation ledger, tenan
 wireframe app holds no business state: its per-browser storage (zoom, pinned tiles, simple-mode
 filters, demo-mode draft targets) holds no business datum and is never authoritative.
 
+[ADR-003](architecture/ADR-003-hcris-facility-snapshot.md) applies the Director's warehouse reference
+design to the OFR HCRIS evidence snapshot and records its lock and recovery scope.
+
 ## Business objects and owners
 
 | Business object | Disposition | Owner | Persistence | State diagram | Notes |
 | --- | --- | --- | --- | --- | --- |
+| HCRIS facility financial evidence (state, facility type, CMS certification number) | D1 | `RetrieveAndLoadFacilityFinancialDistress`, `xenodroid-bw/src/molecules/RetrieveAndLoadFacilityFinancialDistress.ts` | `bw_dso.dso_facility_cost_report`, `dso_county_facility_rollup`, `bw_cube.cube_facility_distress_metric` | [ADR-003](architecture/ADR-003-hcris-facility-snapshot.md). Absent → staged → loaded; each current snapshot replaces the previous snapshot. | PSA retains source reports and the successful execution records selected fiscal-period identities. The county loader uses the same report cohort. |
+| CMS ownership evidence (facility type, CMS certification number, and published organization or interest role) | D1 | `RetrieveAndLoadOwnershipNetwork`, `xenodroid-bw/src/molecules/RetrieveAndLoadOwnershipNetwork.ts` | `bw_dso.dso_ownership_interest`, `dso_ownership_chain_rollup`, `bw_cube.cube_ownership_metric` | Loaded → chain measures re-derived from succeeded source versions under [ADR-003](architecture/ADR-003-hcris-facility-snapshot.md). | Person-level data stays inside PSA. The owner reads typed HCRIS facility evidence when computing chain beds and margins. |
 | Published aggregate county count (state, canonical county and source period) | D1 | `BuildCountyAccessContext`, `xenodroid-bw/src/molecules/BuildCountyAccessContext.ts` | `bw_dso.dso_county_access_context` | [County access context reconciliation](planning/county-access-context-reconciliation.md). Absent → staged → loaded after reconciliation, or staged → failed. | `county-access-context` and the depot exporter read the same completed REAL snapshot and its checks. The app reads a projection. |
 | MCPAR plan-period record | D1 | XenoDroid BW export `mcpar-plan-period` | BW | BW | Read-only in the app |
 | Published fee schedules and Medicare amounts | D1 | Sourced research file `sourced/fees.json` (simple mode, Director exception 2026-10-01) | research file | n/a (read-only) | Read by `FeeComparison` |
@@ -50,7 +55,7 @@ Technical tables (no business datum lives in them):
 
 - `user_session`: technical because it holds only sign-in session bookkeeping (a hash of the cookie token, the account it signs in, and its 12-hour lifetime under ADR-001 Identity); no business rule reads or decides on it.
 - `enqueue_lock`: technical because it is the persisted copy of the in-memory enqueue lock table (ADR-001 Decisions 3 and 4); it records who holds a lock, not any business value.
-- `bw_ctl.load_history` and `bw_psa_meta.object_index` (warehouse): **proposed technical, pending Director confirmation** (independent review 2026-11-11, law-and-policy layer item 2). They record each warehouse load run and each retained source object; every loader writes them through `LoadHistoryAtoms` and its own PSA index insert, and no business rule decides from them beyond "latest succeeded load". The warehouse loaders have no architecture record of their own (ADR-001 governs `decisionpro-api`); that decision is open.
+- `bw_ctl.load_history` and `bw_psa_meta.object_index` (warehouse): **proposed technical, pending Director confirmation** (independent review 2026-11-11, law-and-policy layer item 2). They record each warehouse load run and each retained source object; every loader writes them through `LoadHistoryAtoms` and its own PSA index insert, and no business rule decides from them beyond "latest succeeded load". ADR-003 governs the HCRIS and dependent ownership chain snapshots. ADR-001 governs `decisionpro-api`.
 - `operation_ledger`: technical because it records the attempts and status of background operations for restart (ADR-001 Decision 4); today it has no operation kinds. Before the first operation kind is added, the Director disposes whether ledger entries stay technical or become a business object (canon promotion test: a job record with its own identity and lifecycle).
 
 Container markers use the kebab `owns=` form (`owns=account`, `owns=measure-target`,

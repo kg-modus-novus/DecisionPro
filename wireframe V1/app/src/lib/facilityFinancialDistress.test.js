@@ -64,6 +64,26 @@ describe('OFR-04 CMS HCRIS facility financial distress', () => {
     }
   });
 
+  it('selects the dated latest report before assessing margin and keeps provider type in the identity', () => {
+    const { FL } = FACILITY_FINANCIAL_DISTRESS.byState;
+    const rows = FL.negativeMarginWatchlist.facilities;
+    // Retained Florida SNF slice. A later 105488 report on 2024-12-31
+    // supersedes the 2024-06-30 negative report. 105696 remains negative.
+    expect(rows.some(row => row.ccn === '105488' && row.facilityType === 'snf')).toBe(false);
+    expect(rows.find(row => row.ccn === '105696' && row.facilityType === 'snf')).toMatchObject({
+      totalMargin: expect.closeTo(-800196 / (11811756 + 5806), 6),
+      reportPeriod: { from: '2024-01-01', through: '2024-12-31' },
+    });
+    const taylorHospital = rows.filter(row => row.ccn === '101314' && row.facilityType === 'hospital');
+    expect(taylorHospital).toHaveLength(1);
+    expect(taylorHospital[0]).toMatchObject({
+      totalMargin: expect.closeTo(-1181677 / (24069303 + 2942926), 6),
+      reportPeriod: { from: '2024-06-01', through: '2025-05-31' },
+    });
+    expect(FL.metrics['ofr-hcris-negative-margin-count'].numericValue).toBe(rows.length);
+    expect(FL.reportCoverage.gap.gapId).toBe('GAP-HCRIS-REPORT-PERIOD-FL');
+  });
+
   it('passed Source Reconciliation on the last gate run (no fake green)', () => {
     expect(FACILITY_FINANCIAL_DISTRESS.reconciliation.status).toBe('PASS');
     expect(FACILITY_FINANCIAL_DISTRESS.reconciliation.claimAllowed).toBe(true);

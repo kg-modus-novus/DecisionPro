@@ -498,7 +498,7 @@ function countyAccess(state) {
     id: `${state}-county-access`,
     state,
     kind: 'inferred',
-    headline: `In ${count(allNegative.length)} ${stateName(state)} counties, all hospitals and nursing facilities with cost reports had negative total margins. ${count(single.length)} counties had only one reporting facility${singleWithMembers ? ` and were home to ${count(singleMembers)} ${state === 'FL' ? 'Medicaid eligibles' : 'Medicaid members'}` : ''}.`,
+    headline: `In ${count(allNegative.length)} ${stateName(state)} counties, all hospitals and nursing facilities with selected dated cost reports had negative total margins. ${count(single.length)} counties had only one reporting facility${singleWithMembers ? ` and were home to ${count(singleMembers)} ${state === 'FL' ? 'Medicaid eligibles' : 'Medicaid members'}` : ''}.`,
     lede: `One reporting facility with a negative margin can warrant a closer look at local capacity${hpsaSingle ? `, and ${count(hpsaSingle)} of these single-reporting-facility counties have a primary-care shortage designation` : ''}. Certified nursing facility beds per 1,000 ${state === 'FL' ? 'eligibles' : 'members'} provide another measure of local capacity.`,
     figures: [
       { label: 'Counties with negative margins at all reporting facilities', value: count(allNegative.length) },
@@ -514,7 +514,7 @@ function countyAccess(state) {
     roomLink: { roomId: 'funding-resilience', types: ['facility-distress'], label: 'Open the facility list in Funding & Resilience →' },
     record: {
       kind: 'table',
-      caption: `Counties where every cost-reporting facility had a negative total margin (Medicare cost-report basis), fewest certified beds per 1,000 ${membersLabel.toLowerCase()} first.`,
+      caption: `Counties where every facility with a selected dated report had a negative total margin (Medicare cost-report basis), fewest certified beds per 1,000 ${membersLabel.toLowerCase()} first.`,
       columns: [
         { key: 'county', label: 'County', align: 'left' },
         { key: 'facilities', label: 'Cost-report facilities' },
@@ -552,7 +552,7 @@ function compoundFacility(state) {
       kind: 'gap',
       headline: `${stateName(state)} facilities running at a loss cannot yet be read against their CMS star ratings: no rating context is loaded for the state.`,
       lede: 'The negative-margin list stands on its own; the quality dimension is missing, so no facility here can be described as both loss-making and low-rated until the rating source is loaded.',
-      figures: [{ label: 'Negative-margin facility-years', value: count(facility.negativeMarginWatchlist?.totalCount) }, { label: 'With rating context', value: '0' }],
+      figures: [{ label: 'Facilities with negative margins', value: count(facility.negativeMarginWatchlist?.totalCount) }, { label: 'With rating context', value: '0' }],
       question: compound.gap?.unblock || 'Load the state nursing-home slice of CMS Provider Data.',
       owner: 'DecisionPro data operations',
       sourceSystems: ['CMS_HCRIS', 'CMS_PROVIDER_DATA'],

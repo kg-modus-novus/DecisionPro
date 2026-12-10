@@ -77,10 +77,20 @@ describe('published county access evidence', () => {
     expect(fipsCodes.size).toBe(187);
   });
 
+  it('counts distinct current reports in Bradford and Taylor', () => {
+    const { counties } = COUNTY_ACCESS_CONTEXT.byState.FL;
+    expect(counties.find(county => county.countyKey === 'BRADFORD')).toMatchObject({
+      hcrisFacilityCount: 2, hcrisNegativeMarginCount: 1, hcrisTotalBeds: 240,
+    });
+    expect(counties.find(county => county.countyKey === 'TAYLOR')).toMatchObject({
+      hcrisFacilityCount: 2, hcrisNegativeMarginCount: 2, hcrisTotalBeds: 145,
+    });
+  });
+
   it('withholds incomplete weighted Medicaid-day shares for Florida alias groups', () => {
     const { counties } = COUNTY_ACCESS_CONTEXT.byState.FL;
     for (const [key, facilities, negative, beds] of [
-      ['MIAMIDADE', 75, 25, 15036], ['LEE', 26, 15, 4472], ['HILLSBOROUGH', 44, 13, 9041], ['BAY', 9, 3, 806],
+      ['MIAMIDADE', 75, 25, 15036], ['LEE', 24, 13, 4232], ['HILLSBOROUGH', 40, 11, 8531], ['BAY', 8, 3, 729],
     ]) {
       expect(counties.find(county => county.countyKey === key)).toMatchObject({
         hcrisFacilityCount: facilities, hcrisNegativeMarginCount: negative, hcrisTotalBeds: beds, hcrisAvgMedicaidDayShare: null,

@@ -7,6 +7,7 @@ import { config, REPO_ROOT } from '../config.js';
 import { CompleteLoadHistory, InsertLoadHistory, newId } from '../atoms/LoadHistoryAtoms.js';
 import { psaStore } from '../psa/filesystemPsa.js';
 import { ParseCsvRecords, Sha256 } from '../adapters/operationalPublicSources.js';
+import { HCRIS_REQUEST, HCRIS_ROLLUP_SOURCE, HCRIS_SELECTION_POLICY } from '../adapters/hcrisPublishedReports.js';
 
 /**
  * Business Action: BuildCountyAccessContext
@@ -45,8 +46,6 @@ type HcrisCountyRollup = CountyRollup & {
 };
 
 const COUNTY_REQUEST = 'DR-REAL-COUNTY-ACCESS-CONTEXT';
-const HCRIS_REQUEST = 'DR-REAL-CMS-HCRIS';
-const HCRIS_ROLLUP_SOURCE = 'CMS HCRIS — computed facility-distress metrics';
 const COUNTY_COUNTS = { KY: 120, FL: 67 } as const;
 const FIPS_PREFIX = { KY: '21', FL: '12' } as const;
 const COUNTY_CHECK_IDS = [
@@ -247,36 +246,90 @@ export class BuildCountyAccessContext {
     this.Notes.push(`HRSA AHRF ${vintage} primary-care HPSA code (${hpsaField}) for ${fipsCodes.size} KY+FL counties.`);
   }
 
-  private HasReconciledMembershipCountyKeys(state: State, names: string[]) {
-    const keys = names.map(name => JoinCountyKey(state, name));
-    return keys.length === COUNTY_COUNTS[state] &&
-      new Set(keys).size === COUNTY_COUNTS[state] &&
-      keys.every(key => this.Counties.has(key));
+  private KentuckyPdfPath = '';
+  private KentuckyPdfBytes = Buffer.alloc(0);
+  private KentuckyPsaObject = { objectKey: '', contentHash: '', byteLength: 0 };
+  private KentuckyMembershipLines: string[] = [];
+  private MembershipCountyKeys: string[] = [];
+  private MembershipState: State = 'KY';
+  private MembershipCountyKeysReconcile = false;
+
+  private AreMembershipCountyKeysReconciled() {
+    this.MembershipCountyKeysReconcile = this.MembershipCountyKeys.length === COUNTY_COUNTS[this.MembershipState] &&
+      new Set(this.MembershipCountyKeys).size === COUNTY_COUNTS[this.MembershipState] &&
+      this.MembershipCountyKeys.every(key => this.Counties.has(key));
   }
 
   private async LoadKentuckyMembership() {
-      // Kentucky members: latest DMS county PDF, landed into PSA with its hash.
-      const kyPdf = await latestMatching(path.join(config.psaRoot, '..', 'tmp-county-pdfs'), /^KYDWMMCC\d{8}\.pdf$/i);
-      if (kyPdf) {
-        const bytes = await fs.readFile(kyPdf);
-        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const key = `psa/KY_DMS_COUNTY_COUNTS/REAL/${stamp}/${path.basename(kyPdf)}`;
-        await psaStore.EnsureRootReady();
-        const landed = await psaStore.PutObject(key, bytes);
-        await this.client.query(
-          `INSERT INTO bw_psa_meta.object_index (object_key,from_sys_id,load_history_id,load_class,content_hash,byte_length) VALUES ($1,'KY_DMS_COUNTY_COUNTS',$2,'REAL',$3,$4)`,
-          [key, this.LoadHistoryId, landed.contentHash, landed.byteLength],
-        );
-        const parsed = ParseKentuckyCountyMembership(await pdfLines(bytes));
-        const sum = parsed.counties.reduce((s, c) => s + c.members, 0);
-        this.Checks.push({ check_id: 'COUNTY-KY-PDF-COUNTIES', ok: this.HasReconciledMembershipCountyKeys('KY', parsed.counties.map(c => c.county)), expected: '120 unique AHRF Kentucky counties', actual: String(parsed.counties.length), detail: `${path.basename(kyPdf)} coverage month ${parsed.period}` });
-        this.Checks.push({ check_id: 'COUNTY-KY-PDF-SUM', ok: parsed.statewide !== null && Math.abs(sum - parsed.statewide) <= parsed.statewide * 0.001, expected: parsed.statewide == null ? 'no statewide total on page' : String(parsed.statewide), actual: String(sum), detail: 'Sum of county totals vs the PDF\'s unduplicated statewide count (the "No County" row is excluded, so a small residual is expected).' });
-        for (const c of parsed.counties) { const r = this.Counties.get(JoinCountyKey('KY', c.county)); if (!r) continue; r.members = c.members; r.membersPeriod = parsed.period; r.membersSource = 'KY_DMS_COUNTY_COUNTS'; r.sources.push('KY_DMS_COUNTY_COUNTS'); }
-        this.Notes.push(`Kentucky members from ${path.basename(kyPdf)} (coverage month ${parsed.period}), ${parsed.counties.length} counties, sha256 ${landed.contentHash.slice(0, 12)}…`);
-      } else {
-        this.Checks.push({ check_id: 'COUNTY-KY-PDF-COUNTIES', ok: false, expected: 'a retained KYDWMMCC*.pdf', actual: 'none', detail: 'No Kentucky county membership PDF available locally.' });
-      }
+    await this.LocateKentuckyMembershipPdf();
+    if (!this.KentuckyPdfPath) {
+      this.RecordMissingKentuckyMembership();
+      return;
+    }
+    await this.ReadKentuckyMembershipPdf();
+    await this.RetainKentuckyMembershipPdf();
+    await this.IndexKentuckyMembershipPdf();
+    await this.ParseKentuckyMembershipPdfLines();
+    this.ReconcileKentuckyMembership();
+  }
 
+  private async LocateKentuckyMembershipPdf() {
+    this.KentuckyPdfPath = (await latestMatching(path.join(config.psaRoot, '..', 'tmp-county-pdfs'), /^KYDWMMCC\d{8}\.pdf$/i)) ?? '';
+  }
+
+  private RecordMissingKentuckyMembership() {
+    this.Checks.push({ check_id: 'COUNTY-KY-PDF-COUNTIES', ok: false, expected: 'a retained KYDWMMCC*.pdf',
+      actual: 'none', detail: 'No Kentucky county membership PDF available locally.' });
+  }
+
+  private async ReadKentuckyMembershipPdf() {
+    if (!this.KentuckyPdfPath) return;
+    this.KentuckyPdfBytes = await fs.readFile(this.KentuckyPdfPath);
+  }
+
+  private async RetainKentuckyMembershipPdf() {
+    if (!this.KentuckyPdfBytes.length) return;
+    this.KentuckyPsaObject = await psaStore.PutObject(
+      `psa/KY_DMS_COUNTY_COUNTS/REAL/${this.LoadHistoryId}/${path.basename(this.KentuckyPdfPath)}`, this.KentuckyPdfBytes);
+  }
+
+  private async IndexKentuckyMembershipPdf() {
+    if (!this.KentuckyPsaObject.objectKey) return;
+    await this.client.query(
+      `INSERT INTO bw_psa_meta.object_index (object_key,from_sys_id,load_history_id,load_class,content_hash,byte_length)
+       VALUES ($1,'KY_DMS_COUNTY_COUNTS',$2,'REAL',$3,$4)`,
+      [this.KentuckyPsaObject.objectKey, this.LoadHistoryId, this.KentuckyPsaObject.contentHash, this.KentuckyPsaObject.byteLength],
+    );
+  }
+
+  private async ParseKentuckyMembershipPdfLines() {
+    if (!this.KentuckyPdfBytes.length) return;
+    this.KentuckyMembershipLines = await pdfLines(this.KentuckyPdfBytes);
+  }
+
+  private ReconcileKentuckyMembership() {
+    const parsed = ParseKentuckyCountyMembership(this.KentuckyMembershipLines);
+    this.MembershipState = 'KY';
+    this.MembershipCountyKeys = parsed.counties.map(county => JoinCountyKey('KY', county.county));
+    this.AreMembershipCountyKeysReconciled();
+    const sum = parsed.counties.reduce((total, county) => total + county.members, 0);
+    this.Checks.push({ check_id: 'COUNTY-KY-PDF-COUNTIES', ok: this.MembershipCountyKeysReconcile,
+      expected: '120 unique AHRF Kentucky counties', actual: String(parsed.counties.length),
+      detail: `${path.basename(this.KentuckyPdfPath)} coverage month ${parsed.period}` });
+    this.Checks.push({ check_id: 'COUNTY-KY-PDF-SUM',
+      ok: parsed.statewide !== null && Math.abs(sum - parsed.statewide) <= parsed.statewide * 0.001,
+      expected: String(parsed.statewide ?? 'no statewide total on page'), actual: String(sum),
+      detail: 'Sum of county totals compared with the PDF statewide unduplicated count, which includes a No County residual.' });
+    if (!this.MembershipCountyKeysReconcile) return;
+    for (const count of parsed.counties) {
+      const county = this.Counties.get(JoinCountyKey('KY', count.county))!;
+      county.members = count.members;
+      county.membersPeriod = parsed.period;
+      county.membersSource = 'KY_DMS_COUNTY_COUNTS';
+      county.sources.push('KY_DMS_COUNTY_COUNTS');
+    }
+    this.Notes.push(`Kentucky members from ${path.basename(this.KentuckyPdfPath)} (coverage month ${parsed.period}),
+      ${parsed.counties.length} counties, sha256 ${this.KentuckyPsaObject.contentHash.slice(0, 12)}…`.replace(/\s+/g, ' '));
   }
 
   private async LoadFloridaEligibility() {
@@ -288,7 +341,10 @@ export class BuildCountyAccessContext {
         const period = path.basename(flPdf).match(/(\d{4})(\d{2})/);
         const periodLabel = period ? `${period[1]}-${period[2]}` : null;
         const sum = parsed.counties.reduce((s, c) => s + c.eligible, 0);
-        this.Checks.push({ check_id: 'COUNTY-FL-PDF-COUNTIES', ok: this.HasReconciledMembershipCountyKeys('FL', parsed.counties.map(c => c.county)), expected: '67 unique AHRF Florida counties', actual: String(parsed.counties.length), detail: `${path.basename(flPdf)}` });
+        this.MembershipState = 'FL';
+        this.MembershipCountyKeys = parsed.counties.map(county => JoinCountyKey('FL', county.county));
+        this.AreMembershipCountyKeysReconciled();
+        this.Checks.push({ check_id: 'COUNTY-FL-PDF-COUNTIES', ok: this.MembershipCountyKeysReconcile, expected: '67 unique AHRF Florida counties', actual: String(parsed.counties.length), detail: `${path.basename(flPdf)}` });
         this.Checks.push({ check_id: 'COUNTY-FL-PDF-SUM', ok: parsed.statewide !== null && Math.abs(sum - parsed.statewide) <= parsed.statewide * 0.01, expected: parsed.statewide == null ? 'no statewide total on page' : String(parsed.statewide), actual: String(sum), detail: 'Sum of the 67 county rows vs the PDF STATE TOTAL row (the total also includes the OTHER STATES and UNKNOWN residual rows, so a small residual is expected).' });
         for (const c of parsed.counties) { const r = this.Counties.get(JoinCountyKey('FL', c.county)); if (!r) continue; r.members = c.eligible; r.membersPeriod = periodLabel; r.membersSource = 'FL_ELIGIBILITY_REPORTS'; r.sources.push('FL_ELIGIBILITY_REPORTS'); }
         this.Notes.push(`Florida eligibles from ${path.basename(flPdf)} (sha256 ${Sha256(bytes).slice(0, 12)}…), ${parsed.counties.length} counties.`);
@@ -320,23 +376,15 @@ export class BuildCountyAccessContext {
       `WITH rollup_load AS (
          SELECT load_history_id, completed_at FROM bw_ctl.load_history
          WHERE data_request_id = $1 AND source_uri = $2 AND load_class = 'REAL' AND status = 'SUCCEEDED'
+           AND notes LIKE $4
          ORDER BY completed_at DESC NULLS LAST, load_history_id DESC LIMIT 1
-       ), report_loads AS (
-         SELECT DISTINCT ON (report.state_code, report.facility_type)
-                report.state_code, report.facility_type, report.load_history_id
-         FROM bw_dso.dso_facility_cost_report report
-         JOIN bw_ctl.load_history attempt USING (load_history_id)
-         CROSS JOIN rollup_load
-         WHERE report.load_class = 'REAL' AND attempt.load_class = 'REAL' AND attempt.status = 'SUCCEEDED'
-           AND attempt.data_request_id = $1 AND attempt.completed_at <= rollup_load.completed_at
-         ORDER BY report.state_code, report.facility_type, attempt.completed_at DESC, report.load_history_id DESC
        ), report_days AS (
          SELECT state_code, county, COUNT(*)::text AS report_count,
                 COUNT(*) FILTER (WHERE total_days_all > 0 AND total_days_medicaid BETWEEN 0 AND total_days_all)::text
                   AS valid_day_report_count,
                 SUM(total_days_medicaid)::text AS medicaid_days, SUM(total_days_all)::text AS total_days
          FROM bw_dso.dso_facility_cost_report
-         JOIN report_loads USING (state_code, facility_type, load_history_id)
+         JOIN rollup_load USING (load_history_id)
          WHERE load_class = 'REAL'
          GROUP BY state_code, county
        )
@@ -346,7 +394,7 @@ export class BuildCountyAccessContext {
        JOIN rollup_load USING (load_history_id)
        LEFT JOIN report_days USING (state_code, county)
        WHERE load_class = 'REAL' AND state_code = ANY($3::text[])`,
-      [HCRIS_REQUEST, HCRIS_ROLLUP_SOURCE, config.ofrStates],
+      [HCRIS_REQUEST, HCRIS_ROLLUP_SOURCE, config.ofrStates, `%${HCRIS_SELECTION_POLICY}%`],
     )).rows;
   }
 
@@ -380,9 +428,25 @@ export class BuildCountyAccessContext {
       county.hcrisFacilities = SumReportedValues(rollups.map(row => row.facilities));
       county.hcrisNegative = SumReportedValues(rollups.map(row => row.review_count));
       county.hcrisBeds = SumReportedValues(rollups.map(row => row.beds));
-      county.hcrisMedicaidShare = MeasureMedicaidDayShare(rollups);
+      this.HcrisCountyReportGroups = rollups;
+      this.MeasureCountyMedicaidDayShare();
+      county.hcrisMedicaidShare = this.CountyMedicaidDayShare;
       county.sources.push('CMS_HCRIS');
     }
+  }
+
+  private HcrisCountyReportGroups: HcrisCountyRollup[] = [];
+  private CountyMedicaidDayShare: number | null = null;
+
+  private MeasureCountyMedicaidDayShare() {
+    this.CountyMedicaidDayShare = null;
+    if (this.HcrisCountyReportGroups.length === 0 || this.HcrisCountyReportGroups.some(row =>
+      row.report_count !== row.facilities || row.valid_day_report_count !== row.facilities ||
+      row.medicaid_days === null || row.total_days === null)) return;
+    this.CountyMedicaidDayShare = RatioOfReportedDays(
+      SumReportedValues(this.HcrisCountyReportGroups.map(row => row.medicaid_days)),
+      SumReportedValues(this.HcrisCountyReportGroups.map(row => row.total_days)),
+    );
   }
 
   private CheckCountyRollupTotals() {
@@ -469,12 +533,8 @@ export class BuildCountyAccessContext {
   }
 }
 
-export function MeasureMedicaidDayShare(rollups: HcrisCountyRollup[]) {
-  if (rollups.length === 0 || rollups.some(row =>
-    row.report_count !== row.facilities || row.valid_day_report_count !== row.facilities ||
-    row.medicaid_days === null || row.total_days === null)) return null;
-  const allDays = SumReportedValues(rollups.map(row => row.total_days));
-  const medicaidDays = SumReportedValues(rollups.map(row => row.medicaid_days));
+
+export function RatioOfReportedDays(medicaidDays: number | null, allDays: number | null) {
   return allDays !== null && allDays > 0 && medicaidDays !== null ? medicaidDays / allDays : null;
 }
 

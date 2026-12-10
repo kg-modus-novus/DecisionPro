@@ -1,3 +1,4 @@
+// CodeXen-Container: v1 kind=object container=RetrieveAndLoadOwnershipNetwork owns=cms-ownership-evidence
 import type pg from 'pg';
 import { readFile } from 'node:fs/promises';
 import { config } from '../config.js';
@@ -6,6 +7,11 @@ import { GovernedHttpClient } from '../atoms/GovernedHttpClient.js';
 import { psaStore } from '../psa/filesystemPsa.js';
 import { SafeObjectSegment, IsoDateOrNull } from '../adapters/operationalPublicSources.js';
 import { NormalizeOrgName } from '../atoms/OrgNameMatching.js';
+import { HcrisTotalMargin } from '../atoms/HcrisFinancialMetrics.js';
+import { HCRIS_REQUEST, HCRIS_ROLLUP_SOURCE, HCRIS_SELECTION_POLICY } from '../adapters/hcrisPublishedReports.js';
+
+const OWNERSHIP_REQUEST = 'DR-REAL-CMS-OWNERSHIP';
+const OWNERSHIP_SYSTEM = 'CMS_OWNERSHIP';
 
 type FacilityType = 'hospital' | 'snf';
 type OwnershipRow = {
@@ -131,36 +137,189 @@ export class RetrieveAndLoadOwnershipNetwork {
     this.MetricCount += 1;
   }
 
-  private async computeChainsAndMetrics(state: string, fromSysId: string, loadHistoryId: string) {
-    const orgRows = await this.client.query<{ owner_organization_name: string; ccn: string }>(
-      `SELECT DISTINCT owner_organization_name, ccn FROM bw_dso.dso_ownership_interest
-       WHERE load_class='REAL' AND state_code=$1 AND owner_type='organization' AND owner_organization_name <> ''`,
-      [state],
+  private HcrisSnapshotId = '';
+  private ChainLoadHistoryId = '';
+  private OwnershipSourceLoadIds: string[] = [];
+  private OwnershipTransactionIsOpen = false;
+  private OwnershipSnapshotLockIsHeld = false;
+
+  async RebuildHcrisChainEvidence() {
+    if (this.Status !== 'INITIAL') return;
+    this.Status = 'RUNNING';
+    this.ChainLoadHistoryId = newId('LH-OWNERSHIP-HCRIS');
+    try {
+      await this.BeginOwnershipChainSnapshot();
+      await this.AcquireOwnershipChainSnapshot();
+      await this.ReadHcrisChainSourceSnapshot();
+      await this.ReadOwnershipChainSourceSnapshots();
+      await this.OpenOwnershipChainSnapshot();
+      await this.ClearPreviousOwnershipChains();
+      for (const state of config.ofrStates) {
+        this.StageOwnershipChainSlice(state, OWNERSHIP_SYSTEM, this.ChainLoadHistoryId);
+        await this.DeriveOwnershipChains();
+      }
+      await this.CompleteOwnershipChainSnapshot();
+      await this.CommitOwnershipChainSnapshot();
+      this.Status = 'SUCCEEDED';
+    } catch (error) {
+      await this.RollBackOwnershipChainSnapshot();
+      this.Status = 'FAILED';
+      this.ErrorMessage = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  private async BeginOwnershipChainSnapshot() {
+    // ADR-003 T1/A1/L1/R1. Only related ownership chains are replaced.
+    await this.client.query('BEGIN');
+    this.OwnershipTransactionIsOpen = true;
+  }
+
+  private async AcquireOwnershipChainSnapshot() {
+    if (!this.OwnershipTransactionIsOpen) return;
+    // architecture-record: T1 A1 L1 R1 ADR-003
+    const result = await this.client.query<{ ownership: boolean; hcris: boolean }>(
+      'SELECT pg_try_advisory_xact_lock(hashtextextended($1,0)) AS ownership, pg_try_advisory_xact_lock(hashtextextended($2,0)) AS hcris',
+      [OWNERSHIP_REQUEST, HCRIS_REQUEST],
     );
-    const byOwner = new Map<string, Set<string>>();
-    for (const row of orgRows.rows) {
-      const set = byOwner.get(row.owner_organization_name) || new Set<string>();
-      set.add(row.ccn);
-      byOwner.set(row.owner_organization_name, set);
+    this.OwnershipSnapshotLockIsHeld = result.rows[0]?.ownership === true && result.rows[0]?.hcris === true;
+    if (!this.OwnershipSnapshotLockIsHeld) throw new Error('Ownership or HCRIS evidence is already being refreshed.');
+  }
+
+  private async ReadHcrisChainSourceSnapshot() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    this.HcrisSnapshotId = (await this.client.query<{ load_history_id: string }>(
+      `SELECT load_history_id FROM bw_ctl.load_history
+       WHERE load_class='REAL' AND status='SUCCEEDED' AND data_request_id=$1 AND source_uri=$2 AND notes LIKE $3
+       ORDER BY completed_at DESC NULLS LAST, load_history_id DESC LIMIT 1`,
+      [HCRIS_REQUEST, HCRIS_ROLLUP_SOURCE, `%${HCRIS_SELECTION_POLICY}%`],
+    )).rows[0]?.load_history_id ?? '';
+    if (!this.HcrisSnapshotId) throw new Error('No succeeded HCRIS source snapshot is available.');
+  }
+
+  private async ReadOwnershipChainSourceSnapshots() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    this.OwnershipSourceLoadIds = (await this.client.query<{ load_history_id: string }>(
+      `SELECT DISTINCT interest.load_history_id
+       FROM bw_dso.dso_ownership_interest interest JOIN bw_ctl.load_history attempt USING (load_history_id)
+       WHERE interest.load_class='REAL' AND attempt.load_class='REAL' AND attempt.status='SUCCEEDED'
+         AND attempt.data_request_id=$1
+         AND EXISTS (SELECT 1 FROM bw_psa_meta.object_index source
+           WHERE source.load_history_id=interest.load_history_id AND source.load_class='REAL' AND source.content_hash IS NOT NULL)`,
+      [OWNERSHIP_REQUEST],
+    )).rows.map(row => row.load_history_id);
+    if (this.OwnershipSourceLoadIds.length !== 2) throw new Error('Both successfully attested CMS ownership source slices are required.');
+  }
+
+  private async OpenOwnershipChainSnapshot() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    await InsertLoadHistory(this.client, { load_history_id: this.ChainLoadHistoryId, data_request_id: OWNERSHIP_REQUEST, started_at: new Date(),
+      source_uri: 'CMS ownership PUFs and selected HCRIS reports — chain rollups', load_class: 'REAL' });
+  }
+
+  private async ClearPreviousOwnershipChains() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    await this.client.query(`DELETE FROM bw_dso.dso_ownership_chain_rollup WHERE load_class='REAL'`);
+  }
+
+  private async CompleteOwnershipChainSnapshot() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    await CompleteLoadHistory(this.client, this.ChainLoadHistoryId, { status: 'SUCCEEDED', row_count: this.ChainCount,
+      as_of_date: new Date().toISOString().slice(0, 10), notes: JSON.stringify({
+        sourceLoadIds: this.OwnershipSourceLoadIds, hcrisSnapshotId: this.HcrisSnapshotId,
+      }),
+    });
+  }
+
+  private async CommitOwnershipChainSnapshot() {
+    if (!this.OwnershipSnapshotLockIsHeld) return;
+    await this.client.query('COMMIT');
+    this.OwnershipTransactionIsOpen = false;
+  }
+
+  private async RollBackOwnershipChainSnapshot() {
+    if (!this.OwnershipTransactionIsOpen) return;
+    await this.client.query('ROLLBACK');
+    this.OwnershipTransactionIsOpen = false;
+  }
+
+  private OwnershipChainState = '';
+  private OwnershipChainSystem = '';
+  private OwnershipChainLoadId = '';
+  private OwnershipChainInputs: { owner_organization_name: string; ccn: string; facility_type: FacilityType;
+    number_of_beds: string | null; net_income: string | null; net_patient_revenue: string | null; total_other_income: string | null }[] = [];
+  private OwnershipChainRows: { owner_organization_name: string; facility_count: number; total_beds: number | null; avg_total_margin: number | null }[] = [];
+
+  // Per-state staging boundary used by the existing full load and the
+  // retained-evidence refresh. Both use the same parameterless domain atoms.
+  private StageOwnershipChainSlice(state: string, fromSysId: string, loadHistoryId: string) {
+    this.OwnershipChainState = state;
+    this.OwnershipChainSystem = fromSysId;
+    this.OwnershipChainLoadId = loadHistoryId;
+    this.OwnershipChainInputs = [];
+    this.OwnershipChainRows = [];
+  }
+
+  private async DeriveOwnershipChains() {
+    await this.ReadTypedOwnershipChainMembers();
+    this.MeasureOwnershipChainReports();
+    await this.WriteOwnershipChainReports();
+    this.ChainCount += this.OwnershipChainRows.length;
+  }
+
+  private async ReadTypedOwnershipChainMembers() {
+    if (!this.OwnershipChainState || !this.HcrisSnapshotId) return;
+    this.OwnershipChainInputs = (await this.client.query<typeof this.OwnershipChainInputs[number]>(
+      `WITH members AS (
+        SELECT DISTINCT i.owner_organization_name, i.ccn, i.facility_type
+        FROM bw_dso.dso_ownership_interest i JOIN bw_ctl.load_history attempt USING (load_history_id)
+        WHERE i.load_class='REAL' AND attempt.load_class='REAL' AND attempt.status='SUCCEEDED'
+          AND i.state_code=$1 AND i.owner_type='organization' AND i.owner_organization_name <> ''
+          AND ($2::text[] IS NULL OR i.load_history_id=ANY($2::text[]))
+       )
+       SELECT m.owner_organization_name, m.ccn, m.facility_type, h.number_of_beds::text,
+          h.net_income::text, h.net_patient_revenue::text, h.total_other_income::text
+       FROM members m LEFT JOIN bw_dso.dso_facility_cost_report h
+         ON (h.state_code,h.ccn,h.facility_type)=($1,m.ccn,m.facility_type)
+         AND h.load_class='REAL' AND ($3::text IS NULL OR h.load_history_id=$3)`,
+      [this.OwnershipChainState, this.OwnershipSourceLoadIds.length ? this.OwnershipSourceLoadIds : null, this.HcrisSnapshotId || null],
+    )).rows;
+  }
+
+  private MeasureOwnershipChainReports() {
+    const groups = new Map<string, typeof this.OwnershipChainInputs>();
+    for (const row of this.OwnershipChainInputs) {
+      const group = groups.get(row.owner_organization_name) ?? [];
+      group.push(row);
+      groups.set(row.owner_organization_name, group);
     }
-    const chains = [...byOwner.entries()].filter(([, ccns]) => ccns.size > 1);
-    for (const [ownerName, ccns] of chains) {
-      const facilityStats = await this.client.query<{ beds: string | null; margin: string | null }>(
-        `SELECT SUM(number_of_beds)::text AS beds,
-           AVG(CASE WHEN net_patient_revenue + COALESCE(total_other_income, 0) <> 0
-             THEN net_income / (net_patient_revenue + COALESCE(total_other_income, 0)) END)::text AS margin
-         FROM bw_dso.dso_facility_cost_report WHERE load_class='REAL' AND state_code=$1 AND ccn = ANY($2::text[])`,
-        [state, [...ccns]],
-      );
-      await this.client.query(
-        `INSERT INTO bw_dso.dso_ownership_chain_rollup
-         (state_code,owner_organization_name,facility_count,total_beds,avg_total_margin,from_sys_id,load_class,load_history_id)
-         VALUES ($1,$2,$3,$4,$5,$6,'REAL',$7)`,
-        [state, ownerName, ccns.size, facilityStats.rows[0]?.beds ?? null, facilityStats.rows[0]?.margin ?? null, fromSysId, loadHistoryId],
-      );
-      this.ChainCount += 1;
-    }
-    await this.addMetric(state, fromSysId, loadHistoryId, 'ofr-ownership-chain-count', 'Owner organizations controlling more than one loaded facility', chains.length, shown(chains.length), 'chains');
+    this.OwnershipChainRows = [...groups].filter(([, facilities]) => facilities.length > 1).map(([ownerName, chain]) => {
+      const reportedBeds = chain.flatMap(row => row.number_of_beds === null ? [] : [Number(row.number_of_beds)]);
+      const margins = chain.map(row => HcrisTotalMargin(
+        NumberOrNull(row.net_income), NumberOrNull(row.net_patient_revenue), NumberOrNull(row.total_other_income),
+      )).filter((margin): margin is number => margin !== null);
+      return { owner_organization_name: ownerName, facility_count: chain.length,
+        total_beds: reportedBeds.length ? reportedBeds.reduce((sum, beds) => sum + beds, 0) : null,
+        avg_total_margin: margins.length ? margins.reduce((sum, margin) => sum + margin, 0) / margins.length : null };
+    });
+  }
+
+  private async WriteOwnershipChainReports() {
+    if (!this.OwnershipChainLoadId || !this.OwnershipChainRows.length) return;
+    const result = await this.client.query(
+      `INSERT INTO bw_dso.dso_ownership_chain_rollup
+       (state_code,owner_organization_name,facility_count,total_beds,avg_total_margin,from_sys_id,load_class,load_history_id)
+       SELECT $2,owner_organization_name,facility_count,total_beds,avg_total_margin,$3,'REAL',$4
+       FROM jsonb_to_recordset($1::jsonb) AS rows(owner_organization_name text,facility_count numeric,total_beds numeric,avg_total_margin numeric)`,
+      [JSON.stringify(this.OwnershipChainRows), this.OwnershipChainState, this.OwnershipChainSystem, this.OwnershipChainLoadId],
+    );
+    if (result.rowCount !== this.OwnershipChainRows.length) throw new Error('Ownership chain values did not reconcile.');
+  }
+
+  private async computeChainsAndMetrics(state: string, fromSysId: string, loadHistoryId: string) {
+    this.StageOwnershipChainSlice(state, fromSysId, loadHistoryId);
+    await this.DeriveOwnershipChains();
+    const chainCount = this.OwnershipChainRows.length;
+    await this.addMetric(state, fromSysId, loadHistoryId, 'ofr-ownership-chain-count', 'Owner organizations controlling more than one loaded facility', chainCount, shown(chainCount), 'chains');
 
     const recentCutoff = new Date();
     recentCutoff.setMonth(recentCutoff.getMonth() - 12);
@@ -175,7 +334,7 @@ export class RetrieveAndLoadOwnershipNetwork {
   async Run(cachedFiles?: Partial<Record<FacilityType, string>>) {
     if (this.Status !== 'INITIAL') return;
     this.Status = 'RUNNING';
-    const spec = { requestId: 'DR-REAL-CMS-OWNERSHIP', fromSysId: 'CMS_OWNERSHIP' };
+    const spec = { requestId: OWNERSHIP_REQUEST, fromSysId: OWNERSHIP_SYSTEM };
     try {
       const universe = await this.loadFacilityUniverse();
       if (!universe.size) throw new Error('OFR-05 requires OFR-04 dso_facility_cost_report to be loaded first');
@@ -249,4 +408,8 @@ export class RetrieveAndLoadOwnershipNetwork {
       this.ErrorMessage = error instanceof Error ? error.message : String(error);
     }
   }
+}
+
+function NumberOrNull(value: string | null) {
+  return value === null ? null : Number(value);
 }

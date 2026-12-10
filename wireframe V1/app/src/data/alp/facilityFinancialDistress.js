@@ -5,7 +5,7 @@
  */
 export const FACILITY_FINANCIAL_DISTRESS = {
   "schema": "decisionpro/facility-financial-distress/v2",
-  "generatedAt": "2026-11-23T19:02:22.202Z",
+  "generatedAt": "2026-12-10T18:01:19.822Z",
   "loadClass": "REAL",
   "sourceBasis": "Medicare cost-report basis (CMS HCRIS), not Medicaid payment truth; total margin = net income / (net patient revenue + total other income)",
   "reconciliation": {
@@ -13,25 +13,74 @@ export const FACILITY_FINANCIAL_DISTRESS = {
     "claimAllowed": true,
     "checks": [
       {
-        "check_id": "OFR-HCRIS-ROW-FLOOR",
+        "check_id": "OFR-HCRIS-SOURCE-FL-hospital",
         "ok": true,
-        "expected": ">=20 REAL facility-year rows (KY+FL, hospital+SNF)",
-        "actual": "1375",
-        "detail": "Row-count floor across both facility types and states."
+        "expected": "271",
+        "actual": "271",
+        "detail": "Reconciles the retained source bytes, hash, row count and publisher state."
       },
       {
-        "check_id": "OFR-HCRIS-SAMPLE-100001",
+        "check_id": "OFR-HCRIS-LATEST-FL-hospital",
         "ok": true,
-        "expected": "total_costs for CCN 100001 (hospital), re-fetched live from CMS HCRIS",
-        "actual": "stored=994043897 live=994043897",
-        "detail": "Sampled facility-year re-verified against a freshly re-fetched CMS HCRIS API row."
+        "expected": "269",
+        "actual": "269",
+        "detail": "Checks one latest exact fiscal-period report per certification number, including cost, margin and patient-day inputs."
       },
       {
-        "check_id": "OFR-HCRIS-MARGIN-SAMPLE-100001",
+        "check_id": "OFR-HCRIS-SOURCE-FL-snf",
         "ok": true,
-        "expected": "net income / (net patient revenue + total other income) for CCN 100001, re-fetched live from CMS HCRIS",
-        "actual": "stored=0.053729016384740064 live=0.053729016384740064",
-        "detail": "Verifies the CMS total-margin denominator and its three source inputs, preventing Total Income (which may equal Net Income) from producing a false 100% margin."
+        "expected": "737",
+        "actual": "737",
+        "detail": "Reconciles the retained source bytes, hash, row count and publisher state."
+      },
+      {
+        "check_id": "OFR-HCRIS-LATEST-FL-snf",
+        "ok": true,
+        "expected": "679",
+        "actual": "679",
+        "detail": "Checks one latest exact fiscal-period report per certification number, including cost, margin and patient-day inputs."
+      },
+      {
+        "check_id": "OFR-HCRIS-SOURCE-KY-hospital",
+        "ok": true,
+        "expected": "121",
+        "actual": "121",
+        "detail": "Reconciles the retained source bytes, hash, row count and publisher state."
+      },
+      {
+        "check_id": "OFR-HCRIS-LATEST-KY-hospital",
+        "ok": true,
+        "expected": "118",
+        "actual": "118",
+        "detail": "Checks one latest exact fiscal-period report per certification number, including cost, margin and patient-day inputs."
+      },
+      {
+        "check_id": "OFR-HCRIS-SOURCE-KY-snf",
+        "ok": true,
+        "expected": "277",
+        "actual": "277",
+        "detail": "Reconciles the retained source bytes, hash, row count and publisher state."
+      },
+      {
+        "check_id": "OFR-HCRIS-LATEST-KY-snf",
+        "ok": true,
+        "expected": "251",
+        "actual": "251",
+        "detail": "Checks one latest exact fiscal-period report per certification number, including cost, margin and patient-day inputs."
+      },
+      {
+        "check_id": "OFR-HCRIS-COUNTY-LATEST-KY",
+        "ok": true,
+        "expected": "118",
+        "actual": "118",
+        "detail": "Reconciles every HCRIS county-label group against exact source reports, margin signs and beds."
+      },
+      {
+        "check_id": "OFR-HCRIS-COUNTY-LATEST-FL",
+        "ok": true,
+        "expected": "74",
+        "actual": "74",
+        "detail": "Reconciles every HCRIS county-label group against exact source reports, margin signs and beds."
       }
     ]
   },
@@ -42,53 +91,81 @@ export const FACILITY_FINANCIAL_DISTRESS = {
       "floridaFallbackNote": null,
       "metrics": {
         "ofr-hcris-facility-count": {
-          "label": "Hospital + SNF cost-report facility-years loaded",
-          "numericValue": 398,
-          "displayValue": "398",
-          "unit": "facility-years",
-          "asOfDate": "2026-11-23"
+          "label": "Hospitals and nursing facilities with a selected cost report",
+          "numericValue": 369,
+          "displayValue": "369",
+          "unit": "facilities",
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-median-medicaid-day-share": {
           "label": "Median share of patient days billed to Medicaid (Title XIX)",
-          "numericValue": 0.6650163049194432,
-          "displayValue": "66.5%",
+          "numericValue": 0.6543887034059985,
+          "displayValue": "65.4%",
           "unit": "percent",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-median-total-margin": {
           "label": "Median total margin (Medicare cost-report basis)",
-          "numericValue": 0.08465629783999493,
-          "displayValue": "8.5%",
+          "numericValue": 0.08722769829096365,
+          "displayValue": "8.7%",
           "unit": "percent",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-negative-margin-count": {
-          "label": "Facility-years with a negative total margin",
-          "numericValue": 82,
-          "displayValue": "82",
-          "unit": "facility-years",
-          "asOfDate": "2026-11-23"
+          "label": "Facilities with a negative margin in their most recent report",
+          "numericValue": 67,
+          "displayValue": "67",
+          "unit": "facilities",
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-total-uncompensated-care": {
           "label": "Total unreimbursed and uncompensated care (Medicare cost-report basis)",
-          "numericValue": 516699447,
-          "displayValue": "$516,699,447",
+          "numericValue": 504492768,
+          "displayValue": "$504,492,768",
           "unit": "USD",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-watchlist-county-count": {
-          "label": "Counties with at least one negative-margin facility (closure-risk review watchlist)",
+          "label": "Reported county labels with at least one negative-margin facility",
           "numericValue": 40,
           "displayValue": "40",
-          "unit": "counties",
-          "asOfDate": "2026-11-23"
+          "unit": "reported county labels",
+          "asOfDate": "2026-12-10"
         }
       },
+      "reportCoverage": {
+        "selection": "Most recent dated CMS cost report per CMS certification number and facility type",
+        "gap": {
+          "gapId": "GAP-HCRIS-REPORT-PERIOD-KY",
+          "reason": "Some published CMS records lacked dates or had competing reports for the most recent period.",
+          "unblockPath": "Confirm exact report dates and identify the authoritative filing before including these facilities."
+        },
+        "sources": [
+          {
+            "facilityType": "hospital",
+            "publisherUri": "https://data.cms.gov/data-api/v1/dataset/44060663-47d8-4ced-a115-b53b4c270acb/data",
+            "contentHash": "4302a7ada52478ff59df367424d7d9d6b565b7c0766ec37e278744dbcef1fe80",
+            "publishedRows": 121,
+            "selectedFacilities": 118,
+            "undatedRows": 0,
+            "ambiguousFacilities": 0
+          },
+          {
+            "facilityType": "snf",
+            "publisherUri": "https://data.cms.gov/data-api/v1/dataset/a69d3df7-3f66-4a0d-b5b8-0d66049bd565/data",
+            "contentHash": "8924ac0e42ab4342a745a91eee3851f58981a247f3c841660d64e905ddde58c5",
+            "publishedRows": 277,
+            "selectedFacilities": 251,
+            "undatedRows": 2,
+            "ambiguousFacilities": 0
+          }
+        ]
+      },
       "negativeMarginWatchlist": {
-        "note": "Every facility-year with a negative total margin this run — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.",
+        "note": "Every facility with a negative total margin in its selected dated cost report — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.",
         "displayCap": 15,
-        "totalCount": 77,
-        "providerContextCount": 58,
+        "totalCount": 67,
+        "providerContextCount": 49,
         "facilities": [
           {
             "ccn": "184018",
@@ -96,7 +173,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BELLEFONTE HOSPITAL AND RECOVERY CEN",
             "reportYear": "2024",
             "county": "BOYD",
-            "totalMargin": -7.0814,
+            "reportPeriod": {
+              "from": "2024-02-07",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -7.08139,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 40,
@@ -108,7 +189,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ARH ADVANCED CARE - BIG SANDY",
             "reportYear": "2025",
             "county": "PIKE",
-            "totalMargin": -2.215,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -2.21498,
             "medicaidDayShare": 0.043,
             "uncompensatedCare": null,
             "beds": 25,
@@ -120,99 +205,15 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ARH ADVANCED CARE - KENTUCKY RIVER",
             "reportYear": "2025",
             "county": "PERRY",
-            "totalMargin": -0.8434,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.843413,
             "medicaidDayShare": 0.055,
             "uncompensatedCare": null,
             "beds": 25,
             "providerContext": null
-          },
-          {
-            "ccn": "185170",
-            "facilityType": "snf",
-            "facilityName": "BRADFORD SQUARE",
-            "reportYear": "2024",
-            "county": "FRANKLIN",
-            "totalMargin": -0.681,
-            "medicaidDayShare": 0.842,
-            "uncompensatedCare": null,
-            "beds": 100,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 2,
-              "certifiedBeds": 100,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 13627,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
-            "ccn": "185401",
-            "facilityType": "snf",
-            "facilityName": "EDMONSON CENTER",
-            "reportYear": "2024",
-            "county": "EDMONSON",
-            "totalMargin": -0.4874,
-            "medicaidDayShare": 0.679,
-            "uncompensatedCare": null,
-            "beds": 86,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 3,
-              "certifiedBeds": 74,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
-            "ccn": "185048",
-            "facilityType": "snf",
-            "facilityName": "COLONIAL CENTER",
-            "reportYear": "2024",
-            "county": "WARREN",
-            "totalMargin": -0.4728,
-            "medicaidDayShare": 0.85,
-            "uncompensatedCare": null,
-            "beds": 48,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 3,
-              "certifiedBeds": 48,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 56814,
-              "paymentDenials": 1,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
-            "ccn": "185399",
-            "facilityType": "snf",
-            "facilityName": "HEARTLAND VILLA CENTER",
-            "reportYear": "2024",
-            "county": "HANCOCK",
-            "totalMargin": -0.4092,
-            "medicaidDayShare": 0.723,
-            "uncompensatedCare": null,
-            "beds": 45,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 1,
-              "certifiedBeds": 45,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 8788,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
           },
           {
             "ccn": "183033",
@@ -220,55 +221,15 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAPTIST HEALTH REHABILITATION HOSPIT",
             "reportYear": "2025",
             "county": "JEFFERSON",
-            "totalMargin": -0.4011,
+            "reportPeriod": {
+              "from": "2024-07-10",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.401059,
             "medicaidDayShare": 0.006,
             "uncompensatedCare": null,
             "beds": 40,
             "providerContext": null
-          },
-          {
-            "ccn": "185435",
-            "facilityType": "snf",
-            "facilityName": "MAGNOLIA VILLAGE",
-            "reportYear": "2024",
-            "county": "WARREN",
-            "totalMargin": -0.3127,
-            "medicaidDayShare": 0.729,
-            "uncompensatedCare": null,
-            "beds": 60,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 2,
-              "certifiedBeds": 60,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
-            "ccn": "185029",
-            "facilityType": "snf",
-            "facilityName": "CHRISTIAN HEALTH CENTER - LOUISVILLE",
-            "reportYear": "2024",
-            "county": "JEFFERSON",
-            "totalMargin": -0.2491,
-            "medicaidDayShare": 0.841,
-            "uncompensatedCare": null,
-            "beds": 122,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 1,
-              "certifiedBeds": 122,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 6380,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
           },
           {
             "ccn": "185208",
@@ -276,7 +237,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CARMEL MANOR",
             "reportYear": "2024",
             "county": "CAMPBELL",
-            "totalMargin": -0.236,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.236031,
             "medicaidDayShare": 0.52,
             "uncompensatedCare": null,
             "beds": 175,
@@ -298,7 +263,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THOMSON HOOD VETERANS CENTER",
             "reportYear": "2025",
             "county": "JESSAMINE",
-            "totalMargin": -0.1975,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.197519,
             "medicaidDayShare": 0.264,
             "uncompensatedCare": null,
             "beds": 285,
@@ -315,34 +284,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "185378",
-            "facilityType": "snf",
-            "facilityName": "MASONIC HOMES OF KY-SHELBYVILLE",
-            "reportYear": "2024",
-            "county": "SHELBY",
-            "totalMargin": -0.1945,
-            "medicaidDayShare": 0.514,
-            "uncompensatedCare": null,
-            "beds": 193,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 4,
-              "certifiedBeds": 90,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "180016",
             "facilityType": "hospital",
             "facilityName": "UOFL HEALTH-SHELBYVILLE",
             "reportYear": "2025",
             "county": "SHELBY",
-            "totalMargin": -0.1682,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.168172,
             "medicaidDayShare": 0.007,
             "uncompensatedCare": 1986792,
             "beds": 32,
@@ -354,7 +305,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BRIDGE POINT CENTER",
             "reportYear": "2024",
             "county": "BOONE",
-            "totalMargin": -0.1626,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.162649,
             "medicaidDayShare": 0.905,
             "uncompensatedCare": null,
             "beds": 151,
@@ -376,7 +331,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CRITTENDEN COMMUNITY HOSPITAL LLC",
             "reportYear": "2024",
             "county": "CRITTENDEN",
-            "totalMargin": -0.1621,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-03-12"
+            },
+            "totalMargin": -0.162083,
             "medicaidDayShare": 0.016,
             "uncompensatedCare": 395041,
             "beds": 48,
@@ -388,7 +347,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EPISCOPAL CHURCH HOME",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.1617,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.161734,
             "medicaidDayShare": 0.154,
             "uncompensatedCare": null,
             "beds": 26,
@@ -405,34 +368,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "185176",
-            "facilityType": "snf",
-            "facilityName": "CLIFTON OAKS CARE AND REHAB CENTER",
-            "reportYear": "2024",
-            "county": "JEFFERSON",
-            "totalMargin": -0.1575,
-            "medicaidDayShare": 0.889,
-            "uncompensatedCare": null,
-            "beds": 110,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 2,
-              "certifiedBeds": 110,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": "SFF Candidate",
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "182005",
             "facilityType": "hospital",
             "facilityName": "COMMONWEALTH REGIONAL SPECIALTY HOSP",
             "reportYear": "2025",
             "county": "WARREN",
-            "totalMargin": -0.1509,
+            "reportPeriod": {
+              "from": "2024-02-01",
+              "through": "2025-01-31"
+            },
+            "totalMargin": -0.150934,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 16,
@@ -444,7 +389,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HILLSIDE CENTER",
             "reportYear": "2024",
             "county": "HOPKINS",
-            "totalMargin": -0.1491,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.149069,
             "medicaidDayShare": 0.694,
             "uncompensatedCare": null,
             "beds": 71,
@@ -466,7 +415,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LORETTO LIVING CENTER",
             "reportYear": "2024",
             "county": "MARION",
-            "totalMargin": -0.139,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.138966,
             "medicaidDayShare": 0.478,
             "uncompensatedCare": null,
             "beds": 63,
@@ -488,7 +441,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KLONDIKE CENTER",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.1224,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.122394,
             "medicaidDayShare": 0.815,
             "uncompensatedCare": null,
             "beds": 62,
@@ -510,7 +467,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ROSEDALE GREEN",
             "reportYear": "2024",
             "county": "KENTON",
-            "totalMargin": -0.1188,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.118835,
             "medicaidDayShare": 0.696,
             "uncompensatedCare": null,
             "beds": 176,
@@ -532,7 +493,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4044 SUMMERFIELD REHAB & WELLNESS CE",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.1141,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.114107,
             "medicaidDayShare": 0.669,
             "uncompensatedCare": null,
             "beds": 165,
@@ -549,34 +514,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "185183",
-            "facilityType": "snf",
-            "facilityName": "HELMWOOD HEALTHCARE CENTER",
-            "reportYear": "2024",
-            "county": "HARDIN",
-            "totalMargin": -0.1092,
-            "medicaidDayShare": 0.452,
-            "uncompensatedCare": null,
-            "beds": 60,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 3,
-              "certifiedBeds": 60,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "185241",
             "facilityType": "snf",
             "facilityName": "MADONNA MANOR",
             "reportYear": "2025",
             "county": "KENTON",
-            "totalMargin": -0.1045,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.104489,
             "medicaidDayShare": 0.227,
             "uncompensatedCare": null,
             "beds": 124,
@@ -598,7 +545,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4034 HERITAGE HALL REHAB & WELLNESS",
             "reportYear": "2024",
             "county": "ANDERSON",
-            "totalMargin": -0.0917,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0916843,
             "medicaidDayShare": 0.707,
             "uncompensatedCare": null,
             "beds": 94,
@@ -620,7 +571,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTERN STATE HOSPITAL",
             "reportYear": "2025",
             "county": "CHRISTIAN",
-            "totalMargin": -0.0911,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.091096,
             "medicaidDayShare": 0.014,
             "uncompensatedCare": null,
             "beds": 163,
@@ -632,7 +587,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAPTIST HEALTH LOUISVILLE",
             "reportYear": "2025",
             "county": "JEFFERSON",
-            "totalMargin": -0.0907,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0907076,
             "medicaidDayShare": 0.015,
             "uncompensatedCare": 17533240,
             "beds": 473,
@@ -644,7 +603,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SEASONS AT ALEXANDRIA",
             "reportYear": "2024",
             "county": "CAMPBELL",
-            "totalMargin": -0.0843,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0842651,
             "medicaidDayShare": 0.359,
             "uncompensatedCare": null,
             "beds": 183,
@@ -666,7 +629,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VILLAGE CARE CENTER",
             "reportYear": "2024",
             "county": "BOONE",
-            "totalMargin": -0.0843,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0842651,
             "medicaidDayShare": 0.715,
             "uncompensatedCare": null,
             "beds": 100,
@@ -683,24 +650,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "180066",
-            "facilityType": "hospital",
-            "facilityName": "LOGAN MEMORIAL HOSPITAL",
-            "reportYear": "2024",
-            "county": "LOGAN",
-            "totalMargin": -0.0836,
-            "medicaidDayShare": 0.016,
-            "uncompensatedCare": 226277,
-            "beds": 37,
-            "providerContext": null
-          },
-          {
             "ccn": "185167",
             "facilityType": "snf",
             "facilityName": "HOPKINS CENTER",
             "reportYear": "2024",
             "county": "WARREN",
-            "totalMargin": -0.0816,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0816244,
             "medicaidDayShare": 0.592,
             "uncompensatedCare": null,
             "beds": 50,
@@ -722,7 +681,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EMERALD TRACE",
             "reportYear": "2024",
             "county": "KENTON",
-            "totalMargin": -0.0796,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0796144,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 74,
@@ -744,7 +707,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TRADEWATER POINTE",
             "reportYear": "2024",
             "county": "HOPKINS",
-            "totalMargin": -0.0759,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0759011,
             "medicaidDayShare": 0.834,
             "uncompensatedCare": null,
             "beds": 60,
@@ -761,23 +728,27 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "185165",
+            "ccn": "185378",
             "facilityType": "snf",
-            "facilityName": "LYNDON WOODS CARE & REHAB LLC",
+            "facilityName": "MAPLE GROVE SENIOR LIVING LLC",
             "reportYear": "2024",
-            "county": "JEFFERSON",
-            "totalMargin": -0.074,
-            "medicaidDayShare": 0.896,
+            "county": "SHELBY",
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.075792,
+            "medicaidDayShare": 0.413,
             "uncompensatedCare": null,
-            "beds": 145,
+            "beds": 193,
             "providerContext": {
               "source": "CMS_PROVIDER_DATA",
-              "overallRating": 0,
-              "staffingRating": 0,
-              "certifiedBeds": 145,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": "SFF",
-              "totalFines": 20563,
+              "overallRating": 3,
+              "staffingRating": 4,
+              "certifiedBeds": 90,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 0,
               "paymentDenials": 0,
               "processingDate": "2026-08-01"
             }
@@ -788,7 +759,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4020 OAKVIEW NURSING & REHABILITATIO",
             "reportYear": "2024",
             "county": "MARSHALL",
-            "totalMargin": -0.0706,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0706318,
             "medicaidDayShare": 0.697,
             "uncompensatedCare": null,
             "beds": 100,
@@ -810,7 +785,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EASTERN STATE HOSPITAL",
             "reportYear": "2025",
             "county": "FAYETTE",
-            "totalMargin": -0.0698,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0698463,
             "medicaidDayShare": 0.003,
             "uncompensatedCare": null,
             "beds": 195,
@@ -822,7 +801,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4045 SUMMIT MANOR REHAB & WELLNESS C",
             "reportYear": "2024",
             "county": "ADAIR",
-            "totalMargin": -0.0695,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.069459,
             "medicaidDayShare": 0.797,
             "uncompensatedCare": null,
             "beds": 104,
@@ -844,7 +827,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GRAND HAVEN NURSING HOME",
             "reportYear": "2024",
             "county": "HARRISON",
-            "totalMargin": -0.0683,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.06828,
             "medicaidDayShare": 0.825,
             "uncompensatedCare": null,
             "beds": 54,
@@ -866,7 +853,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EASTERN KENTUCKY VETERANS CENTER",
             "reportYear": "2025",
             "county": "PERRY",
-            "totalMargin": -0.0608,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0608321,
             "medicaidDayShare": 0.367,
             "uncompensatedCare": null,
             "beds": 120,
@@ -888,11 +879,41 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL LOUISVILLE",
             "reportYear": "2025",
             "county": "JEFFERSON",
-            "totalMargin": -0.06,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0600008,
             "medicaidDayShare": 0.099,
             "uncompensatedCare": null,
             "beds": 153,
             "providerContext": null
+          },
+          {
+            "ccn": "185170",
+            "facilityType": "snf",
+            "facilityName": "BRADFORD SQUARE NURSING & REHAB",
+            "reportYear": "2024",
+            "county": "FRANKLIN",
+            "reportPeriod": {
+              "from": "2024-02-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.057414,
+            "medicaidDayShare": 0.793,
+            "uncompensatedCare": null,
+            "beds": 100,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 3,
+              "staffingRating": 2,
+              "certifiedBeds": 100,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 13627,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
           },
           {
             "ccn": "180066",
@@ -900,7 +921,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE MEDICAL CENTER AT RUSSELLVILLE",
             "reportYear": "2025",
             "county": "LOGAN",
-            "totalMargin": -0.0564,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.0563617,
             "medicaidDayShare": null,
             "uncompensatedCare": 5245020,
             "beds": 37,
@@ -912,7 +937,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH - NORTHERN KENTUCKY  LLC",
             "reportYear": "2025",
             "county": "CAMPBELL",
-            "totalMargin": -0.056,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0559991,
             "medicaidDayShare": 0.037,
             "uncompensatedCare": null,
             "beds": 33,
@@ -924,7 +953,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4016 ROCKCASTLE CARE & REHABILITATIO",
             "reportYear": "2024",
             "county": "ROCKCASTLE",
-            "totalMargin": -0.0556,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0556141,
             "medicaidDayShare": 0.778,
             "uncompensatedCare": null,
             "beds": 104,
@@ -946,7 +979,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CARMEL HOME",
             "reportYear": "2024",
             "county": "DAVIESS",
-            "totalMargin": -0.0522,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0522155,
             "medicaidDayShare": 0.121,
             "uncompensatedCare": null,
             "beds": 115,
@@ -968,7 +1005,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MONROE COUNTY MEDICAL CENTER",
             "reportYear": "2025",
             "county": "MONROE",
-            "totalMargin": -0.0501,
+            "reportPeriod": {
+              "from": "2024-03-01",
+              "through": "2025-02-28"
+            },
+            "totalMargin": -0.0500629,
             "medicaidDayShare": 0.032,
             "uncompensatedCare": 1932526,
             "beds": 49,
@@ -980,33 +1021,15 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TUG VALLEY ARH",
             "reportYear": "2025",
             "county": "PIKE",
-            "totalMargin": -0.0482,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0482466,
             "medicaidDayShare": 0.001,
             "uncompensatedCare": 7786370,
             "beds": 37,
             "providerContext": null
-          },
-          {
-            "ccn": "185177",
-            "facilityType": "snf",
-            "facilityName": "GRAYSON HOUSING INC.",
-            "reportYear": "2023",
-            "county": "GRAYSON",
-            "totalMargin": -0.0481,
-            "medicaidDayShare": 0.612,
-            "uncompensatedCare": null,
-            "beds": 102,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 3,
-              "certifiedBeds": 72,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 12235,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
           },
           {
             "ccn": "185122",
@@ -1014,7 +1037,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LANDMARK OF LOUSIVILLE",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.0476,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.047644,
             "medicaidDayShare": 0.846,
             "uncompensatedCare": null,
             "beds": 252,
@@ -1036,7 +1063,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NHC HEALTHCARE  GLASGOW",
             "reportYear": "2024",
             "county": "BARREN",
-            "totalMargin": -0.0414,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0413575,
             "medicaidDayShare": 0.655,
             "uncompensatedCare": null,
             "beds": 194,
@@ -1058,7 +1089,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REGENCY CARE OF MOUNT STERLING  LLC",
             "reportYear": "2024",
             "county": "MONTGOMERY",
-            "totalMargin": -0.04,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0400275,
             "medicaidDayShare": 0.614,
             "uncompensatedCare": null,
             "beds": 144,
@@ -1080,7 +1115,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MOUNTAIN VIEW NURSING & REHAB CTR",
             "reportYear": "2024",
             "county": "BELL",
-            "totalMargin": -0.0384,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0383875,
             "medicaidDayShare": 0.821,
             "uncompensatedCare": null,
             "beds": 115,
@@ -1102,7 +1141,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VILLAGE OF LEBANON II",
             "reportYear": "2024",
             "county": "MARION",
-            "totalMargin": -0.0361,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.036074,
             "medicaidDayShare": 0.516,
             "uncompensatedCare": null,
             "beds": 64,
@@ -1124,7 +1167,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4007 MAYFAIR MANOR",
             "reportYear": "2024",
             "county": "FAYETTE",
-            "totalMargin": -0.0324,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0324163,
             "medicaidDayShare": 0.563,
             "uncompensatedCare": null,
             "beds": 98,
@@ -1146,7 +1193,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CRITTENDEN COMMUNITY HOSPITAL LLC",
             "reportYear": "2024",
             "county": "CRITTENDEN",
-            "totalMargin": -0.0322,
+            "reportPeriod": {
+              "from": "2024-03-13",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0322406,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": null,
@@ -1158,7 +1209,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4035 JACKSON MANOR REHAB & WELLNESS",
             "reportYear": "2024",
             "county": "JACKSON",
-            "totalMargin": -0.0303,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0302908,
             "medicaidDayShare": 0.833,
             "uncompensatedCare": null,
             "beds": 51,
@@ -1180,7 +1235,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4030 COLONIAL REHAB & WELLNESS CENTE",
             "reportYear": "2024",
             "county": "NELSON",
-            "totalMargin": -0.0273,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0272856,
             "medicaidDayShare": 0.759,
             "uncompensatedCare": null,
             "beds": 65,
@@ -1202,7 +1261,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4040 MONROE COUNTY REHAB & WELLNESS",
             "reportYear": "2024",
             "county": "MONROE",
-            "totalMargin": -0.027,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0269634,
             "medicaidDayShare": 0.758,
             "uncompensatedCare": null,
             "beds": 104,
@@ -1224,7 +1287,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE WAY NURSING & REHAB CTR",
             "reportYear": "2024",
             "county": "MARSHALL",
-            "totalMargin": -0.0244,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0244101,
             "medicaidDayShare": 0.626,
             "uncompensatedCare": null,
             "beds": 96,
@@ -1246,7 +1313,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MADISON HEALTH & REHAB",
             "reportYear": "2024",
             "county": "MADISON",
-            "totalMargin": -0.0216,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0216047,
             "medicaidDayShare": 0.898,
             "uncompensatedCare": null,
             "beds": 92,
@@ -1268,7 +1339,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4024 RIVERSIDE CARE & REHABILITATION",
             "reportYear": "2024",
             "county": "MCLEAN",
-            "totalMargin": -0.0211,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0211043,
             "medicaidDayShare": 0.794,
             "uncompensatedCare": null,
             "beds": 79,
@@ -1290,7 +1365,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REGENCY CENTER",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.0199,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.019949,
             "medicaidDayShare": 0.838,
             "uncompensatedCare": null,
             "beds": 110,
@@ -1312,7 +1391,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOMERWOODS NURSING & REHAB CTR",
             "reportYear": "2024",
             "county": "PULASKI",
-            "totalMargin": -0.0192,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0192189,
             "medicaidDayShare": 0.799,
             "uncompensatedCare": null,
             "beds": 166,
@@ -1329,24 +1412,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "180010",
-            "facilityType": "hospital",
-            "facilityName": "SAINT JOSEPH HOSPITAL",
-            "reportYear": "2025",
-            "county": "FAYETTE",
-            "totalMargin": -0.018,
-            "medicaidDayShare": 0.03,
-            "uncompensatedCare": 9803391,
-            "beds": 267,
-            "providerContext": null
-          },
-          {
             "ccn": "185331",
             "facilityType": "snf",
             "facilityName": "FRANKLIN-SIMPSON NURSING & REHAB CTR",
             "reportYear": "2024",
             "county": "SIMPSON",
-            "totalMargin": -0.018,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0180386,
             "medicaidDayShare": 0.875,
             "uncompensatedCare": null,
             "beds": 98,
@@ -1363,12 +1438,32 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "180010",
+            "facilityType": "hospital",
+            "facilityName": "SAINT JOSEPH HOSPITAL",
+            "reportYear": "2025",
+            "county": "FAYETTE",
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0179717,
+            "medicaidDayShare": 0.03,
+            "uncompensatedCare": 9803391,
+            "beds": 267,
+            "providerContext": null
+          },
+          {
             "ccn": "185269",
             "facilityType": "snf",
             "facilityName": "CRITTENDEN COUNTY HEALTH AND REHAB",
             "reportYear": "2024",
             "county": "CRITTENDEN",
-            "totalMargin": -0.0163,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0163068,
             "medicaidDayShare": 0.797,
             "uncompensatedCare": null,
             "beds": 101,
@@ -1390,7 +1485,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CONTINUECARE HOSPITAL AT BAPTIST HEA",
             "reportYear": "2025",
             "county": "MC CRACKEN",
-            "totalMargin": -0.0157,
+            "reportPeriod": {
+              "from": "2024-04-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.0156649,
             "medicaidDayShare": 0.025,
             "uncompensatedCare": null,
             "beds": 37,
@@ -1402,7 +1501,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4038 MCCREARY COUNTY REHAB & WELLNES",
             "reportYear": "2024",
             "county": "MCCREARY",
-            "totalMargin": -0.0143,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0142878,
             "medicaidDayShare": 0.721,
             "uncompensatedCare": null,
             "beds": 60,
@@ -1424,7 +1527,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MASONIC HOME OF KY-LOUISVILLE",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.0121,
+            "reportPeriod": {
+              "from": "2024-08-30",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0120707,
             "medicaidDayShare": 0.247,
             "uncompensatedCare": null,
             "beds": 268,
@@ -1446,7 +1553,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GRAYSON HOUSING INC.",
             "reportYear": "2024",
             "county": "GRAYSON",
-            "totalMargin": -0.0085,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00854387,
             "medicaidDayShare": 0.732,
             "uncompensatedCare": null,
             "beds": 102,
@@ -1468,7 +1579,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HENDERSON NURSING & REHAB CENTER",
             "reportYear": "2024",
             "county": "HENDERSON",
-            "totalMargin": -0.008,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00801377,
             "medicaidDayShare": 0.88,
             "uncompensatedCare": null,
             "beds": 90,
@@ -1490,7 +1605,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FORDSVILLE NURSING & REHAB CENTER",
             "reportYear": "2024",
             "county": "OHIO",
-            "totalMargin": -0.0076,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00756996,
             "medicaidDayShare": 0.924,
             "uncompensatedCare": null,
             "beds": 67,
@@ -1512,7 +1631,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KENSINGTON CENTER",
             "reportYear": "2024",
             "county": "HARDIN",
-            "totalMargin": -0.0056,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00560622,
             "medicaidDayShare": 0.772,
             "uncompensatedCare": null,
             "beds": 82,
@@ -1529,12 +1652,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "185029",
+            "facilityType": "snf",
+            "facilityName": "RIVER OAKS POST-ACUTE & REHAB",
+            "reportYear": "2024",
+            "county": "JEFFERSON",
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00521721,
+            "medicaidDayShare": 0.812,
+            "uncompensatedCare": null,
+            "beds": 122,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 1,
+              "certifiedBeds": 122,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 6380,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "185120",
             "facilityType": "snf",
             "facilityName": "4026 SIGNATURE HEALTHCARE AT HILLCRE",
             "reportYear": "2024",
             "county": "DAVIESS",
-            "totalMargin": -0.0036,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00359324,
             "medicaidDayShare": 0.681,
             "uncompensatedCare": null,
             "beds": 156,
@@ -1556,7 +1709,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "4032 CARROLLTON REHAB & WELLNESS CEN",
             "reportYear": "2024",
             "county": "CARROLL",
-            "totalMargin": -0.0014,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00140208,
             "medicaidDayShare": 0.814,
             "uncompensatedCare": null,
             "beds": 78,
@@ -1571,71 +1728,25 @@ export const FACILITY_FINANCIAL_DISTRESS = {
               "paymentDenials": 0,
               "processingDate": "2026-08-01"
             }
-          },
-          {
-            "ccn": "185449",
-            "facilityType": "snf",
-            "facilityName": "KINSGBROOK LIFECARE CENTER",
-            "reportYear": "2024",
-            "county": "BOYD",
-            "totalMargin": -0.0013,
-            "medicaidDayShare": 0.616,
-            "uncompensatedCare": null,
-            "beds": 137,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 5,
-              "certifiedBeds": 137,
-              "ownershipType": "Non profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 11154,
-              "paymentDenials": 1,
-              "processingDate": "2026-08-01"
-            }
           }
         ]
       },
       "compoundReviewCandidates": {
-        "note": "Facility-years that combine a negative Medicare-cost-report margin, a CMS overall rating of 2 stars or fewer, and more than 60% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.",
+        "note": "Facilities whose selected dated cost reports combine a negative Medicare-cost-report margin, a CMS overall rating of 2 stars or fewer, and more than 60% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.",
         "computable": true,
         "gap": null,
         "facilities": [
-          {
-            "ccn": "185029",
-            "facilityName": "CHRISTIAN HEALTH CENTER - LOUISVILLE",
-            "facilityType": "snf",
-            "county": "JEFFERSON",
-            "reportYear": "2024",
-            "totalMargin": -0.2491,
-            "medicaidDayShare": 0.841,
-            "overallRating": 1,
-            "certifiedBeds": 122,
-            "totalFines": 6380
-          },
           {
             "ccn": "185090",
             "facilityName": "BRIDGE POINT CENTER",
             "facilityType": "snf",
             "county": "BOONE",
             "reportYear": "2024",
-            "totalMargin": -0.1626,
+            "totalMargin": -0.162649,
             "medicaidDayShare": 0.905,
             "overallRating": 1,
             "certifiedBeds": 151,
             "totalFines": 35980
-          },
-          {
-            "ccn": "185176",
-            "facilityName": "CLIFTON OAKS CARE AND REHAB CENTER",
-            "facilityType": "snf",
-            "county": "JEFFERSON",
-            "reportYear": "2024",
-            "totalMargin": -0.1575,
-            "medicaidDayShare": 0.889,
-            "overallRating": 1,
-            "certifiedBeds": 110,
-            "totalFines": 0
           },
           {
             "ccn": "185012",
@@ -1643,7 +1754,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HOPKINS",
             "reportYear": "2024",
-            "totalMargin": -0.1491,
+            "totalMargin": -0.149069,
             "medicaidDayShare": 0.694,
             "overallRating": 2,
             "certifiedBeds": 71,
@@ -1655,7 +1766,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "JEFFERSON",
             "reportYear": "2024",
-            "totalMargin": -0.1141,
+            "totalMargin": -0.114107,
             "medicaidDayShare": 0.669,
             "overallRating": 2,
             "certifiedBeds": 165,
@@ -1667,23 +1778,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ANDERSON",
             "reportYear": "2024",
-            "totalMargin": -0.0917,
+            "totalMargin": -0.0916843,
             "medicaidDayShare": 0.707,
             "overallRating": 1,
             "certifiedBeds": 94,
             "totalFines": 185227
-          },
-          {
-            "ccn": "185165",
-            "facilityName": "LYNDON WOODS CARE & REHAB LLC",
-            "facilityType": "snf",
-            "county": "JEFFERSON",
-            "reportYear": "2024",
-            "totalMargin": -0.074,
-            "medicaidDayShare": 0.896,
-            "overallRating": 0,
-            "certifiedBeds": 145,
-            "totalFines": 20563
           },
           {
             "ccn": "185195",
@@ -1691,7 +1790,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MARSHALL",
             "reportYear": "2024",
-            "totalMargin": -0.0706,
+            "totalMargin": -0.0706318,
             "medicaidDayShare": 0.697,
             "overallRating": 2,
             "certifiedBeds": 100,
@@ -1703,7 +1802,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HARRISON",
             "reportYear": "2024",
-            "totalMargin": -0.0683,
+            "totalMargin": -0.06828,
             "medicaidDayShare": 0.825,
             "overallRating": 1,
             "certifiedBeds": 54,
@@ -1715,7 +1814,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ROCKCASTLE",
             "reportYear": "2024",
-            "totalMargin": -0.0556,
+            "totalMargin": -0.0556141,
             "medicaidDayShare": 0.778,
             "overallRating": 2,
             "certifiedBeds": 104,
@@ -1727,7 +1826,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "JEFFERSON",
             "reportYear": "2024",
-            "totalMargin": -0.0476,
+            "totalMargin": -0.047644,
             "medicaidDayShare": 0.846,
             "overallRating": 1,
             "certifiedBeds": 252,
@@ -1739,7 +1838,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BARREN",
             "reportYear": "2024",
-            "totalMargin": -0.0414,
+            "totalMargin": -0.0413575,
             "medicaidDayShare": 0.655,
             "overallRating": 2,
             "certifiedBeds": 194,
@@ -1751,7 +1850,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MONTGOMERY",
             "reportYear": "2024",
-            "totalMargin": -0.04,
+            "totalMargin": -0.0400275,
             "medicaidDayShare": 0.614,
             "overallRating": 1,
             "certifiedBeds": 144,
@@ -1763,7 +1862,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "NELSON",
             "reportYear": "2024",
-            "totalMargin": -0.0273,
+            "totalMargin": -0.0272856,
             "medicaidDayShare": 0.759,
             "overallRating": 1,
             "certifiedBeds": 65,
@@ -1775,7 +1874,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MADISON",
             "reportYear": "2024",
-            "totalMargin": -0.0216,
+            "totalMargin": -0.0216047,
             "medicaidDayShare": 0.898,
             "overallRating": 1,
             "certifiedBeds": 92,
@@ -1787,7 +1886,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PULASKI",
             "reportYear": "2024",
-            "totalMargin": -0.0192,
+            "totalMargin": -0.0192189,
             "medicaidDayShare": 0.799,
             "overallRating": 1,
             "certifiedBeds": 166,
@@ -1799,34 +1898,36 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MCCREARY",
             "reportYear": "2024",
-            "totalMargin": -0.0143,
+            "totalMargin": -0.0142878,
             "medicaidDayShare": 0.721,
             "overallRating": 2,
             "certifiedBeds": 60,
             "totalFines": 0
+          },
+          {
+            "ccn": "185029",
+            "facilityName": "RIVER OAKS POST-ACUTE & REHAB",
+            "facilityType": "snf",
+            "county": "JEFFERSON",
+            "reportYear": "2024",
+            "totalMargin": -0.00521721,
+            "medicaidDayShare": 0.812,
+            "overallRating": 1,
+            "certifiedBeds": 122,
+            "totalFines": 6380
           }
         ]
       },
       "countyRollups": {
-        "note": "County-level facility counts and negative-margin counts — a closure-risk review watchlist, never a closure prediction. allFacilitiesNegativeMargin and singleFacilityCounty are structural flags from the same rollup. Not yet joined to eligible-population ratios (Census/HRSA county grain is not exported); documented scope boundary.",
+        "note": "These rollups use county labels supplied on selected cost reports. The county access export reconciles labels to canonical county identities before making county comparisons.",
         "counties": [
           {
             "county": "JEFFERSON",
-            "facilityCount": 52,
-            "lowMarginFacilityCount": 18,
-            "totalBeds": 7729,
-            "avgMedicaidDayShare": 0.6671437284558512,
+            "facilityCount": 45,
+            "lowMarginFacilityCount": 10,
+            "totalBeds": 6912,
+            "avgMedicaidDayShare": 0.6178194190344457,
             "totalUncompensatedCare": 65542955,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "FRANKLIN",
-            "facilityCount": 5,
-            "lowMarginFacilityCount": 4,
-            "totalBeds": 518,
-            "avgMedicaidDayShare": 0.785886195633488,
-            "totalUncompensatedCare": 4450964,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -1861,28 +1962,8 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "BOONE",
-            "facilityCount": 7,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 903,
-            "avgMedicaidDayShare": 0.7148000993295257,
-            "totalUncompensatedCare": 9336564,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "WARREN",
-            "facilityCount": 15,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 1354,
-            "avgMedicaidDayShare": 0.5945617732091732,
-            "totalUncompensatedCare": 16506487,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "FAYETTE",
-            "facilityCount": 21,
+            "facilityCount": 20,
             "lowMarginFacilityCount": 3,
             "totalBeds": 3810,
             "avgMedicaidDayShare": 0.12247108571766013,
@@ -1891,22 +1972,12 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "HOPKINS",
-            "facilityCount": 10,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 857,
-            "avgMedicaidDayShare": 0.7668687635187166,
-            "totalUncompensatedCare": 4854038,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "SHELBY",
+            "county": "PERRY",
             "facilityCount": 4,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 476,
-            "avgMedicaidDayShare": 0.46368802332724834,
-            "totalUncompensatedCare": 1986792,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 452,
+            "avgMedicaidDayShare": 0.21086718206365535,
+            "totalUncompensatedCare": 3555841,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -1931,22 +2002,32 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "LOGAN",
-            "facilityCount": 4,
-            "lowMarginFacilityCount": 2,
-            "totalBeds": 244,
-            "avgMedicaidDayShare": 0.7246368253218377,
-            "totalUncompensatedCare": 5471297,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "MARSHALL",
             "facilityCount": 4,
             "lowMarginFacilityCount": 2,
             "totalBeds": 316,
             "avgMedicaidDayShare": 0.570194702490729,
             "totalUncompensatedCare": 1221390,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "BOONE",
+            "facilityCount": 6,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 752,
+            "avgMedicaidDayShare": 0.6500369731181294,
+            "totalUncompensatedCare": 9336564,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "WARREN",
+            "facilityCount": 12,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 1196,
+            "avgMedicaidDayShare": 0.5830219523587109,
+            "totalUncompensatedCare": 16506487,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -1961,32 +2042,22 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "HARDIN",
-            "facilityCount": 11,
+            "county": "HOPKINS",
+            "facilityCount": 9,
             "lowMarginFacilityCount": 2,
-            "totalBeds": 1146,
-            "avgMedicaidDayShare": 0.4706896144675024,
-            "totalUncompensatedCare": 12733424,
+            "totalBeds": 786,
+            "avgMedicaidDayShare": 0.7625579240037071,
+            "totalUncompensatedCare": 4854038,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "GRAYSON",
-            "facilityCount": 4,
+            "county": "SHELBY",
+            "facilityCount": 3,
             "lowMarginFacilityCount": 2,
-            "totalBeds": 324,
-            "avgMedicaidDayShare": 0.6530454511931008,
-            "totalUncompensatedCare": 1772186,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "PERRY",
-            "facilityCount": 4,
-            "lowMarginFacilityCount": 2,
-            "totalBeds": 452,
-            "avgMedicaidDayShare": 0.21086718206365535,
-            "totalUncompensatedCare": 3555841,
+            "totalBeds": 283,
+            "avgMedicaidDayShare": 0.4133246244284781,
+            "totalUncompensatedCare": 1986792,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2002,11 +2073,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "BOYD",
-            "facilityCount": 7,
+            "facilityCount": 5,
             "lowMarginFacilityCount": 1,
-            "totalBeds": 1218,
-            "avgMedicaidDayShare": 0.6106505916151778,
-            "totalUncompensatedCare": 31290636,
+            "totalBeds": 714,
+            "avgMedicaidDayShare": 0.6290846860270158,
+            "totalUncompensatedCare": 19310234,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2027,6 +2098,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "totalBeds": 153,
             "avgMedicaidDayShare": 0.40617744503311115,
             "totalUncompensatedCare": 616438,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "LOGAN",
+            "facilityCount": 3,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 207,
+            "avgMedicaidDayShare": 0.7424654714844483,
+            "totalUncompensatedCare": 5245020,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2111,6 +2192,26 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
+            "county": "HARDIN",
+            "facilityCount": 9,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 1004,
+            "avgMedicaidDayShare": 0.4706896144675024,
+            "totalUncompensatedCare": 12733424,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "GRAYSON",
+            "facilityCount": 3,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 222,
+            "avgMedicaidDayShare": 0.6938071982599417,
+            "totalUncompensatedCare": 1772186,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
             "county": "MADISON",
             "facilityCount": 7,
             "lowMarginFacilityCount": 1,
@@ -2141,6 +2242,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
+            "county": "FRANKLIN",
+            "facilityCount": 3,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 318,
+            "avgMedicaidDayShare": 0.785886195633488,
+            "totalUncompensatedCare": 4450964,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
             "county": "BELL",
             "facilityCount": 3,
             "lowMarginFacilityCount": 1,
@@ -2166,7 +2277,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 51,
             "avgMedicaidDayShare": 0.8328874621009452,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -2176,7 +2287,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 79,
             "avgMedicaidDayShare": 0.793775518064864,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -2186,7 +2297,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.7210450083150045,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -2196,7 +2307,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 358,
             "avgMedicaidDayShare": 0.4978190505999386,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2206,7 +2317,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 94,
             "avgMedicaidDayShare": 0.706671373102718,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -2252,20 +2363,20 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "LINCOLN",
-            "facilityCount": 3,
+            "facilityCount": 2,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 281,
-            "avgMedicaidDayShare": 0.8013809124346648,
+            "totalBeds": 153,
+            "avgMedicaidDayShare": 0.43958141267434764,
             "totalUncompensatedCare": 3900292,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "WAYNE",
-            "facilityCount": 3,
+            "facilityCount": 2,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 145,
-            "avgMedicaidDayShare": 0.8257328990228013,
+            "totalBeds": 85,
+            "avgMedicaidDayShare": 0.42564914371002405,
             "totalUncompensatedCare": 1906801,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
@@ -2502,10 +2613,10 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "GREEN",
-            "facilityCount": 3,
+            "facilityCount": 2,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 261,
-            "avgMedicaidDayShare": 0.8180532975189087,
+            "totalBeds": 143,
+            "avgMedicaidDayShare": 0.8295873964230057,
             "totalUncompensatedCare": 1446437,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
@@ -2622,23 +2733,23 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "EDMONSON",
-            "facilityCount": 2,
+            "facilityCount": 1,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 172,
-            "avgMedicaidDayShare": 0.711302656916162,
-            "totalUncompensatedCare": 0,
+            "totalBeds": 86,
+            "avgMedicaidDayShare": 0.7437354371908597,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
+            "singleFacilityCounty": true
           },
           {
             "county": "HANCOCK",
-            "facilityCount": 2,
+            "facilityCount": 1,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 90,
-            "avgMedicaidDayShare": 0.7120173827706255,
-            "totalUncompensatedCare": 0,
+            "totalBeds": 45,
+            "avgMedicaidDayShare": 0.7007115948095437,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
+            "singleFacilityCounty": true
           },
           {
             "county": "LETCHER",
@@ -2646,7 +2757,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 142,
             "avgMedicaidDayShare": 0.8005095309585551,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2656,7 +2767,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 99,
             "avgMedicaidDayShare": 0.7757667169431876,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2666,7 +2777,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 65,
             "avgMedicaidDayShare": 0.7987051206592113,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2676,7 +2787,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.7818846254241713,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2686,7 +2797,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 120,
             "avgMedicaidDayShare": 0.7244374132308785,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2696,7 +2807,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 100,
             "avgMedicaidDayShare": 0.789845180622607,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2706,7 +2817,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 157,
             "avgMedicaidDayShare": 0.61393642472927,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2716,7 +2827,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.8620152354570637,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2726,7 +2837,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 75,
             "avgMedicaidDayShare": 0.7650783599810036,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2736,7 +2847,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 212,
             "avgMedicaidDayShare": 0.4977314220931407,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2746,7 +2857,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 120,
             "avgMedicaidDayShare": 0.769706746280156,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2756,7 +2867,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 271,
             "avgMedicaidDayShare": 0.7454702329594478,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2766,7 +2877,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 109,
             "avgMedicaidDayShare": 0.8779298198076142,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2776,7 +2887,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 32,
             "avgMedicaidDayShare": 0.7553719008264462,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2786,7 +2897,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 82,
             "avgMedicaidDayShare": 0.913557779799818,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2796,7 +2907,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 141,
             "avgMedicaidDayShare": 0.512326648037799,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2806,7 +2917,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 57,
             "avgMedicaidDayShare": 0.8026901294498382,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2816,7 +2927,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 129,
             "avgMedicaidDayShare": 0.8690889011149048,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -2826,7 +2937,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 142,
             "avgMedicaidDayShare": 0.9164766891299446,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2836,7 +2947,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 122,
             "avgMedicaidDayShare": 0.8132545900507228,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2846,7 +2957,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 92,
             "avgMedicaidDayShare": 0.8434644417957886,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2856,7 +2967,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 91,
             "avgMedicaidDayShare": 0.9273498426597345,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2866,7 +2977,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 87,
             "avgMedicaidDayShare": 0.792345088355583,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2876,7 +2987,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 100,
             "avgMedicaidDayShare": 0.7918412476722533,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2886,7 +2997,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.6351184461659369,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2896,7 +3007,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 61,
             "avgMedicaidDayShare": 0.647506421751563,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2906,7 +3017,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.7305309943732564,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2916,7 +3027,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 120,
             "avgMedicaidDayShare": 0.8154732712113781,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2926,7 +3037,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.8687946937506478,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2936,19 +3047,19 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.8378885163929769,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
           {
             "county": "LEWIS",
-            "facilityCount": 2,
+            "facilityCount": 1,
             "lowMarginFacilityCount": 0,
-            "totalBeds": 188,
-            "avgMedicaidDayShare": 0.8559193209132052,
-            "totalUncompensatedCare": 0,
+            "totalBeds": 94,
+            "avgMedicaidDayShare": 0.8315372424722662,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
+            "singleFacilityCounty": true
           },
           {
             "county": "LARUE COUNTY",
@@ -2956,7 +3067,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 137,
             "avgMedicaidDayShare": 0.7624591176268783,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2966,7 +3077,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 96,
             "avgMedicaidDayShare": 0.679865381419312,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2976,7 +3087,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 68,
             "avgMedicaidDayShare": 0.6270821892732931,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -2986,7 +3097,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 84,
             "avgMedicaidDayShare": 0.6642692011302338,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           }
@@ -3001,53 +3112,81 @@ export const FACILITY_FINANCIAL_DISTRESS = {
       "floridaFallbackNote": "Florida's own AHCA hospital-financial KPI export (dataset F-14) remains blocked at the publisher (GAP-FL-F-14-PARAMETERS: the Tableau view requires parameters and the permitted default export is empty). This CMS HCRIS layer is an explicitly labeled federal fallback alongside that gap, not a replacement for it.",
       "metrics": {
         "ofr-hcris-facility-count": {
-          "label": "Hospital + SNF cost-report facility-years loaded",
-          "numericValue": 1008,
-          "displayValue": "1,008",
-          "unit": "facility-years",
-          "asOfDate": "2026-11-23"
+          "label": "Hospitals and nursing facilities with a selected cost report",
+          "numericValue": 948,
+          "displayValue": "948",
+          "unit": "facilities",
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-median-medicaid-day-share": {
           "label": "Median share of patient days billed to Medicaid (Title XIX)",
-          "numericValue": 0.5733056265984655,
-          "displayValue": "57.3%",
+          "numericValue": 0.5641296393855755,
+          "displayValue": "56.4%",
           "unit": "percent",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-median-total-margin": {
           "label": "Median total margin (Medicare cost-report basis)",
-          "numericValue": 0.023042468369393068,
-          "displayValue": "2.3%",
+          "numericValue": 0.025522126495567673,
+          "displayValue": "2.6%",
           "unit": "percent",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-negative-margin-count": {
-          "label": "Facility-years with a negative total margin",
-          "numericValue": 416,
-          "displayValue": "416",
-          "unit": "facility-years",
-          "asOfDate": "2026-11-23"
+          "label": "Facilities with a negative margin in their most recent report",
+          "numericValue": 392,
+          "displayValue": "392",
+          "unit": "facilities",
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-total-uncompensated-care": {
           "label": "Total unreimbursed and uncompensated care (Medicare cost-report basis)",
-          "numericValue": 6495066975,
-          "displayValue": "$6,495,066,975",
+          "numericValue": 6493754777,
+          "displayValue": "$6,493,754,777",
           "unit": "USD",
-          "asOfDate": "2026-11-23"
+          "asOfDate": "2026-12-10"
         },
         "ofr-hcris-watchlist-county-count": {
-          "label": "Counties with at least one negative-margin facility (closure-risk review watchlist)",
+          "label": "Reported county labels with at least one negative-margin facility",
           "numericValue": 62,
           "displayValue": "62",
-          "unit": "counties",
-          "asOfDate": "2026-11-23"
+          "unit": "reported county labels",
+          "asOfDate": "2026-12-10"
         }
       },
+      "reportCoverage": {
+        "selection": "Most recent dated CMS cost report per CMS certification number and facility type",
+        "gap": {
+          "gapId": "GAP-HCRIS-REPORT-PERIOD-FL",
+          "reason": "Some published CMS records lacked dates or had competing reports for the most recent period.",
+          "unblockPath": "Confirm exact report dates and identify the authoritative filing before including these facilities."
+        },
+        "sources": [
+          {
+            "facilityType": "hospital",
+            "publisherUri": "https://data.cms.gov/data-api/v1/dataset/44060663-47d8-4ced-a115-b53b4c270acb/data",
+            "contentHash": "815acbce27cda2ecca45b538b2f452ecf896a3f287022b863bdc08ab99db83c0",
+            "publishedRows": 271,
+            "selectedFacilities": 269,
+            "undatedRows": 0,
+            "ambiguousFacilities": 0
+          },
+          {
+            "facilityType": "snf",
+            "publisherUri": "https://data.cms.gov/data-api/v1/dataset/a69d3df7-3f66-4a0d-b5b8-0d66049bd565/data",
+            "contentHash": "64a41a1e7f61f67b3f7908bd09ef478f125080da22181407babac517d3bdb9a4",
+            "publishedRows": 737,
+            "selectedFacilities": 679,
+            "undatedRows": 2,
+            "ambiguousFacilities": 0
+          }
+        ]
+      },
       "negativeMarginWatchlist": {
-        "note": "Every facility-year with a negative total margin this run — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.",
+        "note": "Every facility with a negative total margin in its selected dated cost report — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.",
         "displayCap": 15,
-        "totalCount": 405,
-        "providerContextCount": 346,
+        "totalCount": 392,
+        "providerContextCount": 335,
         "facilities": [
           {
             "ccn": "103066",
@@ -3055,7 +3194,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH FLORIDA REHABILITATION HOSPITA",
             "reportYear": "2024",
             "county": "DUVALL",
-            "totalMargin": -3.1799,
+            "reportPeriod": {
+              "from": "2024-06-20",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -3.17992,
             "medicaidDayShare": 0.025,
             "uncompensatedCare": null,
             "beds": 50,
@@ -3067,7 +3210,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CENTERSTONE OF FLORIDA  INC.",
             "reportYear": "2025",
             "county": "MANATEE",
-            "totalMargin": -2.1339,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -2.13393,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 41,
@@ -3079,7 +3226,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CARLTON SHORES HEALTHCARE & REHAB",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -1.1998,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -1.19982,
             "medicaidDayShare": 0.94,
             "uncompensatedCare": null,
             "beds": 118,
@@ -3101,7 +3252,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VILLA MARIA WEST SKILLED NURSING",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -1.0704,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -1.07043,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 27,
@@ -3123,7 +3278,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GULFPORT NURSING CENTER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -1.0622,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -1.06219,
             "medicaidDayShare": 0.837,
             "uncompensatedCare": null,
             "beds": 126,
@@ -3145,22 +3304,14 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH SHORE MEDICAL CENTER AND FMC",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.9598,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-10-29"
+            },
+            "totalMargin": -0.959768,
             "medicaidDayShare": 0.045,
             "uncompensatedCare": 19077504,
             "beds": 730,
-            "providerContext": null
-          },
-          {
-            "ccn": "103061",
-            "facilityType": "hospital",
-            "facilityName": "CLEARSKY REHABILITATION HOSPITAL OF",
-            "reportYear": "2024",
-            "county": "CITRUS",
-            "totalMargin": -0.8819,
-            "medicaidDayShare": null,
-            "uncompensatedCare": null,
-            "beds": 36,
             "providerContext": null
           },
           {
@@ -3169,7 +3320,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HEALTH CENTRAL PARK",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.8522,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.852211,
             "medicaidDayShare": 0.544,
             "uncompensatedCare": null,
             "beds": 118,
@@ -3191,7 +3346,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE ARLINGTON OF NAPLES",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.6326,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.632635,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 126,
@@ -3208,34 +3367,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105292",
-            "facilityType": "snf",
-            "facilityName": "BLUE RIDGE BY THE LAKE LLC",
-            "reportYear": "2024",
-            "county": "PINELLAS",
-            "totalMargin": -0.5941,
-            "medicaidDayShare": 0.761,
-            "uncompensatedCare": null,
-            "beds": 59,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 3,
-              "certifiedBeds": 59,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 312600,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "100038",
             "facilityType": "hospital",
             "facilityName": "MEMORIAL REGIONAL HOSPITAL",
             "reportYear": "2025",
             "county": "BROWARD",
-            "totalMargin": -0.4805,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2025-04-30"
+            },
+            "totalMargin": -0.480512,
             "medicaidDayShare": 0.066,
             "uncompensatedCare": 82976690,
             "beds": 829,
@@ -3247,7 +3388,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MARTIN COAST CNTR  FOR REHAB & HEALT",
             "reportYear": "2024",
             "county": "MARTIN",
-            "totalMargin": -0.4714,
+            "reportPeriod": {
+              "from": "2024-01-11",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.471436,
             "medicaidDayShare": 0.606,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3269,7 +3414,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MEMORIAL MANOR NURSING HOME",
             "reportYear": "2025",
             "county": "BROWARD",
-            "totalMargin": -0.4662,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2025-04-30"
+            },
+            "totalMargin": -0.466166,
             "medicaidDayShare": 0.311,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3291,7 +3440,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JAY HOSPITAL",
             "reportYear": "2024",
             "county": "SANTA ROSA",
-            "totalMargin": -0.4538,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-02-29"
+            },
+            "totalMargin": -0.453833,
             "medicaidDayShare": 0.016,
             "uncompensatedCare": 1180918,
             "beds": 19,
@@ -3303,7 +3456,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KISSIMMEE GS RETIREMENT VILLAGE",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.4513,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.451309,
             "medicaidDayShare": 0.493,
             "uncompensatedCare": null,
             "beds": 214,
@@ -3325,33 +3482,15 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MIAMI JEWISH HEALTH SYSTEMS  INC.",
             "reportYear": "2025",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.4502,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.45019,
             "medicaidDayShare": null,
             "uncompensatedCare": 4501572,
             "beds": 32,
             "providerContext": null
-          },
-          {
-            "ccn": "105443",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT VENICE",
-            "reportYear": "2023",
-            "county": "SARASOTA",
-            "totalMargin": -0.4452,
-            "medicaidDayShare": 0.768,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 1,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 28009,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
           },
           {
             "ccn": "105407",
@@ -3359,7 +3498,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SAPPHIRE SHORES HEALTH AND REHAB",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.4292,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.429228,
             "medicaidDayShare": 0.784,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3381,7 +3524,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GAINESVILLE HEALTH AND REHABILITATIO",
             "reportYear": "2024",
             "county": "ALACHUA",
-            "totalMargin": -0.4131,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.413094,
             "medicaidDayShare": 0.723,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3403,7 +3550,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE OAKS OF CLEARWATER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.4058,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.405754,
             "medicaidDayShare": 0.707,
             "uncompensatedCare": null,
             "beds": 60,
@@ -3425,7 +3576,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HEALTHPARK CARE CENTER",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.3839,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.383936,
             "medicaidDayShare": 0.014,
             "uncompensatedCare": null,
             "beds": 112,
@@ -3447,7 +3602,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JACKSON MEMORIAL LONG TERM CARE CTR",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.375,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.375048,
             "medicaidDayShare": 0.499,
             "uncompensatedCare": null,
             "beds": 180,
@@ -3469,7 +3628,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE TERRACES AT BONITA SPRINGS",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.3428,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.342778,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 40,
@@ -3491,7 +3654,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MANOR CARE @ LELY PALMS",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.3224,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2024-11-19"
+            },
+            "totalMargin": -0.322395,
             "medicaidDayShare": 0.455,
             "uncompensatedCare": null,
             "beds": 117,
@@ -3513,7 +3680,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EAST RIDGE RETIREMENT VILLAGE   INC.",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.3165,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.316503,
             "medicaidDayShare": 0.118,
             "uncompensatedCare": null,
             "beds": 180,
@@ -3535,7 +3706,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALMER RANCH HEALTHCARE & REHAB",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.3147,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.314734,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 178,
@@ -3557,7 +3732,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JACKSON MEMORIAL PERDUE MEDICAL CENT",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.3083,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.308293,
             "medicaidDayShare": 0.384,
             "uncompensatedCare": null,
             "beds": 163,
@@ -3579,7 +3758,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE SEA - PASADENA",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.2938,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.293786,
             "medicaidDayShare": 0.761,
             "uncompensatedCare": null,
             "beds": 58,
@@ -3596,34 +3779,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105685",
-            "facilityType": "snf",
-            "facilityName": "TERRACE OF BOCA RATON LLC",
-            "reportYear": "2024",
-            "county": "PALM BEACH",
-            "totalMargin": -0.29,
-            "medicaidDayShare": 0.217,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 4,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105968",
             "facilityType": "snf",
             "facilityName": "VI AT LAKESIDE VILLAGE",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.2793,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.27926,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -3645,7 +3810,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HCA FLORIDA PASADENA HOSPITAL",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.2699,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.269888,
             "medicaidDayShare": 0.027,
             "uncompensatedCare": 7722749,
             "beds": 123,
@@ -3657,7 +3826,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL BAY AREA ST. PETERS",
             "reportYear": "2025",
             "county": "PINELLAS",
-            "totalMargin": -0.2676,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.267635,
             "medicaidDayShare": 0.005,
             "uncompensatedCare": null,
             "beds": 133,
@@ -3669,7 +3842,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NAPLES REHAB CTR",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.2532,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.253236,
             "medicaidDayShare": 0.128,
             "uncompensatedCare": null,
             "beds": 40,
@@ -3691,7 +3868,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BALDOMERO LOPEZ STATE VETERANS NH",
             "reportYear": "2025",
             "county": "PASCO",
-            "totalMargin": -0.252,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.252033,
             "medicaidDayShare": 0.153,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3713,7 +3894,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FOURAKER HILLS REHAB AND NURSING CEN",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.2484,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.248372,
             "medicaidDayShare": 0.721,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3735,7 +3920,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SURREY PLACE CARE CENTER",
             "reportYear": "2024",
             "county": "SUWANNEE",
-            "totalMargin": -0.2428,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.242826,
             "medicaidDayShare": 0.515,
             "uncompensatedCare": null,
             "beds": 60,
@@ -3757,7 +3946,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FREEDOM POINTE AT THE VILLAGES",
             "reportYear": "2024",
             "county": "LAKE",
-            "totalMargin": -0.2423,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.24226,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 177,
@@ -3779,7 +3972,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT SEMINOLE",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.2389,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.238922,
             "medicaidDayShare": 0.815,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3801,7 +3998,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEACHSIDE CENTER FOR REHABILITATION",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.2384,
+            "reportPeriod": {
+              "from": "2024-01-11",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.238378,
             "medicaidDayShare": 0.493,
             "uncompensatedCare": null,
             "beds": 239,
@@ -3823,7 +4024,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GOOD SAMARITAN CENTER",
             "reportYear": "2025",
             "county": "SUWANNEE",
-            "totalMargin": -0.2376,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.237644,
             "medicaidDayShare": 0.72,
             "uncompensatedCare": null,
             "beds": 161,
@@ -3840,34 +4045,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106089",
-            "facilityType": "snf",
-            "facilityName": "PALM VISTA NURSING AND REHABILITATIO",
-            "reportYear": "2024",
-            "county": "MONROE",
-            "totalMargin": -0.2344,
-            "medicaidDayShare": 0.657,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 195071,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "103065",
             "facilityType": "hospital",
             "facilityName": "ORLANDO REHABILITATION HOSPITAL  LLC",
             "reportYear": "2025",
             "county": "SEMINOLE",
-            "totalMargin": -0.2326,
+            "reportPeriod": {
+              "from": "2024-08-03",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.232593,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -3879,7 +4066,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MOORINGS PARK",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.2199,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.219944,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 106,
@@ -3901,7 +4092,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "UNIVERSITY CROSSING",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.2198,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.219792,
             "medicaidDayShare": 0.346,
             "uncompensatedCare": null,
             "beds": 111,
@@ -3923,7 +4118,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GOLFVIEW NURSING CENTER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.219,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.219037,
             "medicaidDayShare": 0.679,
             "uncompensatedCare": null,
             "beds": 56,
@@ -3945,7 +4144,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE HARBOR",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.2187,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.218734,
             "medicaidDayShare": 0.728,
             "uncompensatedCare": null,
             "beds": 120,
@@ -3967,7 +4170,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ALPINE HEALTH AND REHABILITATION CEN",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.2154,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.21544,
             "medicaidDayShare": 0.861,
             "uncompensatedCare": null,
             "beds": 57,
@@ -3989,7 +4196,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE MARIAM HEALTH AND REHABILITATIO",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.2153,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.215259,
             "medicaidDayShare": 0.64,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4011,7 +4222,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE ROHR HOME",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.2137,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-06-06"
+            },
+            "totalMargin": -0.213683,
             "medicaidDayShare": 0.812,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4023,7 +4238,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REUNION REHABILITATION HOSPITAL JACK",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.2107,
+            "reportPeriod": {
+              "from": "2023-12-12",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.210697,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 40,
@@ -4035,7 +4254,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BLOUNTSTOWN HEALTH & REHABILITATION",
             "reportYear": "2024",
             "county": "CALHOUN",
-            "totalMargin": -0.2103,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.21031,
             "medicaidDayShare": 0.665,
             "uncompensatedCare": null,
             "beds": 96,
@@ -4057,7 +4280,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GOLFCREST HEALTHCARE CENTER",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.2098,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.209797,
             "medicaidDayShare": 0.638,
             "uncompensatedCare": null,
             "beds": 67,
@@ -4079,7 +4306,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT OLDSMAR",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.2087,
+            "reportPeriod": {
+              "from": "2023-11-15",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.208684,
             "medicaidDayShare": 0.697,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4101,7 +4332,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ABBEY DELRAY",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.2084,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.208358,
             "medicaidDayShare": 0.04,
             "uncompensatedCare": null,
             "beds": 100,
@@ -4123,7 +4358,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAURELLWOOD FL OPCO LLC",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.202,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.202013,
             "medicaidDayShare": 0.816,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4145,7 +4384,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VI AT AVENTURA",
             "reportYear": "2024",
             "county": "DADE",
-            "totalMargin": -0.2008,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.200794,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 40,
@@ -4167,7 +4410,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT VENICE",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.1991,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.19912,
             "medicaidDayShare": 0.735,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4189,7 +4436,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HEATHER HILL HEALTHCARE CENTER",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.1981,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.198063,
             "medicaidDayShare": 0.732,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4211,7 +4462,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PRUITTHEALTH - SOUTHWOOD  LLC",
             "reportYear": "2025",
             "county": "LEON",
-            "totalMargin": -0.1945,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.194524,
             "medicaidDayShare": 0.426,
             "uncompensatedCare": null,
             "beds": 101,
@@ -4233,7 +4488,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PRUITTHEALTH - NORTH TAMPA  LLC",
             "reportYear": "2025",
             "county": "KERSHAW",
-            "totalMargin": -0.1925,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.192508,
             "medicaidDayShare": 0.147,
             "uncompensatedCare": null,
             "beds": 90,
@@ -4255,7 +4514,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GLADES HEALTH CARE CENTER",
             "reportYear": "2025",
             "county": "PALM BEACH",
-            "totalMargin": -0.1891,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.189097,
             "medicaidDayShare": 0.867,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4277,7 +4540,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DAYTONA BEACH HEALTH & REHAB CTR",
             "reportYear": "2025",
             "county": "VOLUSIA",
-            "totalMargin": -0.1856,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.185589,
             "medicaidDayShare": 0.737,
             "uncompensatedCare": null,
             "beds": 180,
@@ -4299,7 +4566,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BRIDGES NURSING & REHABILITATION",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.1838,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.183831,
             "medicaidDayShare": 0.75,
             "uncompensatedCare": null,
             "beds": 96,
@@ -4321,7 +4592,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GULFSIDE HEALTH & REHABILITATION CTR",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1833,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.183331,
             "medicaidDayShare": 0.794,
             "uncompensatedCare": null,
             "beds": 76,
@@ -4343,7 +4618,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "INN AT SARASOTA BAY CLUB",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.1825,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.182491,
             "medicaidDayShare": 0.067,
             "uncompensatedCare": null,
             "beds": 44,
@@ -4360,34 +4639,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105416",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT BENEVA",
-            "reportYear": "2023",
-            "county": "SARASOTA",
-            "totalMargin": -0.1816,
-            "medicaidDayShare": 0.873,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": "SFF Candidate",
-              "totalFines": 110129,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105471",
             "facilityType": "snf",
             "facilityName": "BEDROCK REHAB & NRSG CTR AT ORLANDO",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.1753,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.17527,
             "medicaidDayShare": 0.712,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4409,7 +4670,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALMETTO GENERAL HOSPITAL",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.1738,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-10-29"
+            },
+            "totalMargin": -0.173825,
             "medicaidDayShare": 0.066,
             "uncompensatedCare": 16395862,
             "beds": 358,
@@ -4421,7 +4686,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTMINSTER POINT PLEASANT",
             "reportYear": "2025",
             "county": "MANATEE",
-            "totalMargin": -0.1722,
+            "reportPeriod": {
+              "from": "2024-04-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.172163,
             "medicaidDayShare": 0.385,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4443,7 +4712,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH -TALLAHASSEE  INC.",
             "reportYear": "2025",
             "county": "LEON",
-            "totalMargin": -0.1716,
+            "reportPeriod": {
+              "from": "2024-03-01",
+              "through": "2025-02-28"
+            },
+            "totalMargin": -0.171596,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 48,
@@ -4455,7 +4728,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "COVENANT VILLAGE CARE CENTER",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.1708,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.170765,
             "medicaidDayShare": 0.321,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4477,7 +4754,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTCHESTER GENERAL HOSPITAL",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.1706,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.170612,
             "medicaidDayShare": 0.024,
             "uncompensatedCare": 3021731,
             "beds": 98,
@@ -4489,7 +4770,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WOODSIDE HEALTH AND REHABILITATION C",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.1695,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.169471,
             "medicaidDayShare": 0.641,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4511,7 +4796,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JOSEPH L. MORSE HEALTH CENTER",
             "reportYear": "2025",
             "county": "PALM BEACH",
-            "totalMargin": -0.1685,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.168498,
             "medicaidDayShare": 0.115,
             "uncompensatedCare": null,
             "beds": 388,
@@ -4533,7 +4822,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TITUSVILLE REHABILITATION AND NURSIN",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.167,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.167042,
             "medicaidDayShare": 0.655,
             "uncompensatedCare": null,
             "beds": 157,
@@ -4555,7 +4848,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BARTRAM CROSSING",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.1664,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.166379,
             "medicaidDayShare": 0.234,
             "uncompensatedCare": null,
             "beds": 100,
@@ -4572,34 +4869,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105846",
-            "facilityType": "snf",
-            "facilityName": "BAYA POINTE NURSING AND REHAB CTR",
-            "reportYear": "2024",
-            "county": "COLUMBIA",
-            "totalMargin": -0.1662,
-            "medicaidDayShare": 0.605,
-            "uncompensatedCare": null,
-            "beds": 90,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 2,
-              "staffingRating": 1,
-              "certifiedBeds": 90,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105138",
             "facilityType": "snf",
             "facilityName": "JACKSONVILLE CENTER FOR REHABILITATI",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.1659,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.165855,
             "medicaidDayShare": 0.884,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4621,7 +4900,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT GREENACRES",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.163,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.163019,
             "medicaidDayShare": 0.75,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4643,7 +4926,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT SAINT LUCIE",
             "reportYear": "2024",
             "county": "ST. LUCIE",
-            "totalMargin": -0.1629,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.162897,
             "medicaidDayShare": 0.812,
             "uncompensatedCare": null,
             "beds": 171,
@@ -4665,7 +4952,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WEST DELRAY NURSING & REHAB",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.1625,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.162482,
             "medicaidDayShare": 0.055,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4687,7 +4978,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HEARTLAND NURSING & REHABILITATION",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.1619,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.161851,
             "medicaidDayShare": 0.053,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4709,7 +5004,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HAMLIN PLACE",
             "reportYear": "2025",
             "county": "PALM BEACH",
-            "totalMargin": -0.1614,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.161392,
             "medicaidDayShare": 0.641,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4731,7 +5030,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ATHENS POST-ACUTE",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.1596,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.15956,
             "medicaidDayShare": 0.817,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4753,7 +5056,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ALHAMBRA HEALTHCARE & REHABILITATION",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.158,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.157966,
             "medicaidDayShare": 0.646,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4775,7 +5082,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM POINT BEHAVIORAL HEALTHCARE",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.1559,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.155896,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 74,
@@ -4787,7 +5098,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT NORTH FLORIDA",
             "reportYear": "2024",
             "county": "ALACHUA",
-            "totalMargin": -0.1553,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.155281,
             "medicaidDayShare": 0.684,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4804,34 +5119,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105417",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT THE BAY",
-            "reportYear": "2023",
-            "county": "HILLSBOROUGH",
-            "totalMargin": -0.1548,
-            "medicaidDayShare": 0.653,
-            "uncompensatedCare": null,
-            "beds": 150,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 3,
-              "certifiedBeds": 150,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 169790,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "106137",
             "facilityType": "snf",
             "facilityName": "THE PRESERVE",
             "reportYear": "2025",
             "county": "LEE COUNTY",
-            "totalMargin": -0.1548,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.154816,
             "medicaidDayShare": 0.214,
             "uncompensatedCare": null,
             "beds": 75,
@@ -4853,7 +5150,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WEST ALTAMONTE NURSING & REHAB",
             "reportYear": "2024",
             "county": "SEMINOLE",
-            "totalMargin": -0.1534,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.153399,
             "medicaidDayShare": 0.652,
             "uncompensatedCare": null,
             "beds": 116,
@@ -4875,7 +5176,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CPLACE OF ST. PETE",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1512,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.15115,
             "medicaidDayShare": 0.644,
             "uncompensatedCare": null,
             "beds": 120,
@@ -4897,7 +5202,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ISLES OF BOYNTON NURSING & REHAB",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.149,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.148953,
             "medicaidDayShare": 0.088,
             "uncompensatedCare": null,
             "beds": 180,
@@ -4919,7 +5228,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BROOKWOOD GARDENS REHAB & NURSING",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.1475,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.147547,
             "medicaidDayShare": 0.764,
             "uncompensatedCare": null,
             "beds": 180,
@@ -4941,7 +5254,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VILLAGE ON THE GREEN",
             "reportYear": "2024",
             "county": "SEMINOLE",
-            "totalMargin": -0.1464,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.146446,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -4963,7 +5280,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT SOUTH DAYTONA",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.1433,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.143337,
             "medicaidDayShare": 0.711,
             "uncompensatedCare": null,
             "beds": 65,
@@ -4985,7 +5306,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BROOKSVILLE HEALTHCARE CENTER",
             "reportYear": "2024",
             "county": "HERNANDO",
-            "totalMargin": -0.1429,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.142892,
             "medicaidDayShare": 0.617,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5007,7 +5332,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PENSACOLA NURSING & REHAB CENTER",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.1426,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.142577,
             "medicaidDayShare": 0.757,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5029,7 +5358,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HARBOUR HEALTH CENTER",
             "reportYear": "2024",
             "county": "CHARLOTTE",
-            "totalMargin": -0.142,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.142044,
             "medicaidDayShare": 0.121,
             "uncompensatedCare": null,
             "beds": 244,
@@ -5051,7 +5384,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BLUE LAKE POST-ACUTE",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.1419,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.141851,
             "medicaidDayShare": 0.744,
             "uncompensatedCare": null,
             "beds": 60,
@@ -5073,7 +5410,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ORLANDO HEALTH CENTER FOR REHAB",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.1411,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.141087,
             "medicaidDayShare": 0.805,
             "uncompensatedCare": null,
             "beds": 110,
@@ -5095,7 +5436,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KENSINGTON GARDENS REHAB AND NURSING",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1401,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.140131,
             "medicaidDayShare": 0.748,
             "uncompensatedCare": null,
             "beds": 150,
@@ -5112,34 +5457,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106000",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE ON EVANS",
-            "reportYear": "2023",
-            "county": "LEE",
-            "totalMargin": -0.1399,
-            "medicaidDayShare": 0.672,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 2,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 50028,
-              "paymentDenials": 1,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105373",
             "facilityType": "snf",
             "facilityName": "ASPIRE AT SAND KEY",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1386,
+            "reportPeriod": {
+              "from": "2023-11-15",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.138617,
             "medicaidDayShare": 0.73,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5161,7 +5488,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ABBEY REHABILITATION AND NURSING CEN",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1376,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.137602,
             "medicaidDayShare": 0.871,
             "uncompensatedCare": null,
             "beds": 152,
@@ -5183,7 +5514,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE COLLEGE PARK",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.1352,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.135237,
             "medicaidDayShare": 0.649,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5205,7 +5540,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL SOUTH FLORIDA",
             "reportYear": "2025",
             "county": "BROWARD",
-            "totalMargin": -0.1349,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.134856,
             "medicaidDayShare": 0.001,
             "uncompensatedCare": null,
             "beds": 197,
@@ -5217,7 +5556,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PRUITTHEALTH - FLEMING ISLAND  LLC",
             "reportYear": "2025",
             "county": "CLAY",
-            "totalMargin": -0.1348,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.134779,
             "medicaidDayShare": 0.448,
             "uncompensatedCare": null,
             "beds": 97,
@@ -5234,34 +5577,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105332",
-            "facilityType": "snf",
-            "facilityName": "WINTER PARK CARE AND REHABILITATION",
-            "reportYear": "2024",
-            "county": "ORANGE",
-            "totalMargin": -0.1345,
-            "medicaidDayShare": 0.546,
-            "uncompensatedCare": null,
-            "beds": 103,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 1,
-              "certifiedBeds": 103,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 73968,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105612",
             "facilityType": "snf",
             "facilityName": "SILVERCREST HEALTH & REHAB CENTER",
             "reportYear": "2024",
             "county": "OKALOOSA",
-            "totalMargin": -0.134,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.133959,
             "medicaidDayShare": 0.564,
             "uncompensatedCare": null,
             "beds": 60,
@@ -5283,7 +5608,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BOCA DEL MAR NURSING & REHAB",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.1334,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.133432,
             "medicaidDayShare": 0.064,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5305,7 +5634,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL NORTH FLORIDA",
             "reportYear": "2025",
             "county": "CLAY",
-            "totalMargin": -0.1332,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.133246,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 58,
@@ -5317,7 +5650,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT COLONIAL LAKES",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.1326,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.132595,
             "medicaidDayShare": 0.74,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5339,7 +5676,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SUNNYSIDE NURSING HOME",
             "reportYear": "2025",
             "county": "SARASOTA",
-            "totalMargin": -0.1315,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.131522,
             "medicaidDayShare": 0.28,
             "uncompensatedCare": null,
             "beds": 60,
@@ -5361,7 +5702,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WEST MELBOURNE HEALTH & REHAB CENTER",
             "reportYear": "2025",
             "county": "BREVARD",
-            "totalMargin": -0.1304,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.130403,
             "medicaidDayShare": 0.582,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5383,7 +5728,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SANDGATE GARDENS REHAB AND NURSING C",
             "reportYear": "2024",
             "county": "ST. LUCIE",
-            "totalMargin": -0.1302,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.130233,
             "medicaidDayShare": 0.634,
             "uncompensatedCare": null,
             "beds": 107,
@@ -5400,34 +5749,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105445",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT UNIVERSITY HILLS",
-            "reportYear": "2023",
-            "county": "ESCAMBIA",
-            "totalMargin": -0.1288,
-            "medicaidDayShare": 0.817,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 28359,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105315",
             "facilityType": "snf",
             "facilityName": "ST. AUGUSTINE HEALTH & REHAB CENTER",
             "reportYear": "2025",
             "county": "ST. JOHNS",
-            "totalMargin": -0.1282,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.128222,
             "medicaidDayShare": 0.656,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5449,7 +5780,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FIRST COAST HEALTH AND REHABILITATIO",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.1251,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.125129,
             "medicaidDayShare": 0.803,
             "uncompensatedCare": null,
             "beds": 100,
@@ -5471,7 +5806,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SHORE ACRES CARE CTR AND REHAB",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.1236,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.123598,
             "medicaidDayShare": 0.765,
             "uncompensatedCare": null,
             "beds": 109,
@@ -5493,7 +5832,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "RIVER GARDEN HEBREW HOME",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.1221,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.122094,
             "medicaidDayShare": 0.49,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5515,7 +5858,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JAY HOSPITAL",
             "reportYear": "2024",
             "county": "SANTA ROSA",
-            "totalMargin": -0.1219,
+            "reportPeriod": {
+              "from": "2024-03-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.121883,
             "medicaidDayShare": 0.012,
             "uncompensatedCare": 1118300,
             "beds": 19,
@@ -5527,7 +5874,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEAR CREEK NURSING CENTER",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.1214,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.12139,
             "medicaidDayShare": 0.711,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5549,7 +5900,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SARASOTA HEALTH AND REHAB CTR",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.1211,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.121106,
             "medicaidDayShare": 0.838,
             "uncompensatedCare": null,
             "beds": 169,
@@ -5571,7 +5926,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE BAY",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.1207,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.120692,
             "medicaidDayShare": 0.748,
             "uncompensatedCare": null,
             "beds": 150,
@@ -5593,7 +5952,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF WINTER HAVEN",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.1203,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.120252,
             "medicaidDayShare": 0.66,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5615,7 +5978,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE ON SANTA BARBARA",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.1199,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.119852,
             "medicaidDayShare": 0.616,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5637,7 +6004,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOUTHERN PINES HEALTHCARE CENTER",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.1189,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.118883,
             "medicaidDayShare": 0.597,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5654,12 +6025,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105292",
+            "facilityType": "snf",
+            "facilityName": "EAGLE LAKE NURSING & REHAB OPCO LLC",
+            "reportYear": "2024",
+            "county": "PINELLAS",
+            "reportPeriod": {
+              "from": "2024-02-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.118782,
+            "medicaidDayShare": 0.722,
+            "uncompensatedCare": null,
+            "beds": 59,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 3,
+              "certifiedBeds": 59,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 312600,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105747",
             "facilityType": "snf",
             "facilityName": "ROSEWOOD HEALTHCARE & REHAB CENTER",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.1186,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.118649,
             "medicaidDayShare": 0.692,
             "uncompensatedCare": null,
             "beds": 155,
@@ -5681,7 +6082,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EMORY L. BENNETT STATE VETERANS NH",
             "reportYear": "2025",
             "county": "VOLUSIA",
-            "totalMargin": -0.1186,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.118609,
             "medicaidDayShare": 0.229,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5703,7 +6108,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LONGWOOD HEALTH & REHABILITATION CTR",
             "reportYear": "2024",
             "county": "SEMINOLE",
-            "totalMargin": -0.118,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.11802,
             "medicaidDayShare": 0.688,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5725,7 +6134,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH - FORT MYERS",
             "reportYear": "2025",
             "county": "LEE",
-            "totalMargin": -0.1179,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.117901,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -5737,7 +6150,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE LUXE AT JUPITER REHAB CENTER",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.1178,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.117831,
             "medicaidDayShare": 0.406,
             "uncompensatedCare": null,
             "beds": 129,
@@ -5759,7 +6176,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FLAGLER HOSPITAL",
             "reportYear": "2024",
             "county": "ST. JOHNS",
-            "totalMargin": -0.1171,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.117119,
             "medicaidDayShare": 0.093,
             "uncompensatedCare": 14778458,
             "beds": 335,
@@ -5771,7 +6192,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE PORT SQUARE HEALTH CENTER",
             "reportYear": "2024",
             "county": "LAKE",
-            "totalMargin": -0.1168,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.116837,
             "medicaidDayShare": 0.155,
             "uncompensatedCare": null,
             "beds": 115,
@@ -5793,7 +6218,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ORMOND REHAB AND NURSING CENTER",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.1154,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.115405,
             "medicaidDayShare": 0.231,
             "uncompensatedCare": null,
             "beds": 60,
@@ -5815,7 +6244,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE WILLOUGH AT NAPLES",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.1144,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.114404,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 87,
@@ -5827,7 +6260,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAYCARE HOSPITAL WESLEY CHAPEL",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.1124,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.112375,
             "medicaidDayShare": 0.06,
             "uncompensatedCare": 11536392,
             "beds": 86,
@@ -5839,7 +6276,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MARIANNA HEALTH & REHAB CENTER",
             "reportYear": "2024",
             "county": "JACKSON",
-            "totalMargin": -0.112,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.111958,
             "medicaidDayShare": 0.695,
             "uncompensatedCare": null,
             "beds": 180,
@@ -5861,7 +6302,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE EDGEWATER AT WATERMAN VILLAGE",
             "reportYear": "2024",
             "county": "LAKE",
-            "totalMargin": -0.1119,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.111881,
             "medicaidDayShare": 0.197,
             "uncompensatedCare": null,
             "beds": 244,
@@ -5883,7 +6328,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BIG BEND",
             "reportYear": "2024",
             "county": "TAYLOR",
-            "totalMargin": -0.1108,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.110821,
             "medicaidDayShare": 0.801,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5905,7 +6354,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEDROCK REHAB & NURS AT ISLAND",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.1108,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.110763,
             "medicaidDayShare": 0.641,
             "uncompensatedCare": null,
             "beds": 120,
@@ -5922,34 +6375,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105613",
-            "facilityType": "snf",
-            "facilityName": "BEDROCK REHAB & NSG AT SUWANNEE",
-            "reportYear": "2024",
-            "county": "SUWANNEE",
-            "totalMargin": -0.1086,
-            "medicaidDayShare": 0.696,
-            "uncompensatedCare": null,
-            "beds": 180,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 1,
-              "certifiedBeds": 180,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 7466,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105317",
             "facilityType": "snf",
             "facilityName": "CRYSTAL RIVER HEALTH & REHAB CENTER",
             "reportYear": "2025",
             "county": "CITRUS",
-            "totalMargin": -0.1086,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.108614,
             "medicaidDayShare": 0.709,
             "uncompensatedCare": null,
             "beds": 150,
@@ -5966,12 +6401,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105613",
+            "facilityType": "snf",
+            "facilityName": "BEDROCK REHAB & NSG AT SUWANNEE",
+            "reportYear": "2024",
+            "county": "SUWANNEE",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.108605,
+            "medicaidDayShare": 0.696,
+            "uncompensatedCare": null,
+            "beds": 180,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 1,
+              "certifiedBeds": 180,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 7466,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105546",
             "facilityType": "snf",
             "facilityName": "SOUTH ORANGE HEALTH AND REHABILITATI",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.1082,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.108233,
             "medicaidDayShare": 0.666,
             "uncompensatedCare": null,
             "beds": 115,
@@ -5988,34 +6453,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106150",
-            "facilityType": "snf",
-            "facilityName": "PRUITTHEALTH - NORTH TAMPA  LLC",
-            "reportYear": "2024",
-            "county": "KERSHAW",
-            "totalMargin": -0.1069,
-            "medicaidDayShare": 0.15,
-            "uncompensatedCare": null,
-            "beds": 90,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 2,
-              "staffingRating": 2,
-              "certifiedBeds": 90,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 32812,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105892",
             "facilityType": "snf",
             "facilityName": "LAKE PARK OPERATIONS LLC",
             "reportYear": "2024",
             "county": "MADISON",
-            "totalMargin": -0.1056,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.105586,
             "medicaidDayShare": 0.7,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6037,7 +6484,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TAMPA GENERAL HOSPITAL CRYSTAL RIVER",
             "reportYear": "2024",
             "county": "CITRUS",
-            "totalMargin": -0.1055,
+            "reportPeriod": {
+              "from": "2023-12-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.105511,
             "medicaidDayShare": 0.005,
             "uncompensatedCare": 6510578,
             "beds": 128,
@@ -6049,7 +6500,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE TERRACE AT COURTENAY SPRINGS",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.1055,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.105497,
             "medicaidDayShare": 0.562,
             "uncompensatedCare": null,
             "beds": 96,
@@ -6066,34 +6521,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105422",
-            "facilityType": "snf",
-            "facilityName": "PINELLAS PARK FL OPCO LLC",
-            "reportYear": "2024",
-            "county": "PINELLAS",
-            "totalMargin": -0.1053,
-            "medicaidDayShare": 0.726,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 0,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 46419,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "106111",
             "facilityType": "snf",
             "facilityName": "HEALTH CENTER AT SINAI RESIDENCES",
             "reportYear": "2025",
             "county": "PALM BEACH",
-            "totalMargin": -0.1053,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.105349,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 134,
@@ -6110,12 +6547,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105422",
+            "facilityType": "snf",
+            "facilityName": "PINELLAS PARK FL OPCO LLC",
+            "reportYear": "2024",
+            "county": "PINELLAS",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.105259,
+            "medicaidDayShare": 0.726,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 0,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 46419,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105302",
             "facilityType": "snf",
             "facilityName": "OAK HAVEN REHAB AND NURSING CENTER",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.1052,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.105191,
             "medicaidDayShare": 0.547,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6137,7 +6604,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH DADE NURSING AND REHABILITATIO",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.104,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.103994,
             "medicaidDayShare": 0.722,
             "uncompensatedCare": null,
             "beds": 245,
@@ -6159,7 +6630,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE BRISTOL CARE CENTER",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.1035,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.103493,
             "medicaidDayShare": 0.754,
             "uncompensatedCare": null,
             "beds": 266,
@@ -6181,7 +6656,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS SENIOR LIVING NORTH NAPLES",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.1031,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.103148,
             "medicaidDayShare": 0.297,
             "uncompensatedCare": null,
             "beds": 96,
@@ -6203,7 +6682,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ARDIE R. COPAS STATE VETERANS NH",
             "reportYear": "2025",
             "county": "ST. LUCIE",
-            "totalMargin": -0.1023,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.102293,
             "medicaidDayShare": 0.043,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6225,7 +6708,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE VINES HOSPITAL",
             "reportYear": "2025",
             "county": "OCALA",
-            "totalMargin": -0.1,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0999763,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 98,
@@ -6237,7 +6724,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "JACKSONVILLE REHAB AND NURSING CTR",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.1,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0999659,
             "medicaidDayShare": 0.829,
             "uncompensatedCare": null,
             "beds": 180,
@@ -6259,7 +6750,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "INDIAN RIVER MEMORIAL HOSPITA.L",
             "reportYear": "2024",
             "county": "INDIAN RIVER",
-            "totalMargin": -0.0992,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0992484,
             "medicaidDayShare": 0.02,
             "uncompensatedCare": 29635162,
             "beds": 310,
@@ -6271,7 +6766,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE SPRINGS AT BOCA CIEGA BAY",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0989,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0988543,
             "medicaidDayShare": 0.485,
             "uncompensatedCare": null,
             "beds": 109,
@@ -6293,7 +6792,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KISSIMMEE NURSING & REHAB",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0981,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.098067,
             "medicaidDayShare": 0.735,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6315,7 +6818,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BENEVA",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0962,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0962488,
             "medicaidDayShare": 0.825,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6337,7 +6844,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE WALES WELLNESS AND REHAB CTR",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0959,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.095896,
             "medicaidDayShare": 0.646,
             "uncompensatedCare": null,
             "beds": 100,
@@ -6359,7 +6870,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE WATERFORD",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0956,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0955777,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -6381,7 +6896,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REGENTS PARK OF WINTER PARK",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0953,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0953291,
             "medicaidDayShare": 0.615,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6403,7 +6922,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT WEST PALM BEACH",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0947,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0946867,
             "medicaidDayShare": 0.74,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6425,7 +6948,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT SARASOTA",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0933,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.09333,
             "medicaidDayShare": 0.802,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6447,7 +6974,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NAPLES HEALTH & REHABILITATION CENTE",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.0932,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0932129,
             "medicaidDayShare": 0.745,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6469,7 +7000,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE CEDAR AT MEASE LIFE",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0929,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0929239,
             "medicaidDayShare": 0.359,
             "uncompensatedCare": null,
             "beds": 100,
@@ -6491,7 +7026,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE TERRACE AT BISHOPS GLEN",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0914,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0913715,
             "medicaidDayShare": 0.428,
             "uncompensatedCare": null,
             "beds": 60,
@@ -6513,33 +7052,15 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASCENSION ST. VINCENTS SOUTHSIDE HO",
             "reportYear": "2025",
             "county": "DUVAL",
-            "totalMargin": -0.0906,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0906064,
             "medicaidDayShare": 0.136,
             "uncompensatedCare": 22820742,
             "beds": 227,
             "providerContext": null
-          },
-          {
-            "ccn": "105888",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT ST. CLOUD",
-            "reportYear": "2023",
-            "county": "OSCEOLA",
-            "totalMargin": -0.0903,
-            "medicaidDayShare": 0.677,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 91612,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
           },
           {
             "ccn": "106116",
@@ -6547,7 +7068,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BRYAN DAIRY",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0899,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0899207,
             "medicaidDayShare": 0.749,
             "uncompensatedCare": null,
             "beds": 158,
@@ -6569,7 +7094,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "OAK HILL HEALTH & REHABILITATION LLC",
             "reportYear": "2024",
             "county": "HERNANDO",
-            "totalMargin": -0.0899,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0899138,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 109,
@@ -6591,7 +7120,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAY VILLAGE OF SARASOTA",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0898,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.089793,
             "medicaidDayShare": 0.223,
             "uncompensatedCare": null,
             "beds": 95,
@@ -6613,7 +7146,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GOLDEN GLADES NURSING AND REHABILITA",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0886,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0885794,
             "medicaidDayShare": 0.789,
             "uncompensatedCare": null,
             "beds": 180,
@@ -6635,7 +7172,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KR AT COLLEGE HARBOR",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0883,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.088297,
             "medicaidDayShare": 0.066,
             "uncompensatedCare": null,
             "beds": 52,
@@ -6657,7 +7198,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL THE PALM BEACHES",
             "reportYear": "2025",
             "county": "PALM BEACH",
-            "totalMargin": -0.0882,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0881939,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 57,
@@ -6669,7 +7214,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "STRATFORD COURT AT BOCA POINTE",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.088,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0879661,
             "medicaidDayShare": 0.028,
             "uncompensatedCare": null,
             "beds": 527,
@@ -6686,34 +7235,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105451",
-            "facilityType": "snf",
-            "facilityName": "PENINSULA CARE & REHABILITATION CTR",
-            "reportYear": "2024",
-            "county": "PINELLAS",
-            "totalMargin": -0.0865,
-            "medicaidDayShare": 0.714,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 22231,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105533",
             "facilityType": "snf",
             "facilityName": "REGENTS PARK OF JACKSONVILLE",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.0865,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0865457,
             "medicaidDayShare": 0.73,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6730,12 +7261,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105451",
+            "facilityType": "snf",
+            "facilityName": "PENINSULA CARE & REHABILITATION CTR",
+            "reportYear": "2024",
+            "county": "PINELLAS",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0865334,
+            "medicaidDayShare": 0.714,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 3,
+              "staffingRating": 3,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 22231,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "103061",
             "facilityType": "hospital",
             "facilityName": "CLEARSKY REHABILITATION HOSPITAL OF",
             "reportYear": "2025",
             "county": "CITRUS",
-            "totalMargin": -0.0851,
+            "reportPeriod": {
+              "from": "2024-04-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.0850501,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 36,
@@ -6747,7 +7308,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CHARMING LAKES REHAB",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0849,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0849157,
             "medicaidDayShare": 0.704,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6769,7 +7334,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BROOKSVILLE",
             "reportYear": "2024",
             "county": "HERNANDO",
-            "totalMargin": -0.0845,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0845397,
             "medicaidDayShare": 0.703,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6791,7 +7360,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "FAIR HAVENS CENTER",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0843,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0843428,
             "medicaidDayShare": 0.603,
             "uncompensatedCare": null,
             "beds": 269,
@@ -6808,12 +7381,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105685",
+            "facilityType": "snf",
+            "facilityName": "MH SNF OPCO LLC",
+            "reportYear": "2024",
+            "county": "PALM BEACH",
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0837374,
+            "medicaidDayShare": 0.639,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 3,
+              "staffingRating": 4,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "106129",
             "facilityType": "snf",
             "facilityName": "TERRACINA III  LLC D/B/A THE GARDENS",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.0836,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0835894,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 30,
@@ -6835,7 +7438,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ST. ANNES NURSING CENTER",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0835,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0834937,
             "medicaidDayShare": 0.592,
             "uncompensatedCare": null,
             "beds": 213,
@@ -6857,7 +7464,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT LAKESIDE OAKS",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0831,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0831334,
             "medicaidDayShare": 0.759,
             "uncompensatedCare": null,
             "beds": 93,
@@ -6879,7 +7490,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE SEA - HARBOR BEACH",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.0829,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0828976,
             "medicaidDayShare": 0.673,
             "uncompensatedCare": null,
             "beds": 59,
@@ -6901,7 +7516,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH - THE VILLAGES",
             "reportYear": "2025",
             "county": "SUMTER",
-            "totalMargin": -0.0814,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0814185,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 40,
@@ -6913,7 +7532,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PINELLAS POINT NURSING & REHAB",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0814,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0813894,
             "medicaidDayShare": 0.802,
             "uncompensatedCare": null,
             "beds": 60,
@@ -6935,7 +7558,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SARASOTA POINT REHABILITATION CENTER",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0812,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.081225,
             "medicaidDayShare": 0.734,
             "uncompensatedCare": null,
             "beds": 120,
@@ -6957,7 +7584,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BRADENTON",
             "reportYear": "2024",
             "county": "MANATEE",
-            "totalMargin": -0.0802,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0801519,
             "medicaidDayShare": 0.636,
             "uncompensatedCare": null,
             "beds": 110,
@@ -6979,7 +7610,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REHAB AND HC CENTER OF TAMPA",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0793,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0792506,
             "medicaidDayShare": 0.771,
             "uncompensatedCare": null,
             "beds": 174,
@@ -7001,7 +7636,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BIRCHWOOD HEALTH AND REHABILITATION",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.078,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0780401,
             "medicaidDayShare": 0.516,
             "uncompensatedCare": null,
             "beds": 87,
@@ -7023,7 +7662,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAYSIDE HEALTH & REHAB CENTER",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.0768,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0767738,
             "medicaidDayShare": 0.635,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7045,7 +7688,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ST JOHNS REHABILITATION HOSPITAL",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.0767,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0766559,
             "medicaidDayShare": 0.004,
             "uncompensatedCare": null,
             "beds": 26,
@@ -7057,7 +7704,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PRUITTHEALTH - SANTA ROSA  LLC",
             "reportYear": "2025",
             "county": "SANTA ROSA",
-            "totalMargin": -0.0765,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0764687,
             "medicaidDayShare": 0.545,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7079,7 +7730,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DOUGLAS JACOBSON STATE VETERANS NH",
             "reportYear": "2025",
             "county": "CHARLOTTE",
-            "totalMargin": -0.0764,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0763756,
             "medicaidDayShare": 0.166,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7101,7 +7756,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOUTH HERITAGE HEALTH AND REHABILITA",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0745,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0744605,
             "medicaidDayShare": 0.851,
             "uncompensatedCare": null,
             "beds": 74,
@@ -7123,7 +7782,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ABBEY DELRAY SOUTH",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0743,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0743256,
             "medicaidDayShare": 0.008,
             "uncompensatedCare": null,
             "beds": 90,
@@ -7145,7 +7808,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT ORANGE PARK",
             "reportYear": "2024",
             "county": "CLAY",
-            "totalMargin": -0.0723,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0723372,
             "medicaidDayShare": 0.769,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7167,7 +7834,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT NORTH FORT MYERS",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0717,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0716921,
             "medicaidDayShare": 0.628,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7189,7 +7860,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SAVANNAH COVE OF MAITLAND",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0708,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0707772,
             "medicaidDayShare": 0.255,
             "uncompensatedCare": null,
             "beds": 39,
@@ -7211,7 +7886,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT PALMA SOLA BAY",
             "reportYear": "2024",
             "county": "MANATEE",
-            "totalMargin": -0.07,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.069968,
             "medicaidDayShare": 0.737,
             "uncompensatedCare": null,
             "beds": 105,
@@ -7228,12 +7907,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105332",
+            "facilityType": "snf",
+            "facilityName": "WINTER PARK CARE AND REHABILITATION",
+            "reportYear": "2024",
+            "county": "ORANGE",
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0696971,
+            "medicaidDayShare": 0.615,
+            "uncompensatedCare": null,
+            "beds": 103,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 1,
+              "certifiedBeds": 103,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 73968,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105462",
             "facilityType": "snf",
             "facilityName": "CLEWISTON NURSING & REHABILITATION",
             "reportYear": "2024",
             "county": "HENDRY",
-            "totalMargin": -0.0696,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0695944,
             "medicaidDayShare": 0.812,
             "uncompensatedCare": null,
             "beds": 155,
@@ -7250,24 +7959,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "100035",
-            "facilityType": "hospital",
-            "facilityName": "MANATEE MEMORIAL HOSPITAL",
-            "reportYear": "2024",
-            "county": "MANATEE",
-            "totalMargin": -0.0694,
-            "medicaidDayShare": 0.104,
-            "uncompensatedCare": 44492285,
-            "beds": 295,
-            "providerContext": null
-          },
-          {
             "ccn": "105764",
             "facilityType": "snf",
             "facilityName": "ASPIRE AT THE GARDENS - TALLAHASSEE",
             "reportYear": "2024",
             "county": "LEON",
-            "totalMargin": -0.0694,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0694182,
             "medicaidDayShare": 0.761,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7284,12 +7985,32 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "100035",
+            "facilityType": "hospital",
+            "facilityName": "MANATEE MEMORIAL HOSPITAL",
+            "reportYear": "2024",
+            "county": "MANATEE",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0693728,
+            "medicaidDayShare": 0.104,
+            "uncompensatedCare": 44492285,
+            "beds": 295,
+            "providerContext": null
+          },
+          {
             "ccn": "105949",
             "facilityType": "snf",
             "facilityName": "FLORIDA PRESBYTERIAN HOMES INC",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0692,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.069215,
             "medicaidDayShare": 0.371,
             "uncompensatedCare": null,
             "beds": 68,
@@ -7311,7 +8032,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE HAVEN NURSING AND REHAB CENTER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.069,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0689562,
             "medicaidDayShare": 0.713,
             "uncompensatedCare": null,
             "beds": 104,
@@ -7333,7 +8058,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BETHESDA HOSPITAL",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0689,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0688927,
             "medicaidDayShare": 0.138,
             "uncompensatedCare": 48945521,
             "beds": 367,
@@ -7345,7 +8074,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT OAKFIELD",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0686,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0686137,
             "medicaidDayShare": 0.585,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7367,7 +8100,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SAIL OPERATIONS LLC",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.0685,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0684963,
             "medicaidDayShare": 0.764,
             "uncompensatedCare": null,
             "beds": 104,
@@ -7384,56 +8121,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105531",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT SAN JOSE",
-            "reportYear": "2024",
-            "county": "DUVAL",
-            "totalMargin": -0.0681,
-            "medicaidDayShare": 0.735,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
-            "ccn": "105153",
-            "facilityType": "snf",
-            "facilityName": "PINECREST CONVALESCENT CENTER",
-            "reportYear": "2024",
-            "county": "MIAMI-DADE",
-            "totalMargin": -0.0681,
-            "medicaidDayShare": 0.484,
-            "uncompensatedCare": null,
-            "beds": 100,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 3,
-              "certifiedBeds": 100,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 27593,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105506",
             "facilityType": "snf",
             "facilityName": "THE ENCORE AT BOCA RATON REHABILITAT",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0681,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0681353,
             "medicaidDayShare": 0.501,
             "uncompensatedCare": null,
             "beds": 154,
@@ -7450,12 +8147,94 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105153",
+            "facilityType": "snf",
+            "facilityName": "PINECREST CONVALESCENT CENTER",
+            "reportYear": "2024",
+            "county": "MIAMI-DADE",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0680908,
+            "medicaidDayShare": 0.484,
+            "uncompensatedCare": null,
+            "beds": 100,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 5,
+              "staffingRating": 3,
+              "certifiedBeds": 100,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 27593,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
+            "ccn": "106089",
+            "facilityType": "snf",
+            "facilityName": "OASIS AT THE CONCH REPUBLIC NSG& REH",
+            "reportYear": "2024",
+            "county": "MONROE",
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0680583,
+            "medicaidDayShare": 0.677,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 3,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 195071,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
+            "ccn": "105531",
+            "facilityType": "snf",
+            "facilityName": "ASPIRE AT SAN JOSE",
+            "reportYear": "2024",
+            "county": "DUVAL",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0680521,
+            "medicaidDayShare": 0.735,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 3,
+              "staffingRating": 3,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "106147",
             "facilityType": "snf",
             "facilityName": "BLUE HERON HEALTH & REHABILITATION",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0679,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0679167,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 141,
@@ -7477,7 +8256,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WINDSOR HEALTH AND REHABILITATION CE",
             "reportYear": "2024",
             "county": "BRADFORD",
-            "totalMargin": -0.0677,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0677124,
             "medicaidDayShare": 0.655,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7499,7 +8282,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT UNIVERSITY HILLS",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.0671,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0670536,
             "medicaidDayShare": 0.825,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7521,7 +8308,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CLEARWATER CENTER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0665,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0665001,
             "medicaidDayShare": 0.849,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7543,7 +8334,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WEST ORANGE CENTER FOR NURSING",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0657,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0656731,
             "medicaidDayShare": 0.616,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7565,7 +8360,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MARTIN MEDICAL CENTER",
             "reportYear": "2024",
             "county": "MARTIN",
-            "totalMargin": -0.0653,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0653387,
             "medicaidDayShare": 0.033,
             "uncompensatedCare": 68500445,
             "beds": 521,
@@ -7577,7 +8376,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT JACKSONVILLE",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.0639,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0638752,
             "medicaidDayShare": 0.724,
             "uncompensatedCare": null,
             "beds": 116,
@@ -7599,7 +8402,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CRESCENT HEALTH AND REHABILITAION CE",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0637,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.063711,
             "medicaidDayShare": 0.41,
             "uncompensatedCare": null,
             "beds": 140,
@@ -7621,7 +8428,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT CORAL BAY",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0637,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0636521,
             "medicaidDayShare": 0.728,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7643,7 +8454,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "EMERALD NURSING AND REHAB CENTER",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.0636,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0636181,
             "medicaidDayShare": 0.598,
             "uncompensatedCare": null,
             "beds": 240,
@@ -7665,7 +8480,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SEA BREEZE REHAB & NURSING CENTER",
             "reportYear": "2024",
             "county": "INDIAN RIVER",
-            "totalMargin": -0.0612,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0611666,
             "medicaidDayShare": 0.536,
             "uncompensatedCare": null,
             "beds": 110,
@@ -7687,7 +8506,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE WORTH REHABILITATION CENTER",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0606,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0605731,
             "medicaidDayShare": 0.76,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7709,7 +8532,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "RIVERSIDE OPERATOR  LLC",
             "reportYear": "2024",
             "county": "WORCESTER",
-            "totalMargin": -0.0602,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0602077,
             "medicaidDayShare": 0.654,
             "uncompensatedCare": null,
             "beds": 240,
@@ -7731,7 +8558,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE MONTGOMERY HEALTH AND REHABILIT",
             "reportYear": "2024",
             "county": "COLUMBIA",
-            "totalMargin": -0.0589,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.058862,
             "medicaidDayShare": 0.695,
             "uncompensatedCare": null,
             "beds": 95,
@@ -7753,7 +8584,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEDROCK REHAB & NURSING WEST VOLUSIA",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0588,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0588431,
             "medicaidDayShare": 0.6,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7775,7 +8610,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "AVANTE AT LAKE WORTH",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0586,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.058615,
             "medicaidDayShare": 0.727,
             "uncompensatedCare": null,
             "beds": 138,
@@ -7797,7 +8636,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REHAB CENTER AT JUPITER",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0586,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0586099,
             "medicaidDayShare": 0.509,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7814,34 +8657,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105986",
-            "facilityType": "snf",
-            "facilityName": "SOLARIS HEALTHCARE ZEPHYRHILLS",
-            "reportYear": "2024",
-            "county": "PASCO",
-            "totalMargin": -0.0578,
-            "medicaidDayShare": 0.631,
-            "uncompensatedCare": null,
-            "beds": 113,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 3,
-              "certifiedBeds": 113,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105390",
             "facilityType": "snf",
             "facilityName": "BALANCED HEALTHCARE - ST. PETERSBURG",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0578,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0578344,
             "medicaidDayShare": 0.843,
             "uncompensatedCare": null,
             "beds": 299,
@@ -7858,12 +8683,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105986",
+            "facilityType": "snf",
+            "facilityName": "SOLARIS HEALTHCARE ZEPHYRHILLS",
+            "reportYear": "2024",
+            "county": "PASCO",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0577803,
+            "medicaidDayShare": 0.631,
+            "uncompensatedCare": null,
+            "beds": 113,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 5,
+              "staffingRating": 3,
+              "certifiedBeds": 113,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105475",
             "facilityType": "snf",
             "facilityName": "TD SNF OPCO LLC",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0573,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0573317,
             "medicaidDayShare": 0.621,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7885,7 +8740,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT GREEN COVE SPRINGS",
             "reportYear": "2024",
             "county": "CLAY",
-            "totalMargin": -0.0564,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0563591,
             "medicaidDayShare": 0.716,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7907,7 +8766,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GULF SHORES CARE CENTER",
             "reportYear": "2024",
             "county": "GULF",
-            "totalMargin": -0.0559,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0558756,
             "medicaidDayShare": 0.684,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7924,34 +8787,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105029",
-            "facilityType": "snf",
-            "facilityName": "COMMUNITY CONVALESCENT CENTER",
-            "reportYear": "2024",
-            "county": "HILLSBOROUGH",
-            "totalMargin": -0.055,
-            "medicaidDayShare": 0.752,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 2,
-              "certifiedBeds": 120,
-              "ownershipType": "Non profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 111183,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "106077",
             "facilityType": "snf",
             "facilityName": "MOOSEHAVEN  INC.",
             "reportYear": "2025",
             "county": "CLAY",
-            "totalMargin": -0.055,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2025-04-30"
+            },
+            "totalMargin": -0.0550443,
             "medicaidDayShare": 0.365,
             "uncompensatedCare": null,
             "beds": 72,
@@ -7968,12 +8813,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105029",
+            "facilityType": "snf",
+            "facilityName": "COMMUNITY CONVALESCENT CENTER",
+            "reportYear": "2024",
+            "county": "HILLSBOROUGH",
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0550318,
+            "medicaidDayShare": 0.752,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 1,
+              "staffingRating": 2,
+              "certifiedBeds": 120,
+              "ownershipType": "Non profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 111183,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105852",
             "facilityType": "snf",
             "facilityName": "HEARTLAND OF BOCA RATON FL  LLC",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0548,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0547653,
             "medicaidDayShare": 0.506,
             "uncompensatedCare": null,
             "beds": 120,
@@ -7995,7 +8870,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HC &  REHAB CENTER OF SANFORD",
             "reportYear": "2024",
             "county": "SEMINOLE",
-            "totalMargin": -0.0547,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0546678,
             "medicaidDayShare": 0.777,
             "uncompensatedCare": null,
             "beds": 114,
@@ -8017,7 +8896,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASCENSION SACRED HEART GULF",
             "reportYear": "2025",
             "county": "GULF",
-            "totalMargin": -0.0546,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0546464,
             "medicaidDayShare": 0.023,
             "uncompensatedCare": 2841987,
             "beds": 19,
@@ -8029,7 +8912,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ALEXANDER NININGER STATE VETERANS NH",
             "reportYear": "2025",
             "county": "BROWARD",
-            "totalMargin": -0.0544,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0544314,
             "medicaidDayShare": 0.186,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8051,7 +8938,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL CENTRAL TAMPA",
             "reportYear": "2025",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0542,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0542351,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 102,
@@ -8063,7 +8954,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TAYLOR CARE CENTER",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.054,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0539687,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8085,7 +8980,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT TALLAHASSEE",
             "reportYear": "2024",
             "county": "LEON",
-            "totalMargin": -0.0527,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0527003,
             "medicaidDayShare": 0.814,
             "uncompensatedCare": null,
             "beds": 180,
@@ -8107,7 +9006,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE INN AT FREEDOM VILLAGE",
             "reportYear": "2024",
             "county": "MANATEE",
-            "totalMargin": -0.0525,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0525228,
             "medicaidDayShare": 0.116,
             "uncompensatedCare": null,
             "beds": 280,
@@ -8129,7 +9032,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MARY LEE DEPUGH NURSING CENTER",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0522,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0521614,
             "medicaidDayShare": 0.482,
             "uncompensatedCare": null,
             "beds": 40,
@@ -8141,7 +9048,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HCA FLORIDA HIGHLANDS HOSPITAL",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.0519,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0519185,
             "medicaidDayShare": 0.025,
             "uncompensatedCare": 8083738,
             "beds": 109,
@@ -8153,7 +9064,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TERRACE OF ST CLOUD",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0519,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0518559,
             "medicaidDayShare": 0.635,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8175,7 +9090,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT RIDGE HAVEN",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0517,
+            "reportPeriod": {
+              "from": "2023-11-15",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0516757,
             "medicaidDayShare": 0.648,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8197,7 +9116,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTMINSTER TOWERS",
             "reportYear": "2025",
             "county": "ORANGE",
-            "totalMargin": -0.051,
+            "reportPeriod": {
+              "from": "2024-04-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.0510318,
             "medicaidDayShare": 0.469,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8219,7 +9142,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF JACKSONVILLE",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.05,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.05004,
             "medicaidDayShare": 0.784,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8236,34 +9163,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105589",
-            "facilityType": "snf",
-            "facilityName": "COQUINA CENTER",
-            "reportYear": "2023",
-            "county": "VOLUSIA",
-            "totalMargin": -0.049,
-            "medicaidDayShare": 0.511,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 1,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105955",
             "facilityType": "snf",
             "facilityName": "VENICE REHAB CENTER",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0487,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0486504,
             "medicaidDayShare": 0.079,
             "uncompensatedCare": null,
             "beds": 45,
@@ -8285,7 +9194,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LANIER REHABILITATION CENTER",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.0486,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0485733,
             "medicaidDayShare": 0.795,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8307,7 +9220,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KINDRED HOSPITAL OCALA",
             "reportYear": "2025",
             "county": "MARION",
-            "totalMargin": -0.0481,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.0481317,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 31,
@@ -8319,7 +9236,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REHAB & HC CENTER OF CAPE CORAL",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.048,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0479883,
             "medicaidDayShare": 0.596,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8341,7 +9262,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CHAUTAUQUA SPRINGS HEALTH CENTER",
             "reportYear": "2024",
             "county": "WALTON",
-            "totalMargin": -0.0478,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0477724,
             "medicaidDayShare": 0.69,
             "uncompensatedCare": null,
             "beds": 180,
@@ -8358,34 +9283,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105623",
-            "facilityType": "snf",
-            "facilityName": "WEST GABLES OPERATOR  LLC",
-            "reportYear": "2024",
-            "county": "MIAMI-DADE",
-            "totalMargin": -0.0473,
-            "medicaidDayShare": 0.09,
-            "uncompensatedCare": null,
-            "beds": 60,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 4,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Individual",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105565",
             "facilityType": "snf",
             "facilityName": "COASTAL HEALTH AND REHABILITATION CE",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0473,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.047287,
             "medicaidDayShare": 0.625,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8402,12 +9309,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105623",
+            "facilityType": "snf",
+            "facilityName": "WEST GABLES OPERATOR  LLC",
+            "reportYear": "2024",
+            "county": "MIAMI-DADE",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0472769,
+            "medicaidDayShare": 0.09,
+            "uncompensatedCare": null,
+            "beds": 60,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 5,
+              "staffingRating": 4,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Individual",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105577",
             "facilityType": "snf",
             "facilityName": "PALM GARDEN OF ORLANDO",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0472,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0472323,
             "medicaidDayShare": 0.666,
             "uncompensatedCare": null,
             "beds": 132,
@@ -8429,7 +9366,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NURS & REHAB CTR OF NEW PORT RICHEY",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0471,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0471001,
             "medicaidDayShare": 0.596,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8451,7 +9392,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE PAVILION AT JACKSONVILLE FOR NUR",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.047,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0469995,
             "medicaidDayShare": 0.845,
             "uncompensatedCare": null,
             "beds": 60,
@@ -8473,7 +9418,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "KISSIMMEE HEALTH & REHABILITATION CT",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.046,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0459557,
             "medicaidDayShare": 0.708,
             "uncompensatedCare": null,
             "beds": 59,
@@ -8495,7 +9444,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CONCORDIA VILLAGE OF TAMPA",
             "reportYear": "2025",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0459,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0458814,
             "medicaidDayShare": 0.202,
             "uncompensatedCare": null,
             "beds": 328,
@@ -8517,7 +9470,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BAYSHORE POINTE NURSING & REHAB CENT",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0456,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0456114,
             "medicaidDayShare": 0.606,
             "uncompensatedCare": null,
             "beds": 117,
@@ -8534,34 +9491,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106151",
-            "facilityType": "snf",
-            "facilityName": "ALWYNE C. CASHE STATE VETERANS NH",
-            "reportYear": "2024",
-            "county": "ORANGE",
-            "totalMargin": -0.0449,
-            "medicaidDayShare": 0.003,
-            "uncompensatedCare": null,
-            "beds": 112,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 1,
-              "staffingRating": 4,
-              "certifiedBeds": 112,
-              "ownershipType": "Government - State",
-              "specialFocusStatus": null,
-              "totalFines": 68731,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105430",
             "facilityType": "snf",
             "facilityName": "BEDROCK REHAB & NSG AT WINTER PARK",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0449,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0449114,
             "medicaidDayShare": 0.673,
             "uncompensatedCare": null,
             "beds": 180,
@@ -8583,7 +9522,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE SEA -  POMPANO BEACH",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.0447,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0446518,
             "medicaidDayShare": 0.71,
             "uncompensatedCare": null,
             "beds": 83,
@@ -8605,7 +9548,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT SHOAL CREEK",
             "reportYear": "2024",
             "county": "OKALOOSA",
-            "totalMargin": -0.044,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0439903,
             "medicaidDayShare": 0.709,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8627,7 +9574,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DOCTORS MEMORIAL",
             "reportYear": "2025",
             "county": "TAYLOR",
-            "totalMargin": -0.0437,
+            "reportPeriod": {
+              "from": "2024-06-01",
+              "through": "2025-05-31"
+            },
+            "totalMargin": -0.043746,
             "medicaidDayShare": null,
             "uncompensatedCare": 3885200,
             "beds": 25,
@@ -8639,7 +9590,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GRACEVILLE HEALTH CENTER",
             "reportYear": "2024",
             "county": "JACKSON",
-            "totalMargin": -0.0435,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0435331,
             "medicaidDayShare": 0.767,
             "uncompensatedCare": null,
             "beds": 180,
@@ -8661,7 +9616,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SARASOTA CTR FOR NURSING & REHAB",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0411,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0411451,
             "medicaidDayShare": 0.75,
             "uncompensatedCare": null,
             "beds": 81,
@@ -8683,7 +9642,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CEDARBROOK HEALTH AND REHABILITATION",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0409,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0409099,
             "medicaidDayShare": 0.705,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8705,7 +9668,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKELAND HILLS CENTER",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.04,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0400233,
             "medicaidDayShare": 0.787,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8727,7 +9694,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE GIBSON VILLAGE",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0389,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0389208,
             "medicaidDayShare": 0.459,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8744,34 +9715,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105420",
-            "facilityType": "snf",
-            "facilityName": "LOURDES NOREEN MCKEEN RESIDENCE",
-            "reportYear": "2024",
-            "county": "PALM BEACH",
-            "totalMargin": -0.0385,
-            "medicaidDayShare": 0.515,
-            "uncompensatedCare": null,
-            "beds": 132,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 5,
-              "certifiedBeds": 132,
-              "ownershipType": "Non profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "106033",
             "facilityType": "snf",
             "facilityName": "ST. PETERSBURG NURSING & REHABILITAT",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0385,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0385286,
             "medicaidDayShare": 0.835,
             "uncompensatedCare": null,
             "beds": 96,
@@ -8788,12 +9741,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105420",
+            "facilityType": "snf",
+            "facilityName": "LOURDES NOREEN MCKEEN RESIDENCE",
+            "reportYear": "2024",
+            "county": "PALM BEACH",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0384781,
+            "medicaidDayShare": 0.515,
+            "uncompensatedCare": null,
+            "beds": 132,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 4,
+              "staffingRating": 5,
+              "certifiedBeds": 132,
+              "ownershipType": "Non profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "106041",
             "facilityType": "snf",
             "facilityName": "HARBOURWOOD FL OPCO LLC",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0372,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0371952,
             "medicaidDayShare": 0.698,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8810,24 +9793,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "101314",
-            "facilityType": "hospital",
-            "facilityName": "DOCTORS MEMORIAL",
-            "reportYear": "2024",
-            "county": "TAYLOR",
-            "totalMargin": -0.0371,
-            "medicaidDayShare": 0.006,
-            "uncompensatedCare": 1312198,
-            "beds": 25,
-            "providerContext": null
-          },
-          {
             "ccn": "106002",
             "facilityType": "snf",
             "facilityName": "BEDROCK REHAB & NURSING AT WEDGEWOOD",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0371,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0371011,
             "medicaidDayShare": 0.533,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8849,7 +9824,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT GRAND OAKS",
             "reportYear": "2024",
             "county": "FLAGLER",
-            "totalMargin": -0.0362,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0362342,
             "medicaidDayShare": 0.488,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8871,7 +9850,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE APOPKA",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0357,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0356807,
             "medicaidDayShare": 0.633,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8893,7 +9876,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF PINELLAS",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0346,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0346385,
             "medicaidDayShare": 0.688,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8915,7 +9902,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MEDINVEST COMPANY L.P. D/B/A SABAL",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0344,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0344273,
             "medicaidDayShare": 0.664,
             "uncompensatedCare": null,
             "beds": 244,
@@ -8937,7 +9928,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DADE CITY HEALTH & REHABILITATION CT",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0343,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0343161,
             "medicaidDayShare": 0.593,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8954,34 +9949,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106121",
-            "facilityType": "snf",
-            "facilityName": "PRUITTHEALTH - PANAMA CITY  LLC",
-            "reportYear": "2025",
-            "county": "BAY",
-            "totalMargin": -0.0342,
-            "medicaidDayShare": 0.403,
-            "uncompensatedCare": null,
-            "beds": 101,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 3,
-              "certifiedBeds": 101,
-              "ownershipType": "For profit - Individual",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105265",
             "facilityType": "snf",
             "facilityName": "EMERALD COAST CENTER",
             "reportYear": "2024",
             "county": "OKALOOSA",
-            "totalMargin": -0.0342,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0342212,
             "medicaidDayShare": 0.784,
             "uncompensatedCare": null,
             "beds": 120,
@@ -8998,12 +9975,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "106121",
+            "facilityType": "snf",
+            "facilityName": "PRUITTHEALTH - PANAMA CITY  LLC",
+            "reportYear": "2025",
+            "county": "BAY",
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.03421,
+            "medicaidDayShare": 0.403,
+            "uncompensatedCare": null,
+            "beds": 101,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 4,
+              "staffingRating": 3,
+              "certifiedBeds": 101,
+              "ownershipType": "For profit - Individual",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105640",
             "facilityType": "snf",
             "facilityName": "NORTH LAKE CARE CENTER AND REHAB",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.034,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.034019,
             "medicaidDayShare": 0.775,
             "uncompensatedCare": null,
             "beds": 85,
@@ -9025,7 +10032,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT BRENTWOOD",
             "reportYear": "2024",
             "county": "CITRUS",
-            "totalMargin": -0.0333,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0332818,
             "medicaidDayShare": 0.589,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9047,7 +10058,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CLYDE E. LASSEN STATE VETERANS NH",
             "reportYear": "2025",
             "county": "ST. JOHNS",
-            "totalMargin": -0.033,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0329677,
             "medicaidDayShare": 0.1,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9069,7 +10084,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TGH BROOKSVILLE",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.0328,
+            "reportPeriod": {
+              "from": "2023-12-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.032827,
             "medicaidDayShare": 0.003,
             "uncompensatedCare": 6635816,
             "beds": 244,
@@ -9081,7 +10100,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE LAKES OF CLERMONT HEALTH AND REH",
             "reportYear": "2024",
             "county": "LAKE",
-            "totalMargin": -0.0326,
+            "reportPeriod": {
+              "from": "2024-07-19",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0325665,
             "medicaidDayShare": 0.209,
             "uncompensatedCare": null,
             "beds": 80,
@@ -9103,7 +10126,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "TERRACE OF KISSIMMEE",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0325,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0324961,
             "medicaidDayShare": 0.591,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9125,7 +10152,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LAKE PLACID HEALTH & REHABILITATION",
             "reportYear": "2024",
             "county": "HIGHLANDS",
-            "totalMargin": -0.0322,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0321851,
             "medicaidDayShare": 0.617,
             "uncompensatedCare": null,
             "beds": 180,
@@ -9147,7 +10178,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CORAL GABLES HOLDINGS  LLC",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.032,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0319927,
             "medicaidDayShare": 0.645,
             "uncompensatedCare": null,
             "beds": 87,
@@ -9169,7 +10204,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WASHINGTON REHABILITATION & NURSING",
             "reportYear": "2024",
             "county": "WASHINGTON",
-            "totalMargin": -0.0319,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0319069,
             "medicaidDayShare": 0.778,
             "uncompensatedCare": null,
             "beds": 180,
@@ -9186,34 +10225,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105855",
-            "facilityType": "snf",
-            "facilityName": "RULEME CENTER",
-            "reportYear": "2023",
-            "county": "LAKE",
-            "totalMargin": -0.0316,
-            "medicaidDayShare": 0.691,
-            "uncompensatedCare": null,
-            "beds": 139,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 2,
-              "certifiedBeds": 138,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 24889,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "106020",
             "facilityType": "snf",
             "facilityName": "EAGLERIDGE HEALTH AND REHABILITATION",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0313,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0312984,
             "medicaidDayShare": 0.701,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9235,7 +10256,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT ARBOR SPRINGS",
             "reportYear": "2024",
             "county": "MARION",
-            "totalMargin": -0.0309,
+            "reportPeriod": {
+              "from": "2023-11-15",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0309428,
             "medicaidDayShare": 0.683,
             "uncompensatedCare": null,
             "beds": 180,
@@ -9257,7 +10282,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "APOPKA HEALTH AND REHABILITATION CEN",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0307,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.030712,
             "medicaidDayShare": 0.611,
             "uncompensatedCare": null,
             "beds": 180,
@@ -9279,7 +10308,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "OSPREY POINTE NURSING CENTER",
             "reportYear": "2024",
             "county": "SUMTER",
-            "totalMargin": -0.0302,
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0302238,
             "medicaidDayShare": 0.612,
             "uncompensatedCare": null,
             "beds": 60,
@@ -9301,7 +10334,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BRYNWOOD HEALTH AND REHABILITATION C",
             "reportYear": "2024",
             "county": "JEFFERSON",
-            "totalMargin": -0.029,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0289979,
             "medicaidDayShare": 0.669,
             "uncompensatedCare": null,
             "beds": 97,
@@ -9323,7 +10360,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "REGENTS PARK OF SUNRISE",
             "reportYear": "2024",
             "county": "BROWARD",
-            "totalMargin": -0.0289,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0288906,
             "medicaidDayShare": 0.701,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9340,46 +10381,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "104073",
-            "facilityType": "hospital",
-            "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
-            "reportYear": "2024",
-            "county": "BAY",
-            "totalMargin": -0.0288,
-            "medicaidDayShare": null,
-            "uncompensatedCare": null,
-            "beds": 86,
-            "providerContext": null
-          },
-          {
-            "ccn": "105147",
-            "facilityType": "snf",
-            "facilityName": "PINES OF SARASOTA",
-            "reportYear": "2024",
-            "county": "SARASOTA",
-            "totalMargin": -0.0288,
-            "medicaidDayShare": 0.61,
-            "uncompensatedCare": null,
-            "beds": 204,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 4,
-              "certifiedBeds": 171,
-              "ownershipType": "Non profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105882",
             "facilityType": "snf",
             "facilityName": "WINKLER COURT",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0288,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0288189,
             "medicaidDayShare": 0.641,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9396,12 +10407,58 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "104073",
+            "facilityType": "hospital",
+            "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
+            "reportYear": "2024",
+            "county": "BAY",
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0287723,
+            "medicaidDayShare": null,
+            "uncompensatedCare": null,
+            "beds": 86,
+            "providerContext": null
+          },
+          {
+            "ccn": "105147",
+            "facilityType": "snf",
+            "facilityName": "PINES OF SARASOTA",
+            "reportYear": "2024",
+            "county": "SARASOTA",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0287624,
+            "medicaidDayShare": 0.61,
+            "uncompensatedCare": null,
+            "beds": 204,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 5,
+              "staffingRating": 4,
+              "certifiedBeds": 171,
+              "ownershipType": "Non profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105491",
             "facilityType": "snf",
             "facilityName": "GANDY FL OPCO LLC",
             "reportYear": "2024",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0284,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0283881,
             "medicaidDayShare": 0.724,
             "uncompensatedCare": null,
             "beds": 160,
@@ -9423,7 +10480,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "OASIS AT THE KEYS NURSING AND REHAB",
             "reportYear": "2024",
             "county": "MONROE",
-            "totalMargin": -0.0283,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.028255,
             "medicaidDayShare": 0.692,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9445,7 +10506,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "UNIVERSITY BEHAVIORAL CENTER",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0281,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0281127,
             "medicaidDayShare": 0.015,
             "uncompensatedCare": null,
             "beds": 112,
@@ -9457,7 +10522,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "RADIANT NURSING & REHAB AT PALATKA",
             "reportYear": "2024",
             "county": "PUTNAM",
-            "totalMargin": -0.0276,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0275951,
             "medicaidDayShare": 0.562,
             "uncompensatedCare": null,
             "beds": 65,
@@ -9479,7 +10548,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ARCADIA HEALTH A& REHAB CENTER",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.0272,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0272272,
             "medicaidDayShare": 0.621,
             "uncompensatedCare": null,
             "beds": 150,
@@ -9501,7 +10574,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GATEWAY FL OPCO LLC",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.027,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0269805,
             "medicaidDayShare": 0.722,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9523,7 +10600,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "INDIGO MANOR",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0269,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0269062,
             "medicaidDayShare": 0.37,
             "uncompensatedCare": null,
             "beds": 223,
@@ -9545,7 +10626,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE MEADOWS CENTER FOR NURSING",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0267,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0266806,
             "medicaidDayShare": 0.694,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9567,7 +10652,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MEADOWPARK HEALTH AND REHABILITAION",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0262,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0262038,
             "medicaidDayShare": 0.683,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9589,7 +10678,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALMETTO SUBACUTE CARE CENTER",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0259,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0259005,
             "medicaidDayShare": 0.458,
             "uncompensatedCare": null,
             "beds": 95,
@@ -9611,7 +10704,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT  PALM BAY",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.025,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0249992,
             "medicaidDayShare": 0.595,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9633,7 +10730,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT KISSIMMEE GARDENS",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0248,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0248375,
             "medicaidDayShare": 0.668,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9655,7 +10756,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEDROCK REHAB & NURS AT VISTA MANOR",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.0248,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.024815,
             "medicaidDayShare": 0.616,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9677,7 +10782,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM BEACH NURSING CENTER",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0245,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0244909,
             "medicaidDayShare": 0.527,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9699,7 +10808,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT ST. CLOUD",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0243,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0243216,
             "medicaidDayShare": 0.641,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9721,7 +10834,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE LILAC AT BAYVIEW",
             "reportYear": "2024",
             "county": "ST. JOHNS",
-            "totalMargin": -0.0241,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0241346,
             "medicaidDayShare": 0.371,
             "uncompensatedCare": null,
             "beds": 180,
@@ -9743,7 +10860,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MADISON MEMORIAL HOSPITAL",
             "reportYear": "2024",
             "county": "",
-            "totalMargin": -0.0235,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0234859,
             "medicaidDayShare": null,
             "uncompensatedCare": 1450597,
             "beds": 25,
@@ -9755,7 +10876,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ST. CATHERINES REHAB HOSPITAL",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0233,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0232638,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -9767,7 +10892,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CAPRI HEALTH AND REHABILITATION CENT",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0229,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0229013,
             "medicaidDayShare": 0.534,
             "uncompensatedCare": null,
             "beds": 129,
@@ -9789,7 +10918,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH HEALTHCARE AND REHABILITATION",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0227,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0226528,
             "medicaidDayShare": 0.634,
             "uncompensatedCare": null,
             "beds": 45,
@@ -9811,7 +10944,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WINTER HAVEN HEALTH AND REHABILITATI",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0222,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0222063,
             "medicaidDayShare": 0.727,
             "uncompensatedCare": null,
             "beds": 144,
@@ -9833,7 +10970,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HOMESTEAD HOSPITAL",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0219,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0218531,
             "medicaidDayShare": 0.152,
             "uncompensatedCare": 64510466,
             "beds": 146,
@@ -9845,7 +10986,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT ENGLEWOOD",
             "reportYear": "2024",
             "county": "CHARLOTTE",
-            "totalMargin": -0.0217,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0217492,
             "medicaidDayShare": 0.525,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9862,34 +11007,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105378",
-            "facilityType": "snf",
-            "facilityName": "ST. MARK VILLAGE",
-            "reportYear": "2024",
-            "county": "PINELLAS",
-            "totalMargin": -0.0216,
-            "medicaidDayShare": 0.301,
-            "uncompensatedCare": null,
-            "beds": 80,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 5,
-              "staffingRating": 5,
-              "certifiedBeds": 80,
-              "ownershipType": "Non profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105524",
             "facilityType": "snf",
             "facilityName": "PORT CHARLOTTE REHABILITATION CENTER",
             "reportYear": "2024",
             "county": "CHARLOTTE",
-            "totalMargin": -0.0216,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0216432,
             "medicaidDayShare": 0.488,
             "uncompensatedCare": null,
             "beds": 152,
@@ -9906,12 +11033,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105378",
+            "facilityType": "snf",
+            "facilityName": "ST. MARK VILLAGE",
+            "reportYear": "2024",
+            "county": "PINELLAS",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0215897,
+            "medicaidDayShare": 0.301,
+            "uncompensatedCare": null,
+            "beds": 80,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 5,
+              "staffingRating": 5,
+              "certifiedBeds": 80,
+              "ownershipType": "Non profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105202",
             "facilityType": "snf",
             "facilityName": "APOLLO HEALTHCARE & REHABILITATION C",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0214,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0213999,
             "medicaidDayShare": 0.7,
             "uncompensatedCare": null,
             "beds": 99,
@@ -9933,7 +11090,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE HAVENS AT PENSACOLA",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.0211,
+            "reportPeriod": {
+              "from": "2024-08-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0210672,
             "medicaidDayShare": 0.579,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9955,7 +11116,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PARRISH MEDICAL CENTER",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.0207,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0207073,
             "medicaidDayShare": 0.07,
             "uncompensatedCare": 9059259,
             "beds": 208,
@@ -9967,7 +11132,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SARASOTA CO PUBLIC HOSP DISTRICT",
             "reportYear": "2024",
             "county": "SARASOTA",
-            "totalMargin": -0.0206,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0205964,
             "medicaidDayShare": 0.382,
             "uncompensatedCare": null,
             "beds": 120,
@@ -9989,7 +11158,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTMINSTER SUNCOAST",
             "reportYear": "2025",
             "county": "PINELLAS",
-            "totalMargin": -0.0204,
+            "reportPeriod": {
+              "from": "2024-04-01",
+              "through": "2025-03-31"
+            },
+            "totalMargin": -0.0203828,
             "medicaidDayShare": 0.416,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10011,7 +11184,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT ROSEWOOD",
             "reportYear": "2024",
             "county": "ORANGE",
-            "totalMargin": -0.0201,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.020148,
             "medicaidDayShare": 0.71,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10033,7 +11210,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "MEDICAL CENTER OF DELTONA",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0199,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0198574,
             "medicaidDayShare": 0.029,
             "uncompensatedCare": 11167884,
             "beds": 43,
@@ -10045,7 +11226,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ORANGE PARK REHAB & NURSING CENTER",
             "reportYear": "2024",
             "county": "CLAY",
-            "totalMargin": -0.0198,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0198403,
             "medicaidDayShare": 0.597,
             "uncompensatedCare": null,
             "beds": 105,
@@ -10062,12 +11247,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105846",
+            "facilityType": "snf",
+            "facilityName": "BAYA POINTE NURSING AND REHAB CTR",
+            "reportYear": "2024",
+            "county": "COLUMBIA",
+            "reportPeriod": {
+              "from": "2024-05-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0196634,
+            "medicaidDayShare": 0.606,
+            "uncompensatedCare": null,
+            "beds": 90,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 2,
+              "staffingRating": 1,
+              "certifiedBeds": 90,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "100200",
             "facilityType": "hospital",
             "facilityName": "BROWARD HEALTH IMPERIAL POINT",
             "reportYear": "2025",
             "county": "BROWARD",
-            "totalMargin": -0.0193,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0192645,
             "medicaidDayShare": 0.025,
             "uncompensatedCare": 24167157,
             "beds": 129,
@@ -10079,7 +11294,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASCENSION SACRED HEART BAY",
             "reportYear": "2025",
             "county": "",
-            "totalMargin": -0.0187,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0186931,
             "medicaidDayShare": 0.025,
             "uncompensatedCare": 23340119,
             "beds": 149,
@@ -10091,7 +11310,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GEORGE E. WEEMS MEMORIAL HOSPITAL",
             "reportYear": "2024",
             "county": "FRANKLIN",
-            "totalMargin": -0.0186,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0186198,
             "medicaidDayShare": null,
             "uncompensatedCare": 1562103,
             "beds": 25,
@@ -10103,7 +11326,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE VILLAGES HEALTHCARE AND REHABILI",
             "reportYear": "2024",
             "county": "LAKE",
-            "totalMargin": -0.0183,
+            "reportPeriod": {
+              "from": "2023-12-31",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0182721,
             "medicaidDayShare": 0.053,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10125,7 +11352,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CENTRE POINT HEALTH & REHAB CENTER",
             "reportYear": "2024",
             "county": "LEON",
-            "totalMargin": -0.0182,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.018212,
             "medicaidDayShare": 0.463,
             "uncompensatedCare": null,
             "beds": 140,
@@ -10147,7 +11378,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ADVENTHEALTH CONNERTON",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0177,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0176945,
             "medicaidDayShare": 0.018,
             "uncompensatedCare": null,
             "beds": 77,
@@ -10159,7 +11394,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BOCA RATON REGIONAL HOSPITAL",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0171,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.017117,
             "medicaidDayShare": 0.021,
             "uncompensatedCare": 4680341,
             "beds": 361,
@@ -10171,7 +11410,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE PARKWAY",
             "reportYear": "2024",
             "county": "MARTIN",
-            "totalMargin": -0.017,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0170187,
             "medicaidDayShare": 0.52,
             "uncompensatedCare": null,
             "beds": 177,
@@ -10193,7 +11436,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CYPRESS COVE CARE CENTER",
             "reportYear": "2024",
             "county": "CITRUS",
-            "totalMargin": -0.0167,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.016651,
             "medicaidDayShare": 0.526,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10215,7 +11462,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "RIVERCHASE HEALTH AND REHABILITATION",
             "reportYear": "2024",
             "county": "GADSDEN",
-            "totalMargin": -0.0164,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0164157,
             "medicaidDayShare": 0.755,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10237,7 +11488,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NEW RIVIERA NURSING & REHABILITATION",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0164,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0163792,
             "medicaidDayShare": 0.499,
             "uncompensatedCare": null,
             "beds": 223,
@@ -10259,7 +11514,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE ON EVANS",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0148,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0148134,
             "medicaidDayShare": 0.726,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10281,7 +11540,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BEACH STREET HEALTH & REHABILITAION",
             "reportYear": "2024",
             "county": "VOLUSIA",
-            "totalMargin": -0.0143,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0142916,
             "medicaidDayShare": 0.723,
             "uncompensatedCare": null,
             "beds": 99,
@@ -10303,7 +11566,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH - PALM BEACH  LLC",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0142,
+            "reportPeriod": {
+              "from": "2023-12-01",
+              "through": "2024-11-30"
+            },
+            "totalMargin": -0.0142137,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 60,
@@ -10315,7 +11582,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PROSPER HEALTH AND REHABILITATION CE",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0139,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0138507,
             "medicaidDayShare": 0.586,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10337,7 +11608,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF GAINESVILLE",
             "reportYear": "2024",
             "county": "ALACHUA",
-            "totalMargin": -0.0135,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0134693,
             "medicaidDayShare": 0.589,
             "uncompensatedCare": null,
             "beds": 150,
@@ -10354,34 +11629,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105497",
-            "facilityType": "snf",
-            "facilityName": "VENICE HEALTH & REHABILITATION CENTE",
-            "reportYear": "2024",
-            "county": "SARASOTA",
-            "totalMargin": -0.0126,
-            "medicaidDayShare": 0.579,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 2,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 16984,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105442",
             "facilityType": "snf",
             "facilityName": "HAINES CITY REHABILITATION AND NURSI",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0126,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0126035,
             "medicaidDayShare": 0.535,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10398,12 +11655,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105497",
+            "facilityType": "snf",
+            "facilityName": "VENICE HEALTH & REHABILITATION CENTE",
+            "reportYear": "2024",
+            "county": "SARASOTA",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0125728,
+            "medicaidDayShare": 0.579,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 2,
+              "staffingRating": 3,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 16984,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105327",
             "facilityType": "snf",
             "facilityName": "CASA MORA REHAB AND EXTENDED CARE",
             "reportYear": "2024",
             "county": "MANATEE",
-            "totalMargin": -0.0125,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.012535,
             "medicaidDayShare": 0.813,
             "uncompensatedCare": null,
             "beds": 240,
@@ -10420,34 +11707,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105504",
-            "facilityType": "snf",
-            "facilityName": "MENORAH MANOR",
-            "reportYear": "2025",
-            "county": "PINELLAS",
-            "totalMargin": -0.0123,
-            "medicaidDayShare": 0.554,
-            "uncompensatedCare": null,
-            "beds": 180,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 3,
-              "staffingRating": 4,
-              "certifiedBeds": 180,
-              "ownershipType": "Non profit - Other",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105562",
             "facilityType": "snf",
             "facilityName": "PALM GARDEN OF OCALA",
             "reportYear": "2024",
             "county": "MARION",
-            "totalMargin": -0.0123,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0123371,
             "medicaidDayShare": 0.714,
             "uncompensatedCare": null,
             "beds": 180,
@@ -10464,12 +11733,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105504",
+            "facilityType": "snf",
+            "facilityName": "MENORAH MANOR",
+            "reportYear": "2025",
+            "county": "PINELLAS",
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0122847,
+            "medicaidDayShare": 0.554,
+            "uncompensatedCare": null,
+            "beds": 180,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 3,
+              "staffingRating": 4,
+              "certifiedBeds": 180,
+              "ownershipType": "Non profit - Other",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "100134",
             "facilityType": "hospital",
             "facilityName": "ED FRASER MEMORIAL HOSPITAL",
             "reportYear": "2024",
             "county": "BAKER",
-            "totalMargin": -0.0121,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.0120627,
             "medicaidDayShare": null,
             "uncompensatedCare": 585310,
             "beds": 21,
@@ -10481,7 +11780,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF VERO BEACH",
             "reportYear": "2024",
             "county": "INDIAN RIVER",
-            "totalMargin": -0.012,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.0120039,
             "medicaidDayShare": 0.601,
             "uncompensatedCare": null,
             "beds": 189,
@@ -10503,7 +11806,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CLIFFORD C. SIMS STATE VETERANS NH",
             "reportYear": "2025",
             "county": "BAY",
-            "totalMargin": -0.0108,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0107548,
             "medicaidDayShare": 0.095,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10525,7 +11832,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ALWYNE C. CASHE STATE VETERANS NH",
             "reportYear": "2025",
             "county": "ORANGE",
-            "totalMargin": -0.0106,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.0106295,
             "medicaidDayShare": 0.02,
             "uncompensatedCare": null,
             "beds": 112,
@@ -10547,7 +11858,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE BAYONET POINT",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0104,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0103937,
             "medicaidDayShare": 0.632,
             "uncompensatedCare": null,
             "beds": 180,
@@ -10569,7 +11884,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH BANK CENTER FOR REHABILITATION",
             "reportYear": "2024",
             "county": "DUVAL",
-            "totalMargin": -0.0101,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0101231,
             "medicaidDayShare": 0.621,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10591,7 +11910,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "HCA FLORIDA SOUTH SHORE HOSPITAL",
             "reportYear": "2025",
             "county": "HILLSBOROUGH",
-            "totalMargin": -0.0094,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.00939062,
             "medicaidDayShare": 0.01,
             "uncompensatedCare": 5805148,
             "beds": 138,
@@ -10603,7 +11926,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "GUARDIAN CARE  INC",
             "reportYear": "2025",
             "county": "ORANGE",
-            "totalMargin": -0.0092,
+            "reportPeriod": {
+              "from": "2024-07-01",
+              "through": "2025-06-30"
+            },
+            "totalMargin": -0.00921949,
             "medicaidDayShare": 0.648,
             "uncompensatedCare": null,
             "beds": 99,
@@ -10625,7 +11952,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "AMBASSADOR HEALTHCARE AT COLLEGE PAR",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.0086,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00862624,
             "medicaidDayShare": 0.527,
             "uncompensatedCare": null,
             "beds": 107,
@@ -10647,7 +11978,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "AVANTE AT INVERNESS",
             "reportYear": "2024",
             "county": "CITRUS",
-            "totalMargin": -0.0085,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00848702,
             "medicaidDayShare": 0.735,
             "uncompensatedCare": null,
             "beds": 104,
@@ -10664,34 +11999,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105996",
-            "facilityType": "snf",
-            "facilityName": "ASPIRE AT SPRING HILL",
-            "reportYear": "2023",
-            "county": "HERNANDO",
-            "totalMargin": -0.0083,
-            "medicaidDayShare": 0.536,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 2,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105385",
             "facilityType": "snf",
             "facilityName": "ROYAL OAK NURSING CENTER",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0083,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.00830338,
             "medicaidDayShare": 0.591,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10713,7 +12030,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CHIPOLA HEALTH & REHAB CTR.",
             "reportYear": "2024",
             "county": "JACKSON",
-            "totalMargin": -0.0081,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0081203,
             "medicaidDayShare": 0.657,
             "uncompensatedCare": null,
             "beds": 60,
@@ -10735,7 +12056,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DOS OF EDEN SPRINGS",
             "reportYear": "2024",
             "county": "WAKULLA",
-            "totalMargin": -0.0079,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00793683,
             "medicaidDayShare": 0.695,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10757,7 +12082,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "WESTCHESTER GARDENS LIMITED PTRSHP",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0075,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00748199,
             "medicaidDayShare": 0.4,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10779,7 +12108,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT COUNTRYSIDE",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0074,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00739928,
             "medicaidDayShare": 0.488,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10801,7 +12134,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BOCA CIEGA CENTER",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0074,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00736389,
             "medicaidDayShare": 0.843,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10823,7 +12160,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE LODGE AT CYPRESS COVE",
             "reportYear": "2024",
             "county": "LEE",
-            "totalMargin": -0.007,
+            "reportPeriod": {
+              "from": "2023-10-01",
+              "through": "2024-09-30"
+            },
+            "totalMargin": -0.00703039,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 163,
@@ -10845,7 +12186,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SLOARIS HEALTHCARE PENSACOLA",
             "reportYear": "2024",
             "county": "ESCAMBIA",
-            "totalMargin": -0.007,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00701488,
             "medicaidDayShare": 0.711,
             "uncompensatedCare": null,
             "beds": 180,
@@ -10867,7 +12212,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "NORTH BEACH HEALTHCARE AND REHABILIT",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0065,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00652557,
             "medicaidDayShare": 0.788,
             "uncompensatedCare": null,
             "beds": 99,
@@ -10889,7 +12238,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "THE LUXE AT WELLINGTON REHAB CENTER",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0063,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.006279,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10906,34 +12259,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "105564",
-            "facilityType": "snf",
-            "facilityName": "LOTUS NURSING AND REHAB CENTER",
-            "reportYear": "2024",
-            "county": "ORANGE",
-            "totalMargin": -0.0054,
-            "medicaidDayShare": 0.669,
-            "uncompensatedCare": null,
-            "beds": 180,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 2,
-              "staffingRating": 2,
-              "certifiedBeds": 180,
-              "ownershipType": "For profit - Limited Liability company",
-              "specialFocusStatus": null,
-              "totalFines": 3282,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105476",
             "facilityType": "snf",
             "facilityName": "THE LEGACY AT BOCA RATON REHABILITAT",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0054,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0054477,
             "medicaidDayShare": 0.45,
             "uncompensatedCare": null,
             "beds": 180,
@@ -10950,12 +12285,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "105564",
+            "facilityType": "snf",
+            "facilityName": "LOTUS NURSING AND REHAB CENTER",
+            "reportYear": "2024",
+            "county": "ORANGE",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00539353,
+            "medicaidDayShare": 0.669,
+            "uncompensatedCare": null,
+            "beds": 180,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 2,
+              "staffingRating": 2,
+              "certifiedBeds": 180,
+              "ownershipType": "For profit - Limited Liability company",
+              "specialFocusStatus": null,
+              "totalFines": 3282,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105207",
             "facilityType": "snf",
             "facilityName": "BEDROCK REHAB & NSG AT MELBOURNE",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.0053,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00530467,
             "medicaidDayShare": 0.71,
             "uncompensatedCare": null,
             "beds": 138,
@@ -10977,7 +12342,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ASPIRE AT THE PALMS",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.005,
+            "reportPeriod": {
+              "from": "2023-11-15",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00499728,
             "medicaidDayShare": 0.812,
             "uncompensatedCare": null,
             "beds": 120,
@@ -10999,7 +12368,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "ADVENTHEALTH - NORTH PINELLAS",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0048,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00482787,
             "medicaidDayShare": 0.015,
             "uncompensatedCare": 27161602,
             "beds": 136,
@@ -11011,7 +12384,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE LAKE ZEPHYR",
             "reportYear": "2024",
             "county": "PASCO",
-            "totalMargin": -0.0047,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00465279,
             "medicaidDayShare": 0.599,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11033,7 +12410,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "CONCORDIA MANOR",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0045,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00454219,
             "medicaidDayShare": 0.78,
             "uncompensatedCare": null,
             "beds": 39,
@@ -11055,7 +12436,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE OSCEOLA",
             "reportYear": "2024",
             "county": "OSCEOLA",
-            "totalMargin": -0.0043,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.0042551,
             "medicaidDayShare": 0.59,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11077,7 +12462,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "VIVO HEALTHCARE WACHULA",
             "reportYear": "2024",
             "county": "HARDEE",
-            "totalMargin": -0.0037,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00369195,
             "medicaidDayShare": 0.487,
             "uncompensatedCare": null,
             "beds": 79,
@@ -11099,7 +12488,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "PALM GARDEN OF AVENTURA",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0034,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.00340367,
             "medicaidDayShare": 0.69,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11121,7 +12514,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SOLARIS HEALTHCARE IMPERIAL",
             "reportYear": "2024",
             "county": "COLLIER",
-            "totalMargin": -0.0032,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00322498,
             "medicaidDayShare": 0.539,
             "uncompensatedCare": null,
             "beds": 101,
@@ -11143,7 +12540,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "DOS OF NORTH SHORE",
             "reportYear": "2025",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0028,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.00284847,
             "medicaidDayShare": 0.669,
             "uncompensatedCare": null,
             "beds": 99,
@@ -11165,7 +12566,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SUNRISE POINT HEALTH & REHABILITATIO",
             "reportYear": "2024",
             "county": "BREVARD",
-            "totalMargin": -0.0025,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00249412,
             "medicaidDayShare": 0.77,
             "uncompensatedCare": null,
             "beds": 100,
@@ -11187,7 +12592,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "LIFE CARE CENTER OF CITRUS COUNTY",
             "reportYear": "2024",
             "county": "CITRUS",
-            "totalMargin": -0.0022,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00218757,
             "medicaidDayShare": 0.663,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11209,7 +12618,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SUWANNEE VALLEY NURSING CENTER",
             "reportYear": "2024",
             "county": "HAMILTON",
-            "totalMargin": -0.002,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00200251,
             "medicaidDayShare": 0.691,
             "uncompensatedCare": null,
             "beds": 60,
@@ -11231,7 +12644,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SSH - MIAMI",
             "reportYear": "2025",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0019,
+            "reportPeriod": {
+              "from": "2024-09-01",
+              "through": "2025-08-31"
+            },
+            "totalMargin": -0.00189355,
             "medicaidDayShare": null,
             "uncompensatedCare": null,
             "beds": 47,
@@ -11243,7 +12660,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SEVEN HILLS HEALTH & REHAB CENTER",
             "reportYear": "2024",
             "county": "LEON",
-            "totalMargin": -0.0015,
+            "reportPeriod": {
+              "from": "2023-11-01",
+              "through": "2024-10-31"
+            },
+            "totalMargin": -0.00149362,
             "medicaidDayShare": 0.6,
             "uncompensatedCare": null,
             "beds": 156,
@@ -11265,7 +12686,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "SERENITY BAY NURSING AND REHAB CTR",
             "reportYear": "2024",
             "county": "MIAMI-DADE",
-            "totalMargin": -0.0013,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.00133831,
             "medicaidDayShare": 0.662,
             "uncompensatedCare": null,
             "beds": 150,
@@ -11282,34 +12707,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
-            "ccn": "106143",
-            "facilityType": "snf",
-            "facilityName": "MIDDLEBURG REHABILITATION AND NURSIN",
-            "reportYear": "2024",
-            "county": "CLAY",
-            "totalMargin": -0.0009,
-            "medicaidDayShare": 0.359,
-            "uncompensatedCare": null,
-            "beds": 120,
-            "providerContext": {
-              "source": "CMS_PROVIDER_DATA",
-              "overallRating": 4,
-              "staffingRating": 3,
-              "certifiedBeds": 120,
-              "ownershipType": "For profit - Corporation",
-              "specialFocusStatus": null,
-              "totalFines": 0,
-              "paymentDenials": 0,
-              "processingDate": "2026-08-01"
-            }
-          },
-          {
             "ccn": "105911",
             "facilityType": "snf",
             "facilityName": "WESTGATE HEALTH AND REHABILITATION C",
             "reportYear": "2024",
             "county": "PALM BEACH",
-            "totalMargin": -0.0009,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.000879242,
             "medicaidDayShare": 0.623,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11326,12 +12733,42 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             }
           },
           {
+            "ccn": "106143",
+            "facilityType": "snf",
+            "facilityName": "MIDDLEBURG REHABILITATION AND NURSIN",
+            "reportYear": "2024",
+            "county": "CLAY",
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.000852388,
+            "medicaidDayShare": 0.359,
+            "uncompensatedCare": null,
+            "beds": 120,
+            "providerContext": {
+              "source": "CMS_PROVIDER_DATA",
+              "overallRating": 4,
+              "staffingRating": 3,
+              "certifiedBeds": 120,
+              "ownershipType": "For profit - Corporation",
+              "specialFocusStatus": null,
+              "totalFines": 0,
+              "paymentDenials": 0,
+              "processingDate": "2026-08-01"
+            }
+          },
+          {
             "ccn": "105071",
             "facilityType": "snf",
             "facilityName": "BAYSIDE CARE CENTER AND REHAB",
             "reportYear": "2024",
             "county": "PINELLAS",
-            "totalMargin": -0.0005,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.000548346,
             "medicaidDayShare": 0.831,
             "uncompensatedCare": null,
             "beds": 92,
@@ -11353,7 +12790,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityName": "BREEZY HILLS REHAB AND CARE CENTER",
             "reportYear": "2024",
             "county": "POLK",
-            "totalMargin": -0.0001,
+            "reportPeriod": {
+              "from": "2024-01-01",
+              "through": "2024-12-31"
+            },
+            "totalMargin": -0.000113057,
             "medicaidDayShare": 0.71,
             "uncompensatedCare": null,
             "beds": 120,
@@ -11372,7 +12813,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
         ]
       },
       "compoundReviewCandidates": {
-        "note": "Facility-years that combine a negative Medicare-cost-report margin, a CMS overall rating of 2 stars or fewer, and more than 60% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.",
+        "note": "Facilities whose selected dated cost reports combine a negative Medicare-cost-report margin, a CMS overall rating of 2 stars or fewer, and more than 60% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.",
         "computable": true,
         "gap": null,
         "facilities": [
@@ -11382,35 +12823,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -1.0622,
+            "totalMargin": -1.06219,
             "medicaidDayShare": 0.837,
             "overallRating": 1,
             "certifiedBeds": 126,
             "totalFines": 6705
-          },
-          {
-            "ccn": "105292",
-            "facilityName": "BLUE RIDGE BY THE LAKE LLC",
-            "facilityType": "snf",
-            "county": "PINELLAS",
-            "reportYear": "2024",
-            "totalMargin": -0.5941,
-            "medicaidDayShare": 0.761,
-            "overallRating": 1,
-            "certifiedBeds": 59,
-            "totalFines": 312600
-          },
-          {
-            "ccn": "105443",
-            "facilityName": "ASPIRE AT VENICE",
-            "facilityType": "snf",
-            "county": "SARASOTA",
-            "reportYear": "2023",
-            "totalMargin": -0.4452,
-            "medicaidDayShare": 0.768,
-            "overallRating": 1,
-            "certifiedBeds": 120,
-            "totalFines": 28009
           },
           {
             "ccn": "105664",
@@ -11418,7 +12835,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ALACHUA",
             "reportYear": "2024",
-            "totalMargin": -0.4131,
+            "totalMargin": -0.413094,
             "medicaidDayShare": 0.723,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11430,7 +12847,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.4058,
+            "totalMargin": -0.405754,
             "medicaidDayShare": 0.707,
             "overallRating": 2,
             "certifiedBeds": 60,
@@ -11442,7 +12859,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.2938,
+            "totalMargin": -0.293786,
             "medicaidDayShare": 0.761,
             "overallRating": 2,
             "certifiedBeds": 58,
@@ -11454,23 +12871,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.2389,
+            "totalMargin": -0.238922,
             "medicaidDayShare": 0.815,
             "overallRating": 1,
             "certifiedBeds": 120,
             "totalFines": 35944
-          },
-          {
-            "ccn": "106089",
-            "facilityName": "PALM VISTA NURSING AND REHABILITATIO",
-            "facilityType": "snf",
-            "county": "MONROE",
-            "reportYear": "2024",
-            "totalMargin": -0.2344,
-            "medicaidDayShare": 0.657,
-            "overallRating": 1,
-            "certifiedBeds": 120,
-            "totalFines": 195071
           },
           {
             "ccn": "105409",
@@ -11478,7 +12883,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.219,
+            "totalMargin": -0.219037,
             "medicaidDayShare": 0.679,
             "overallRating": 2,
             "certifiedBeds": 56,
@@ -11490,7 +12895,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.2187,
+            "totalMargin": -0.218734,
             "medicaidDayShare": 0.728,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11502,7 +12907,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.2154,
+            "totalMargin": -0.21544,
             "medicaidDayShare": 0.861,
             "overallRating": 1,
             "certifiedBeds": 57,
@@ -11514,7 +12919,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.2153,
+            "totalMargin": -0.215259,
             "medicaidDayShare": 0.64,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11526,7 +12931,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.2087,
+            "totalMargin": -0.208684,
             "medicaidDayShare": 0.697,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11538,7 +12943,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.1991,
+            "totalMargin": -0.19912,
             "medicaidDayShare": 0.735,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11550,7 +12955,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PASCO",
             "reportYear": "2024",
-            "totalMargin": -0.1981,
+            "totalMargin": -0.198063,
             "medicaidDayShare": 0.732,
             "overallRating": 2,
             "certifiedBeds": 105,
@@ -11562,23 +12967,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.1838,
+            "totalMargin": -0.183831,
             "medicaidDayShare": 0.75,
             "overallRating": 2,
             "certifiedBeds": 96,
             "totalFines": 30989
-          },
-          {
-            "ccn": "105416",
-            "facilityName": "ASPIRE AT BENEVA",
-            "facilityType": "snf",
-            "county": "SARASOTA",
-            "reportYear": "2023",
-            "totalMargin": -0.1816,
-            "medicaidDayShare": 0.873,
-            "overallRating": 1,
-            "certifiedBeds": 120,
-            "totalFines": 110129
           },
           {
             "ccn": "105471",
@@ -11586,7 +12979,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2024",
-            "totalMargin": -0.1753,
+            "totalMargin": -0.17527,
             "medicaidDayShare": 0.712,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11598,7 +12991,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "COLLIER",
             "reportYear": "2024",
-            "totalMargin": -0.1695,
+            "totalMargin": -0.169471,
             "medicaidDayShare": 0.641,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11610,23 +13003,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BREVARD",
             "reportYear": "2024",
-            "totalMargin": -0.167,
+            "totalMargin": -0.167042,
             "medicaidDayShare": 0.655,
             "overallRating": 2,
             "certifiedBeds": 157,
             "totalFines": 17369
-          },
-          {
-            "ccn": "105846",
-            "facilityName": "BAYA POINTE NURSING AND REHAB CTR",
-            "facilityType": "snf",
-            "county": "COLUMBIA",
-            "reportYear": "2024",
-            "totalMargin": -0.1662,
-            "medicaidDayShare": 0.605,
-            "overallRating": 2,
-            "certifiedBeds": 90,
-            "totalFines": 0
           },
           {
             "ccn": "105138",
@@ -11634,7 +13015,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "DUVAL",
             "reportYear": "2024",
-            "totalMargin": -0.1659,
+            "totalMargin": -0.165855,
             "medicaidDayShare": 0.884,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11646,7 +13027,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PALM BEACH",
             "reportYear": "2024",
-            "totalMargin": -0.163,
+            "totalMargin": -0.163019,
             "medicaidDayShare": 0.75,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11658,7 +13039,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ST. LUCIE",
             "reportYear": "2024",
-            "totalMargin": -0.1629,
+            "totalMargin": -0.162897,
             "medicaidDayShare": 0.812,
             "overallRating": 1,
             "certifiedBeds": 171,
@@ -11670,7 +13051,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.158,
+            "totalMargin": -0.157966,
             "medicaidDayShare": 0.646,
             "overallRating": 1,
             "certifiedBeds": 60,
@@ -11682,23 +13063,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ALACHUA",
             "reportYear": "2024",
-            "totalMargin": -0.1553,
+            "totalMargin": -0.155281,
             "medicaidDayShare": 0.684,
             "overallRating": 1,
             "certifiedBeds": 120,
             "totalFines": 236166
-          },
-          {
-            "ccn": "105417",
-            "facilityName": "ASPIRE AT THE BAY",
-            "facilityType": "snf",
-            "county": "HILLSBOROUGH",
-            "reportYear": "2023",
-            "totalMargin": -0.1548,
-            "medicaidDayShare": 0.653,
-            "overallRating": 1,
-            "certifiedBeds": 150,
-            "totalFines": 169790
           },
           {
             "ccn": "105843",
@@ -11706,7 +13075,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SEMINOLE",
             "reportYear": "2024",
-            "totalMargin": -0.1534,
+            "totalMargin": -0.153399,
             "medicaidDayShare": 0.652,
             "overallRating": 2,
             "certifiedBeds": 116,
@@ -11718,7 +13087,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.1512,
+            "totalMargin": -0.15115,
             "medicaidDayShare": 0.644,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11730,7 +13099,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MIAMI-DADE",
             "reportYear": "2024",
-            "totalMargin": -0.1475,
+            "totalMargin": -0.147547,
             "medicaidDayShare": 0.764,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -11742,7 +13111,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "VOLUSIA",
             "reportYear": "2024",
-            "totalMargin": -0.1433,
+            "totalMargin": -0.143337,
             "medicaidDayShare": 0.711,
             "overallRating": 2,
             "certifiedBeds": 65,
@@ -11754,7 +13123,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ESCAMBIA",
             "reportYear": "2024",
-            "totalMargin": -0.1426,
+            "totalMargin": -0.142577,
             "medicaidDayShare": 0.757,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11766,7 +13135,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "VOLUSIA",
             "reportYear": "2024",
-            "totalMargin": -0.1419,
+            "totalMargin": -0.141851,
             "medicaidDayShare": 0.744,
             "overallRating": 1,
             "certifiedBeds": 60,
@@ -11778,23 +13147,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.1401,
+            "totalMargin": -0.140131,
             "medicaidDayShare": 0.748,
             "overallRating": 1,
             "certifiedBeds": 150,
             "totalFines": 18070
-          },
-          {
-            "ccn": "106000",
-            "facilityName": "ASPIRE ON EVANS",
-            "facilityType": "snf",
-            "county": "LEE",
-            "reportYear": "2023",
-            "totalMargin": -0.1399,
-            "medicaidDayShare": 0.672,
-            "overallRating": 1,
-            "certifiedBeds": 120,
-            "totalFines": 50028
           },
           {
             "ccn": "105373",
@@ -11802,7 +13159,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.1386,
+            "totalMargin": -0.138617,
             "medicaidDayShare": 0.73,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11814,7 +13171,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.1376,
+            "totalMargin": -0.137602,
             "medicaidDayShare": 0.871,
             "overallRating": 1,
             "certifiedBeds": 132,
@@ -11826,7 +13183,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2024",
-            "totalMargin": -0.1326,
+            "totalMargin": -0.132595,
             "medicaidDayShare": 0.74,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -11838,7 +13195,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ST. LUCIE",
             "reportYear": "2024",
-            "totalMargin": -0.1302,
+            "totalMargin": -0.130233,
             "medicaidDayShare": 0.634,
             "overallRating": 2,
             "certifiedBeds": 107,
@@ -11850,7 +13207,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ST. JOHNS",
             "reportYear": "2025",
-            "totalMargin": -0.1282,
+            "totalMargin": -0.128222,
             "medicaidDayShare": 0.656,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11862,7 +13219,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PASCO",
             "reportYear": "2024",
-            "totalMargin": -0.1214,
+            "totalMargin": -0.12139,
             "medicaidDayShare": 0.711,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -11874,7 +13231,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.1211,
+            "totalMargin": -0.121106,
             "medicaidDayShare": 0.838,
             "overallRating": 1,
             "certifiedBeds": 144,
@@ -11886,7 +13243,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.1207,
+            "totalMargin": -0.120692,
             "medicaidDayShare": 0.748,
             "overallRating": 1,
             "certifiedBeds": 150,
@@ -11898,11 +13255,23 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "LEE",
             "reportYear": "2024",
-            "totalMargin": -0.1199,
+            "totalMargin": -0.119852,
             "medicaidDayShare": 0.616,
             "overallRating": 2,
             "certifiedBeds": 120,
             "totalFines": 111543
+          },
+          {
+            "ccn": "105292",
+            "facilityName": "EAGLE LAKE NURSING & REHAB OPCO LLC",
+            "facilityType": "snf",
+            "county": "PINELLAS",
+            "reportYear": "2024",
+            "totalMargin": -0.118782,
+            "medicaidDayShare": 0.722,
+            "overallRating": 1,
+            "certifiedBeds": 59,
+            "totalFines": 312600
           },
           {
             "ccn": "105377",
@@ -11910,7 +13279,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SEMINOLE",
             "reportYear": "2024",
-            "totalMargin": -0.118,
+            "totalMargin": -0.11802,
             "medicaidDayShare": 0.688,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11922,7 +13291,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "TAYLOR",
             "reportYear": "2024",
-            "totalMargin": -0.1108,
+            "totalMargin": -0.110821,
             "medicaidDayShare": 0.801,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11934,7 +13303,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BREVARD",
             "reportYear": "2024",
-            "totalMargin": -0.1108,
+            "totalMargin": -0.110763,
             "medicaidDayShare": 0.641,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11946,7 +13315,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SUWANNEE",
             "reportYear": "2024",
-            "totalMargin": -0.1086,
+            "totalMargin": -0.108605,
             "medicaidDayShare": 0.696,
             "overallRating": 1,
             "certifiedBeds": 180,
@@ -11958,7 +13327,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.1053,
+            "totalMargin": -0.105259,
             "medicaidDayShare": 0.726,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -11970,7 +13339,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MIAMI-DADE",
             "reportYear": "2024",
-            "totalMargin": -0.104,
+            "totalMargin": -0.103994,
             "medicaidDayShare": 0.722,
             "overallRating": 2,
             "certifiedBeds": 245,
@@ -11982,7 +13351,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.1035,
+            "totalMargin": -0.103493,
             "medicaidDayShare": 0.754,
             "overallRating": 2,
             "certifiedBeds": 266,
@@ -11994,7 +13363,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "DUVAL",
             "reportYear": "2024",
-            "totalMargin": -0.1,
+            "totalMargin": -0.0999659,
             "medicaidDayShare": 0.829,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -12006,7 +13375,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "OSCEOLA",
             "reportYear": "2024",
-            "totalMargin": -0.0981,
+            "totalMargin": -0.098067,
             "medicaidDayShare": 0.735,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12018,7 +13387,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.0962,
+            "totalMargin": -0.0962488,
             "medicaidDayShare": 0.825,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12030,7 +13399,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.0959,
+            "totalMargin": -0.095896,
             "medicaidDayShare": 0.646,
             "overallRating": 1,
             "certifiedBeds": 100,
@@ -12042,7 +13411,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2024",
-            "totalMargin": -0.0953,
+            "totalMargin": -0.0953291,
             "medicaidDayShare": 0.615,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12054,7 +13423,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PALM BEACH",
             "reportYear": "2024",
-            "totalMargin": -0.0947,
+            "totalMargin": -0.0946867,
             "medicaidDayShare": 0.74,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12066,7 +13435,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.0933,
+            "totalMargin": -0.09333,
             "medicaidDayShare": 0.802,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12078,7 +13447,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "COLLIER",
             "reportYear": "2024",
-            "totalMargin": -0.0932,
+            "totalMargin": -0.0932129,
             "medicaidDayShare": 0.745,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12090,7 +13459,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0899,
+            "totalMargin": -0.0899207,
             "medicaidDayShare": 0.749,
             "overallRating": 1,
             "certifiedBeds": 158,
@@ -12102,7 +13471,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MIAMI-DADE",
             "reportYear": "2024",
-            "totalMargin": -0.0886,
+            "totalMargin": -0.0885794,
             "medicaidDayShare": 0.789,
             "overallRating": 1,
             "certifiedBeds": 180,
@@ -12114,7 +13483,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.0849,
+            "totalMargin": -0.0849157,
             "medicaidDayShare": 0.704,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12126,7 +13495,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0831,
+            "totalMargin": -0.0831334,
             "medicaidDayShare": 0.759,
             "overallRating": 2,
             "certifiedBeds": 93,
@@ -12138,7 +13507,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0814,
+            "totalMargin": -0.0813894,
             "medicaidDayShare": 0.802,
             "overallRating": 2,
             "certifiedBeds": 60,
@@ -12150,7 +13519,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MANATEE",
             "reportYear": "2024",
-            "totalMargin": -0.0802,
+            "totalMargin": -0.0801519,
             "medicaidDayShare": 0.636,
             "overallRating": 2,
             "certifiedBeds": 110,
@@ -12162,7 +13531,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.0793,
+            "totalMargin": -0.0792506,
             "medicaidDayShare": 0.771,
             "overallRating": 1,
             "certifiedBeds": 174,
@@ -12174,7 +13543,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0745,
+            "totalMargin": -0.0744605,
             "medicaidDayShare": 0.851,
             "overallRating": 1,
             "certifiedBeds": 74,
@@ -12186,11 +13555,23 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MANATEE",
             "reportYear": "2024",
-            "totalMargin": -0.07,
+            "totalMargin": -0.069968,
             "medicaidDayShare": 0.737,
             "overallRating": 1,
             "certifiedBeds": 105,
             "totalFines": 191561
+          },
+          {
+            "ccn": "105332",
+            "facilityName": "WINTER PARK CARE AND REHABILITATION",
+            "facilityType": "snf",
+            "county": "ORANGE",
+            "reportYear": "2024",
+            "totalMargin": -0.0696971,
+            "medicaidDayShare": 0.615,
+            "overallRating": 1,
+            "certifiedBeds": 103,
+            "totalFines": 73968
           },
           {
             "ccn": "105462",
@@ -12198,7 +13579,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HENDRY",
             "reportYear": "2024",
-            "totalMargin": -0.0696,
+            "totalMargin": -0.0695944,
             "medicaidDayShare": 0.812,
             "overallRating": 2,
             "certifiedBeds": 155,
@@ -12210,7 +13591,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "LEON",
             "reportYear": "2024",
-            "totalMargin": -0.0694,
+            "totalMargin": -0.0694182,
             "medicaidDayShare": 0.761,
             "overallRating": 2,
             "certifiedBeds": 109,
@@ -12222,11 +13603,23 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.069,
+            "totalMargin": -0.0689562,
             "medicaidDayShare": 0.713,
             "overallRating": 1,
             "certifiedBeds": 104,
             "totalFines": 281689
+          },
+          {
+            "ccn": "106089",
+            "facilityName": "OASIS AT THE CONCH REPUBLIC NSG& REH",
+            "facilityType": "snf",
+            "county": "MONROE",
+            "reportYear": "2024",
+            "totalMargin": -0.0680583,
+            "medicaidDayShare": 0.677,
+            "overallRating": 1,
+            "certifiedBeds": 120,
+            "totalFines": 195071
           },
           {
             "ccn": "105274",
@@ -12234,7 +13627,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0665,
+            "totalMargin": -0.0665001,
             "medicaidDayShare": 0.849,
             "overallRating": 1,
             "certifiedBeds": 109,
@@ -12246,7 +13639,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2024",
-            "totalMargin": -0.0657,
+            "totalMargin": -0.0656731,
             "medicaidDayShare": 0.616,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12258,7 +13651,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PALM BEACH",
             "reportYear": "2024",
-            "totalMargin": -0.0606,
+            "totalMargin": -0.0605731,
             "medicaidDayShare": 0.76,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12270,7 +13663,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PALM BEACH",
             "reportYear": "2024",
-            "totalMargin": -0.0586,
+            "totalMargin": -0.058615,
             "medicaidDayShare": 0.727,
             "overallRating": 1,
             "certifiedBeds": 138,
@@ -12282,7 +13675,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0578,
+            "totalMargin": -0.0578344,
             "medicaidDayShare": 0.843,
             "overallRating": 1,
             "certifiedBeds": 299,
@@ -12294,7 +13687,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "CLAY",
             "reportYear": "2024",
-            "totalMargin": -0.0564,
+            "totalMargin": -0.0563591,
             "medicaidDayShare": 0.716,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12306,7 +13699,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "GULF",
             "reportYear": "2024",
-            "totalMargin": -0.0559,
+            "totalMargin": -0.0558756,
             "medicaidDayShare": 0.684,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12318,7 +13711,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.055,
+            "totalMargin": -0.0550318,
             "medicaidDayShare": 0.752,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12330,7 +13723,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "LEON",
             "reportYear": "2024",
-            "totalMargin": -0.0527,
+            "totalMargin": -0.0527003,
             "medicaidDayShare": 0.814,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -12342,7 +13735,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BROWARD",
             "reportYear": "2024",
-            "totalMargin": -0.0447,
+            "totalMargin": -0.0446518,
             "medicaidDayShare": 0.71,
             "overallRating": 2,
             "certifiedBeds": 83,
@@ -12354,7 +13747,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.0411,
+            "totalMargin": -0.0411451,
             "medicaidDayShare": 0.75,
             "overallRating": 2,
             "certifiedBeds": 81,
@@ -12366,7 +13759,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.04,
+            "totalMargin": -0.0400233,
             "medicaidDayShare": 0.787,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12378,7 +13771,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0385,
+            "totalMargin": -0.0385286,
             "medicaidDayShare": 0.835,
             "overallRating": 1,
             "certifiedBeds": 96,
@@ -12390,7 +13783,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0372,
+            "totalMargin": -0.0371952,
             "medicaidDayShare": 0.698,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12402,7 +13795,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0346,
+            "totalMargin": -0.0346385,
             "medicaidDayShare": 0.688,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12414,7 +13807,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0344,
+            "totalMargin": -0.0344273,
             "medicaidDayShare": 0.664,
             "overallRating": 2,
             "certifiedBeds": 244,
@@ -12426,7 +13819,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HIGHLANDS",
             "reportYear": "2024",
-            "totalMargin": -0.0322,
+            "totalMargin": -0.0321851,
             "medicaidDayShare": 0.617,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -12438,7 +13831,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MARION",
             "reportYear": "2024",
-            "totalMargin": -0.0309,
+            "totalMargin": -0.0309428,
             "medicaidDayShare": 0.683,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -12450,7 +13843,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "LEE",
             "reportYear": "2024",
-            "totalMargin": -0.0288,
+            "totalMargin": -0.0288189,
             "medicaidDayShare": 0.641,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12462,7 +13855,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "HILLSBOROUGH",
             "reportYear": "2024",
-            "totalMargin": -0.0284,
+            "totalMargin": -0.0283881,
             "medicaidDayShare": 0.724,
             "overallRating": 2,
             "certifiedBeds": 160,
@@ -12474,7 +13867,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MONROE",
             "reportYear": "2024",
-            "totalMargin": -0.0283,
+            "totalMargin": -0.028255,
             "medicaidDayShare": 0.692,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12486,7 +13879,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.027,
+            "totalMargin": -0.0269805,
             "medicaidDayShare": 0.722,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12498,7 +13891,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "SARASOTA",
             "reportYear": "2024",
-            "totalMargin": -0.0267,
+            "totalMargin": -0.0266806,
             "medicaidDayShare": 0.694,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12510,7 +13903,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BREVARD",
             "reportYear": "2024",
-            "totalMargin": -0.0248,
+            "totalMargin": -0.024815,
             "medicaidDayShare": 0.616,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12522,11 +13915,23 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.0222,
+            "totalMargin": -0.0222063,
             "medicaidDayShare": 0.727,
             "overallRating": 2,
             "certifiedBeds": 140,
             "totalFines": 4190
+          },
+          {
+            "ccn": "105846",
+            "facilityName": "BAYA POINTE NURSING AND REHAB CTR",
+            "facilityType": "snf",
+            "county": "COLUMBIA",
+            "reportYear": "2024",
+            "totalMargin": -0.0196634,
+            "medicaidDayShare": 0.606,
+            "overallRating": 2,
+            "certifiedBeds": 90,
+            "totalFines": 0
           },
           {
             "ccn": "106000",
@@ -12534,7 +13939,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "LEE",
             "reportYear": "2024",
-            "totalMargin": -0.0148,
+            "totalMargin": -0.0148134,
             "medicaidDayShare": 0.726,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12546,7 +13951,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MANATEE",
             "reportYear": "2024",
-            "totalMargin": -0.0125,
+            "totalMargin": -0.012535,
             "medicaidDayShare": 0.813,
             "overallRating": 1,
             "certifiedBeds": 240,
@@ -12558,7 +13963,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2025",
-            "totalMargin": -0.0092,
+            "totalMargin": -0.00921949,
             "medicaidDayShare": 0.648,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12570,7 +13975,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0074,
+            "totalMargin": -0.00736389,
             "medicaidDayShare": 0.843,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12582,7 +13987,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MIAMI-DADE",
             "reportYear": "2024",
-            "totalMargin": -0.0065,
+            "totalMargin": -0.00652557,
             "medicaidDayShare": 0.788,
             "overallRating": 2,
             "certifiedBeds": 99,
@@ -12594,7 +13999,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "ORANGE",
             "reportYear": "2024",
-            "totalMargin": -0.0054,
+            "totalMargin": -0.00539353,
             "medicaidDayShare": 0.669,
             "overallRating": 2,
             "certifiedBeds": 180,
@@ -12606,7 +14011,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BREVARD",
             "reportYear": "2024",
-            "totalMargin": -0.0053,
+            "totalMargin": -0.00530467,
             "medicaidDayShare": 0.71,
             "overallRating": 1,
             "certifiedBeds": 138,
@@ -12618,7 +14023,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.005,
+            "totalMargin": -0.00499728,
             "medicaidDayShare": 0.812,
             "overallRating": 1,
             "certifiedBeds": 120,
@@ -12630,7 +14035,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "PINELLAS",
             "reportYear": "2024",
-            "totalMargin": -0.0045,
+            "totalMargin": -0.00454219,
             "medicaidDayShare": 0.78,
             "overallRating": 1,
             "certifiedBeds": 39,
@@ -12642,7 +14047,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "BREVARD",
             "reportYear": "2024",
-            "totalMargin": -0.0025,
+            "totalMargin": -0.00249412,
             "medicaidDayShare": 0.77,
             "overallRating": 1,
             "certifiedBeds": 100,
@@ -12654,7 +14059,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "MIAMI-DADE",
             "reportYear": "2024",
-            "totalMargin": -0.0013,
+            "totalMargin": -0.00133831,
             "medicaidDayShare": 0.662,
             "overallRating": 2,
             "certifiedBeds": 143,
@@ -12666,7 +14071,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "facilityType": "snf",
             "county": "POLK",
             "reportYear": "2024",
-            "totalMargin": -0.0001,
+            "totalMargin": -0.000113057,
             "medicaidDayShare": 0.71,
             "overallRating": 2,
             "certifiedBeds": 120,
@@ -12675,35 +14080,25 @@ export const FACILITY_FINANCIAL_DISTRESS = {
         ]
       },
       "countyRollups": {
-        "note": "County-level facility counts and negative-margin counts — a closure-risk review watchlist, never a closure prediction. allFacilitiesNegativeMargin and singleFacilityCounty are structural flags from the same rollup. Not yet joined to eligible-population ratios (Census/HRSA county grain is not exported); documented scope boundary.",
+        "note": "These rollups use county labels supplied on selected cost reports. The county access export reconciles labels to canonical county identities before making county comparisons.",
         "counties": [
           {
             "county": "PINELLAS",
-            "facilityCount": 81,
-            "lowMarginFacilityCount": 50,
-            "totalBeds": 11017,
-            "avgMedicaidDayShare": 0.6876296808615749,
+            "facilityCount": 78,
+            "lowMarginFacilityCount": 48,
+            "totalBeds": 10745,
+            "avgMedicaidDayShare": 0.6811384654888928,
             "totalUncompensatedCare": 283777553,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "PALM BEACH",
-            "facilityCount": 73,
-            "lowMarginFacilityCount": 40,
-            "totalBeds": 10980,
-            "avgMedicaidDayShare": 0.5117517023616396,
+            "facilityCount": 68,
+            "lowMarginFacilityCount": 35,
+            "totalBeds": 10380,
+            "avgMedicaidDayShare": 0.5149310690263799,
             "totalUncompensatedCare": 266772365,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "ORANGE",
-            "facilityCount": 51,
-            "lowMarginFacilityCount": 25,
-            "totalBeds": 7640,
-            "avgMedicaidDayShare": 0.6151973170395553,
-            "totalUncompensatedCare": 338872291,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -12718,41 +14113,41 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "SARASOTA",
-            "facilityCount": 37,
+            "county": "ORANGE",
+            "facilityCount": 45,
             "lowMarginFacilityCount": 21,
-            "totalBeds": 4792,
-            "avgMedicaidDayShare": 0.5549485568606027,
+            "totalBeds": 7125,
+            "avgMedicaidDayShare": 0.6151973170395553,
+            "totalUncompensatedCare": 338872291,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "SARASOTA",
+            "facilityCount": 35,
+            "lowMarginFacilityCount": 19,
+            "totalBeds": 4552,
+            "avgMedicaidDayShare": 0.5336313705454081,
             "totalUncompensatedCare": 155203011,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "DUVAL",
-            "facilityCount": 45,
+            "facilityCount": 44,
             "lowMarginFacilityCount": 17,
-            "totalBeds": 8070,
-            "avgMedicaidDayShare": 0.6126124143020804,
+            "totalBeds": 7830,
+            "avgMedicaidDayShare": 0.6062120243044452,
             "totalUncompensatedCare": 375282751,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "LEE",
-            "facilityCount": 25,
-            "lowMarginFacilityCount": 14,
-            "totalBeds": 4397,
-            "avgMedicaidDayShare": 0.6064489893831742,
-            "totalUncompensatedCare": 144227332,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "VOLUSIA",
-            "facilityCount": 38,
+            "facilityCount": 36,
             "lowMarginFacilityCount": 14,
-            "totalBeds": 5214,
-            "avgMedicaidDayShare": 0.5110892603517972,
+            "totalBeds": 4956,
+            "avgMedicaidDayShare": 0.4994668816477258,
             "totalUncompensatedCare": 178988436,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
@@ -12769,51 +14164,51 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "POLK",
-            "facilityCount": 33,
+            "facilityCount": 32,
             "lowMarginFacilityCount": 13,
-            "totalBeds": 5047,
-            "avgMedicaidDayShare": 0.5564974568664606,
+            "totalBeds": 4868,
+            "avgMedicaidDayShare": 0.5759841890611253,
             "totalUncompensatedCare": 199202126,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
+            "county": "LEE",
+            "facilityCount": 23,
+            "lowMarginFacilityCount": 12,
+            "totalBeds": 4157,
+            "avgMedicaidDayShare": 0.592043877290404,
+            "totalUncompensatedCare": 144227332,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "BROWARD",
+            "facilityCount": 45,
+            "lowMarginFacilityCount": 12,
+            "totalBeds": 8308,
+            "avgMedicaidDayShare": 0.49344849716547223,
+            "totalUncompensatedCare": 571073742,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
             "county": "HILLSBOROUGH",
-            "facilityCount": 43,
-            "lowMarginFacilityCount": 13,
-            "totalBeds": 8845,
+            "facilityCount": 39,
+            "lowMarginFacilityCount": 11,
+            "totalBeds": 8335,
             "avgMedicaidDayShare": 0.5481895984200131,
             "totalUncompensatedCare": 580927537,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "BROWARD",
-            "facilityCount": 47,
-            "lowMarginFacilityCount": 13,
-            "totalBeds": 8511,
-            "avgMedicaidDayShare": 0.517537996570864,
-            "totalUncompensatedCare": 571073742,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "BREVARD",
-            "facilityCount": 36,
-            "lowMarginFacilityCount": 11,
-            "totalBeds": 5305,
-            "avgMedicaidDayShare": 0.5822113654869435,
-            "totalUncompensatedCare": 108732314,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "ESCAMBIA",
-            "facilityCount": 22,
+            "facilityCount": 33,
             "lowMarginFacilityCount": 10,
-            "totalBeds": 3436,
-            "avgMedicaidDayShare": 0.6643393868537655,
-            "totalUncompensatedCare": 176268147,
+            "totalBeds": 4839,
+            "avgMedicaidDayShare": 0.5615246887428051,
+            "totalUncompensatedCare": 108732314,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -12828,92 +14223,82 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "CITRUS",
-            "facilityCount": 14,
-            "lowMarginFacilityCount": 9,
-            "totalBeds": 1627,
-            "avgMedicaidDayShare": 0.6275244457546081,
-            "totalUncompensatedCare": 20345935,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "OSCEOLA",
-            "facilityCount": 15,
-            "lowMarginFacilityCount": 9,
-            "totalBeds": 1905,
-            "avgMedicaidDayShare": 0.6345582338789566,
+            "facilityCount": 14,
+            "lowMarginFacilityCount": 8,
+            "totalBeds": 1785,
+            "avgMedicaidDayShare": 0.6125381406911148,
             "totalUncompensatedCare": 57621210,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "LEON",
-            "facilityCount": 14,
-            "lowMarginFacilityCount": 8,
-            "totalBeds": 2125,
-            "avgMedicaidDayShare": 0.5995371687626851,
-            "totalUncompensatedCare": 126992718,
+            "county": "CITRUS",
+            "facilityCount": 12,
+            "lowMarginFacilityCount": 7,
+            "totalBeds": 1471,
+            "avgMedicaidDayShare": 0.6161639839558264,
+            "totalUncompensatedCare": 20345935,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "ESCAMBIA",
+            "facilityCount": 20,
+            "lowMarginFacilityCount": 7,
+            "totalBeds": 3198,
+            "avgMedicaidDayShare": 0.6359279066978212,
+            "totalUncompensatedCare": 176268147,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "MANATEE",
-            "facilityCount": 16,
-            "lowMarginFacilityCount": 8,
-            "totalBeds": 2257,
-            "avgMedicaidDayShare": 0.6012556106433538,
+            "facilityCount": 15,
+            "lowMarginFacilityCount": 7,
+            "totalBeds": 2152,
+            "avgMedicaidDayShare": 0.6002821956446059,
             "totalUncompensatedCare": 51620338,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "CLAY",
-            "facilityCount": 15,
-            "lowMarginFacilityCount": 8,
-            "totalBeds": 1849,
-            "avgMedicaidDayShare": 0.5815858769364634,
+            "facilityCount": 14,
+            "lowMarginFacilityCount": 7,
+            "totalBeds": 1729,
+            "avgMedicaidDayShare": 0.5810517276217417,
             "totalUncompensatedCare": 43731362,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "LAKE",
-            "facilityCount": 24,
+            "county": "LEON",
+            "facilityCount": 12,
             "lowMarginFacilityCount": 6,
-            "totalBeds": 3054,
-            "avgMedicaidDayShare": 0.5774253456321508,
+            "totalBeds": 1825,
+            "avgMedicaidDayShare": 0.46301784475692037,
+            "totalUncompensatedCare": 126992718,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "LAKE",
+            "facilityCount": 21,
+            "lowMarginFacilityCount": 5,
+            "totalBeds": 2715,
+            "avgMedicaidDayShare": 0.5676445891962036,
             "totalUncompensatedCare": 84049016,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
-            "county": "HERNANDO",
-            "facilityCount": 11,
-            "lowMarginFacilityCount": 6,
-            "totalBeds": 1504,
-            "avgMedicaidDayShare": 0.5891240823889958,
-            "totalUncompensatedCare": 16254308,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "SEMINOLE",
-            "facilityCount": 13,
+            "facilityCount": 11,
             "lowMarginFacilityCount": 5,
-            "totalBeds": 1394,
-            "avgMedicaidDayShare": 0.5277446872951048,
-            "totalUncompensatedCare": 0,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "CHARLOTTE",
-            "facilityCount": 13,
-            "lowMarginFacilityCount": 5,
-            "totalBeds": 2041,
-            "avgMedicaidDayShare": 0.48781626934167244,
-            "totalUncompensatedCare": 39696499,
+            "totalBeds": 1154,
+            "avgMedicaidDayShare": 0.5932724213950877,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -12928,12 +14313,12 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "OKALOOSA",
+            "county": "CHARLOTTE",
             "facilityCount": 12,
             "lowMarginFacilityCount": 4,
-            "totalBeds": 1313,
-            "avgMedicaidDayShare": 0.5810598991349847,
-            "totalUncompensatedCare": 14492212,
+            "totalBeds": 1921,
+            "avgMedicaidDayShare": 0.45812366038325025,
+            "totalUncompensatedCare": 39696499,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -12958,31 +14343,11 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "MONROE",
-            "facilityCount": 6,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 486,
-            "avgMedicaidDayShare": 0.6568759913058803,
-            "totalUncompensatedCare": 24826499,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "COLUMBIA",
-            "facilityCount": 6,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 621,
-            "avgMedicaidDayShare": 0.5802122994717903,
-            "totalUncompensatedCare": 17148705,
-            "allFacilitiesNegativeMargin": false,
-            "singleFacilityCounty": false
-          },
-          {
             "county": "MARTIN",
-            "facilityCount": 10,
+            "facilityCount": 9,
             "lowMarginFacilityCount": 3,
-            "totalBeds": 1450,
-            "avgMedicaidDayShare": 0.5010582183958971,
+            "totalBeds": 1394,
+            "avgMedicaidDayShare": 0.5195749533142734,
             "totalUncompensatedCare": 68500445,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
@@ -12999,10 +14364,10 @@ export const FACILITY_FINANCIAL_DISTRESS = {
           },
           {
             "county": "ALACHUA",
-            "facilityCount": 13,
+            "facilityCount": 12,
             "lowMarginFacilityCount": 3,
-            "totalBeds": 2553,
-            "avgMedicaidDayShare": 0.5198991031390134,
+            "totalBeds": 2373,
+            "avgMedicaidDayShare": 0.5544486166518399,
             "totalUncompensatedCare": 101487724,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
@@ -13018,32 +14383,32 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
-            "county": "TAYLOR",
-            "facilityCount": 3,
+            "county": "OKALOOSA",
+            "facilityCount": 10,
             "lowMarginFacilityCount": 3,
-            "totalBeds": 170,
-            "avgMedicaidDayShare": 0.40341534520961614,
-            "totalUncompensatedCare": 5197398,
-            "allFacilitiesNegativeMargin": true,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "SUMTER",
-            "facilityCount": 6,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 737,
-            "avgMedicaidDayShare": 0.6117562838052816,
-            "totalUncompensatedCare": 8024150,
+            "totalBeds": 1074,
+            "avgMedicaidDayShare": 0.5148493990235411,
+            "totalUncompensatedCare": 14492212,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
           {
             "county": "BAY",
-            "facilityCount": 8,
+            "facilityCount": 7,
             "lowMarginFacilityCount": 3,
-            "totalBeds": 776,
-            "avgMedicaidDayShare": 0.5202930906176656,
-            "totalUncompensatedCare": 0,
+            "totalBeds": 699,
+            "avgMedicaidDayShare": 0.46140347909851764,
+            "totalUncompensatedCare": null,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "HERNANDO",
+            "facilityCount": 9,
+            "lowMarginFacilityCount": 3,
+            "totalBeds": 1264,
+            "avgMedicaidDayShare": 0.5891240823889958,
+            "totalUncompensatedCare": 16254308,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13063,27 +14428,47 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 3,
             "totalBeds": 401,
             "avgMedicaidDayShare": 0.6958816389001284,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": false
           },
           {
-            "county": "BRADFORD",
-            "facilityCount": 3,
-            "lowMarginFacilityCount": 3,
-            "totalBeds": 360,
-            "avgMedicaidDayShare": 0.6547332890093592,
-            "totalUncompensatedCare": 0,
-            "allFacilitiesNegativeMargin": true,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "FLAGLER",
-            "facilityCount": 4,
+            "county": "MONROE",
+            "facilityCount": 5,
             "lowMarginFacilityCount": 2,
-            "totalBeds": 459,
-            "avgMedicaidDayShare": 0.5051342177366259,
-            "totalUncompensatedCare": 15818402,
+            "totalBeds": 366,
+            "avgMedicaidDayShare": 0.36352229791709595,
+            "totalUncompensatedCare": 24826499,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "COLUMBIA",
+            "facilityCount": 5,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 531,
+            "avgMedicaidDayShare": 0.5549527056225092,
+            "totalUncompensatedCare": 17148705,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "TAYLOR",
+            "facilityCount": 2,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 145,
+            "avgMedicaidDayShare": 0.8011123201547576,
+            "totalUncompensatedCare": 3885200,
+            "allFacilitiesNegativeMargin": true,
+            "singleFacilityCounty": false
+          },
+          {
+            "county": "SUMTER",
+            "facilityCount": 5,
+            "lowMarginFacilityCount": 2,
+            "totalBeds": 677,
+            "avgMedicaidDayShare": 0.3260989597279349,
+            "totalUncompensatedCare": 8024150,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13094,16 +14479,6 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "totalBeds": 139,
             "avgMedicaidDayShare": 0.3536467190081648,
             "totalUncompensatedCare": 2841987,
-            "allFacilitiesNegativeMargin": true,
-            "singleFacilityCounty": false
-          },
-          {
-            "county": "KERSHAW",
-            "facilityCount": 2,
-            "lowMarginFacilityCount": 2,
-            "totalBeds": 180,
-            "avgMedicaidDayShare": 0.1483381030675679,
-            "totalUncompensatedCare": 0,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": false
           },
@@ -13168,6 +14543,16 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "singleFacilityCounty": false
           },
           {
+            "county": "FLAGLER",
+            "facilityCount": 3,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 339,
+            "avgMedicaidDayShare": 0.4883472470681773,
+            "totalUncompensatedCare": 15818402,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
+          },
+          {
             "county": "CALHOUN",
             "facilityCount": 3,
             "lowMarginFacilityCount": 1,
@@ -13183,7 +14568,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 50,
             "avgMedicaidDayShare": 0.02451708766716196,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13193,7 +14578,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 98,
             "avgMedicaidDayShare": null,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13223,7 +14608,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 408,
             "avgMedicaidDayShare": 0.014711812880009927,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13233,7 +14618,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 144,
             "avgMedicaidDayShare": 0.7551747873543438,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13243,9 +14628,19 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 240,
             "avgMedicaidDayShare": 0.6536547517123288,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
+          },
+          {
+            "county": "BRADFORD",
+            "facilityCount": 2,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 240,
+            "avgMedicaidDayShare": 0.6510456355030013,
+            "totalUncompensatedCare": null,
+            "allFacilitiesNegativeMargin": false,
+            "singleFacilityCounty": false
           },
           {
             "county": "JEFFERSON",
@@ -13253,7 +14648,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 97,
             "avgMedicaidDayShare": 0.6691242526563613,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13263,7 +14658,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 238,
             "avgMedicaidDayShare": 0.7002020425673244,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13273,7 +14668,17 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 75,
             "avgMedicaidDayShare": 0.21381364229765012,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
+            "allFacilitiesNegativeMargin": true,
+            "singleFacilityCounty": true
+          },
+          {
+            "county": "KERSHAW",
+            "facilityCount": 1,
+            "lowMarginFacilityCount": 1,
+            "totalBeds": 90,
+            "avgMedicaidDayShare": 0.14708151195680125,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13283,7 +14688,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 120,
             "avgMedicaidDayShare": 0.6951006456513483,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13293,7 +14698,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 1,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.6905614121108115,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": true,
             "singleFacilityCounty": true
           },
@@ -13353,7 +14758,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 120,
             "avgMedicaidDayShare": null,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -13363,7 +14768,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 30,
             "avgMedicaidDayShare": 0.011168384879725086,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -13383,7 +14788,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 120,
             "avgMedicaidDayShare": 0.6013293872204163,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -13393,7 +14798,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 201,
             "avgMedicaidDayShare": 0.5342197465350084,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": false
           },
@@ -13403,7 +14808,7 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.2450013051422605,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           },
@@ -13413,13 +14818,13 @@ export const FACILITY_FINANCIAL_DISTRESS = {
             "lowMarginFacilityCount": 0,
             "totalBeds": 60,
             "avgMedicaidDayShare": 0.5639154886760905,
-            "totalUncompensatedCare": 0,
+            "totalUncompensatedCare": null,
             "allFacilitiesNegativeMargin": false,
             "singleFacilityCounty": true
           }
         ],
-        "allNegativeCount": 12,
-        "singleFacilityAllNegativeCount": 7
+        "allNegativeCount": 11,
+        "singleFacilityAllNegativeCount": 8
       }
     }
   }

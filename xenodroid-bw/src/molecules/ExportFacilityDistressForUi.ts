@@ -60,20 +60,34 @@ export class ExportFacilityDistressForUi {
   async Run() {
     if (this.Status !== 'INITIAL') return;
     try {
+      const check = new CheckFacilityDistressNumbers(this.client);
+      await check.Run();
+      if (check.Status !== 'SUCCEEDED' || !check.SourceAttestation) throw new Error(check.ErrorMessage || 'HCRIS snapshot did not reconcile.');
+      this.ReconciliationStatus = 'PASS';
+      const periods = new Map(check.SourceAttestation.selectedPeriods.map(period =>
+        [`${period.state}/${period.facilityType}/${period.ccn}`, period]));
       const metrics = await this.client.query<MetricRow>(
         `SELECT DISTINCT ON (metric_id, state_code) metric_id, state_code, metric_label, numeric_value::text, display_value, unit, as_of_date::text
-         FROM bw_cube.cube_facility_distress_metric WHERE load_class='REAL' ORDER BY metric_id, state_code, as_of_date DESC`,
+         FROM bw_cube.cube_facility_distress_metric WHERE load_class='REAL' AND load_history_id=$1 ORDER BY metric_id, state_code, as_of_date DESC`,
+        [check.SnapshotId],
       );
       const facilities = await this.client.query<FacilityRow>(
         `SELECT ccn, facility_type, report_year, facility_name, state_code, county, number_of_beds::text,
            net_income::text, net_patient_revenue::text, total_other_income::text, total_days_medicaid::text, total_days_all::text, uncompensated_care::text
-         FROM bw_dso.dso_facility_cost_report WHERE load_class='REAL'`,
+         FROM bw_dso.dso_facility_cost_report WHERE load_class='REAL' AND load_history_id=$1`,
+        [check.SnapshotId],
       );
       const counties = await this.client.query<CountyRow>(
         `SELECT state_code, county, facility_count::text, low_margin_facility_count::text, total_beds::text,
            avg_medicaid_day_share::text, total_uncompensated_care::text
-         FROM bw_dso.dso_county_facility_rollup WHERE load_class='REAL'`,
+         FROM bw_dso.dso_county_facility_rollup WHERE load_class='REAL' AND load_history_id=$1`,
+        [check.SnapshotId],
       );
+
+      if (facilities.rows.length !== periods.size || !config.ofrStates.every(state =>
+        counties.rows.some(row => row.state_code === state) && metrics.rows.some(row => row.state_code === state))) {
+        throw new Error('The attested HCRIS snapshot changed while it was being exported.');
+      }
 
       // Public CMS nursing-facility context (Care Compare) joined by CCN. Only
       // the Kentucky slice is loaded today; a facility with no row simply
@@ -85,10 +99,6 @@ export class ExportFacilityDistressForUi {
          ORDER BY ccn, processing_date DESC NULLS LAST, load_history_id DESC`,
       );
       const providerByCcn = new Map(providers.rows.map((p) => [p.ccn, p]));
-
-      const check = new CheckFacilityDistressNumbers(this.client);
-      await check.Run();
-      this.ReconciliationStatus = check.Status === 'SUCCEEDED' ? 'PASS' : 'FAIL';
 
       const byState: Record<string, unknown> = {};
       for (const state of config.ofrStates) {
@@ -107,13 +117,12 @@ export class ExportFacilityDistressForUi {
             const margin = HcrisTotalMargin(income, netPatientRevenue, totalOtherIncome);
             return { ...f, margin };
           })
-          // A margin that rounds to 0.0000 at export precision is not a
-          // negative-margin signal; keep the filter and the exported value at
-          // the same precision so no row reads "-0".
-          .map((f) => ({ ...f, margin: f.margin == null ? null : Number(f.margin.toFixed(4)) }))
           .filter((f) => f.margin != null && f.margin < 0)
           .sort((a, b) => a.margin! - b.margin!);
 
+        const reportSources = check.SourceAttestation.sources.filter(source => source.state === state);
+        const withheldReportCoverage = reportSources.reduce((total, source) =>
+          total + source.undatedRowCount + source.ambiguousFacilityCount, 0);
         byState[state] = {
           state,
           basisNote: 'Every value below is Medicare cost-report basis (CMS HCRIS annual filing), not Medicaid payment truth and not a full-payer financial statement.',
@@ -121,13 +130,32 @@ export class ExportFacilityDistressForUi {
             ? "Florida's own AHCA hospital-financial KPI export (dataset F-14) remains blocked at the publisher (GAP-FL-F-14-PARAMETERS: the Tableau view requires parameters and the permitted default export is empty). This CMS HCRIS layer is an explicitly labeled federal fallback alongside that gap, not a replacement for it."
             : null,
           metrics: stateMetrics,
+          reportCoverage: {
+            selection: 'Most recent dated CMS cost report per CMS certification number and facility type',
+            gap: withheldReportCoverage ? {
+              gapId: `GAP-HCRIS-REPORT-PERIOD-${state}`,
+              reason: 'Some published CMS records lacked dates or had competing reports for the most recent period.',
+              unblockPath: 'Confirm exact report dates and identify the authoritative filing before including these facilities.',
+            } : null,
+            sources: reportSources.map(source => ({
+              facilityType: source.facilityType, publisherUri: source.sourceUri, contentHash: source.contentHash,
+              publishedRows: source.rawRowCount, selectedFacilities: source.facilityCount,
+              undatedRows: source.undatedRowCount, ambiguousFacilities: source.ambiguousFacilityCount,
+            })),
+          },
         };
         const watchlist = negativeMargin.map((f) => {
-          const provider = providerByCcn.get(f.ccn) || null;
+          const provider = f.facility_type === 'snf' ? providerByCcn.get(f.ccn) ?? null : null;
+          const period = periods.get(`${f.state_code}/${f.facility_type}/${f.ccn}`);
+          if (!period) throw new Error('HCRIS watchlist record lacks an attested fiscal period.');
           return {
             ccn: f.ccn, facilityType: f.facility_type, facilityName: f.facility_name, reportYear: f.report_year, county: f.county,
-            totalMargin: f.margin,
-            medicaidDayShare: f.total_days_medicaid && f.total_days_all ? Number((Number(f.total_days_medicaid) / Number(f.total_days_all)).toFixed(3)) : null,
+            reportPeriod: { from: period.fiscalStart, through: period.fiscalEnd },
+            totalMargin: Number(f.margin!.toPrecision(6)),
+            medicaidDayShare: f.total_days_medicaid !== null && f.total_days_all !== null &&
+              Number(f.total_days_all) > 0 && Number(f.total_days_medicaid) >= 0 &&
+              Number(f.total_days_medicaid) <= Number(f.total_days_all)
+              ? Number((Number(f.total_days_medicaid) / Number(f.total_days_all)).toFixed(3)) : null,
             uncompensatedCare: f.uncompensated_care == null ? null : Number(f.uncompensated_care),
             beds: f.number_of_beds == null ? null : Number(f.number_of_beds),
             providerContext: provider ? {
@@ -164,20 +192,20 @@ export class ExportFacilityDistressForUi {
         byState[state] = {
           ...(byState[state] as Record<string, unknown>),
           negativeMarginWatchlist: {
-            note: 'Every facility-year with a negative total margin this run — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.',
+            note: 'Every facility with a negative total margin in its selected dated cost report — a continuity-review prompt, never a closure prediction or finding of distress. providerContext is public CMS Care Compare context joined by CCN; null means no comparable row is loaded for that state, never an imputed value.',
             displayCap: DISPLAY_CAP,
             totalCount: watchlist.length,
             providerContextCount,
             facilities: watchlist,
           },
           compoundReviewCandidates: {
-            note: `Facility-years that combine a negative Medicare-cost-report margin, a CMS overall rating of ${COMPOUND_RATING_CEILING} stars or fewer, and more than ${Math.round(COMPOUND_MEDICAID_SHARE_FLOOR * 100)}% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.`,
+            note: `Facilities whose selected dated cost reports combine a negative Medicare-cost-report margin, a CMS overall rating of ${COMPOUND_RATING_CEILING} stars or fewer, and more than ${Math.round(COMPOUND_MEDICAID_SHARE_FLOOR * 100)}% of patient days billed to Medicaid. A compound review prompt for access-continuity and quality review together — never a closure prediction or quality finding.`,
             computable: providerContextCount > 0,
             gap: providerContextCount > 0 ? null : { gapId: `GAP-PROVIDER-CONTEXT-${state}`, reason: `No CMS Provider Data slice is loaded for ${state}, so the rating dimension cannot be joined.`, unblock: 'Load the state nursing-home slice of CMS Provider Data into dso_provider_facility.' },
             facilities: compound.map((f) => ({ ccn: f.ccn, facilityName: f.facilityName, facilityType: f.facilityType, county: f.county, reportYear: f.reportYear, totalMargin: f.totalMargin, medicaidDayShare: f.medicaidDayShare, overallRating: f.providerContext?.overallRating ?? null, certifiedBeds: f.providerContext?.certifiedBeds ?? null, totalFines: f.providerContext?.totalFines ?? null })),
           },
           countyRollups: {
-            note: 'County-level facility counts and negative-margin counts — a closure-risk review watchlist, never a closure prediction. allFacilitiesNegativeMargin and singleFacilityCounty are structural flags from the same rollup. Not yet joined to eligible-population ratios (Census/HRSA county grain is not exported); documented scope boundary.',
+            note: 'These rollups use county labels supplied on selected cost reports. The county access export reconciles labels to canonical county identities before making county comparisons.',
             counties: stateCounties,
             allNegativeCount: stateCounties.filter((c) => c.allFacilitiesNegativeMargin).length,
             singleFacilityAllNegativeCount: stateCounties.filter((c) => c.allFacilitiesNegativeMargin && c.singleFacilityCounty).length,

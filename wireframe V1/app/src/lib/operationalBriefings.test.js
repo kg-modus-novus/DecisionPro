@@ -138,10 +138,13 @@ describe('operational briefings (depot inferences)', () => {
       const county = buildOperationalBriefings(state, NOW).find((item) => item.id === `${state}-county-access`);
       expect(county).toBeTruthy();
       expect(county.headline).toMatch(/were home to [\d,]+ Medicaid (members|eligibles)/);
-      expect(county.record.rows).toHaveLength(state === 'FL' ? 7 : 6);
+      expect(county.record.rows).toHaveLength(6);
       const noncanonicalRows = new Set(['JACKSONVILLE', 'KERSHAW', 'OCALA', 'DUVALL', 'WORCESTER', 'LEE COUNTY']);
       expect(county.record.rows.some(row => noncanonicalRows.has(row.county))).toBe(false);
-      if (state === 'FL') expect(county.record.rows.some(row => row.key === 'LEE')).toBe(false);
+      if (state === 'FL') {
+        expect(county.record.rows.some(row => row.key === 'LEE' || row.key === 'BRADFORD')).toBe(false);
+        expect(county.record.rows.find(row => row.key === 'TAYLOR')?.facilities).toBe(2);
+      }
       expect(county.figures.some((figure) => /primary-care HPSA/.test(figure.label) && /\d+ of \d+/.test(figure.value))).toBe(true);
       expect(county.record.columns.map((column) => column.key)).toContain('per1k');
       expect(county.record.rows.some((row) => typeof row.per1k === 'number')).toBe(true);

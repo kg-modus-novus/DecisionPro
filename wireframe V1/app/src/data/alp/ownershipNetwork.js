@@ -6,7 +6,7 @@
  */
 export const OWNERSHIP_NETWORK = {
   "schema": "decisionpro/ownership-network/v3",
-  "generatedAt": "2026-11-23T19:02:23.071Z",
+  "generatedAt": "2026-12-10T18:02:54.667Z",
   "loadClass": "REAL",
   "scope": "CMS Hospital + SNF \"All Owners\" PUFs, matched to the OFR-04 KY+FL facility universe by exact normalized name",
   "reconciliation": {
@@ -33,6 +33,13 @@ export const OWNERSHIP_NETWORK = {
         "expected": "0 individual-owner rows with a non-empty owner_organization_name",
         "actual": "0",
         "detail": "Individual-owner rows must never carry any name field; this is the closest structural proxy check for that guarantee given owner_organization_name is the only free-text identity column on this table."
+      },
+      {
+        "check_id": "OFR-OWNERSHIP-CURRENT-HCRIS-CHAIN-VALUES",
+        "ok": true,
+        "expected": "0 mismatched ownership chains",
+        "actual": "0 mismatches across 55 chains",
+        "detail": "Reconciles typed chain membership, total beds and average valid HCRIS margins for all ownership chains."
       }
     ]
   },
@@ -64,7 +71,7 @@ export const OWNERSHIP_NETWORK = {
             "ownerOrganizationName": "SEKY HOLDING CO",
             "facilityCount": 8,
             "totalBeds": 989,
-            "avgTotalMargin": 0.07431887434588043,
+            "avgTotalMargin": 0.07431887434588044,
             "facilities": [
               {
                 "ccn": "185134",
@@ -238,6 +245,171 @@ export const OWNERSHIP_NETWORK = {
               "lowRatedFacilityCount": 4,
               "averageOverallRating": 2.2857142857142856,
               "publishedFineAmount": 103291
+            }
+          },
+          {
+            "ownerOrganizationName": "DSB ACQUISITION LLC",
+            "facilityCount": 4,
+            "totalBeds": 272,
+            "avgTotalMargin": 0.13032406786815404,
+            "facilities": [
+              {
+                "ccn": "180019",
+                "facilityName": "MEADOWVIEW REGIONAL MEDICAL CENTER",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2018-11-16",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180024",
+                "facilityName": "SPRING VIEW HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2018-11-16",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180046",
+                "facilityName": "BOURBON COMMUNITY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2018-11-16",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180101",
+                "facilityName": "GEORGETOWN COMMUNITY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2018-11-16",
+                "overallRating": null,
+                "totalFines": null
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 0,
+              "lowRatedFacilityCount": 0,
+              "averageOverallRating": null,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "HARGIS & ASSOCIATES, LLC",
+            "facilityCount": 4,
+            "totalBeds": 397,
+            "avgTotalMargin": 0.017693027097760862,
+            "facilities": [
+              {
+                "ccn": "185133",
+                "facilityName": "TRADEWATER POINTE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-16",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185138",
+                "facilityName": "NAZARETH HOME INC.",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2023-08-31",
+                "overallRating": 5,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185263",
+                "facilityName": "DAWSON POINTE  LLC",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-14",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185306",
+                "facilityName": "RIDGEWOOD TERRACE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-13",
+                "overallRating": 4,
+                "totalFines": 0
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 4,
+              "lowRatedFacilityCount": 1,
+              "averageOverallRating": 3.5,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "HISTORIC LIFEPOINT HOSPITALS LLC",
+            "facilityCount": 4,
+            "totalBeds": 272,
+            "avgTotalMargin": 0.13032406786815404,
+            "facilities": [
+              {
+                "ccn": "180019",
+                "facilityName": "MEADOWVIEW REGIONAL MEDICAL CENTER",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "1998-12-01",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180024",
+                "facilityName": "SPRING VIEW HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2003-10-01",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180046",
+                "facilityName": "BOURBON COMMUNITY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "1999-05-11",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "180101",
+                "facilityName": "GEORGETOWN COMMUNITY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2002-06-26",
+                "overallRating": null,
+                "totalFines": null
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 0,
+              "lowRatedFacilityCount": 0,
+              "averageOverallRating": null,
+              "publishedFineAmount": 0
             }
           },
           {
@@ -516,220 +688,10 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "DSB ACQUISITION LLC",
-            "facilityCount": 4,
-            "totalBeds": 272,
-            "avgTotalMargin": 0.13032406786815404,
-            "facilities": [
-              {
-                "ccn": "180019",
-                "facilityName": "MEADOWVIEW REGIONAL MEDICAL CENTER",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2018-11-16",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180024",
-                "facilityName": "SPRING VIEW HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2018-11-16",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180046",
-                "facilityName": "BOURBON COMMUNITY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2018-11-16",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180101",
-                "facilityName": "GEORGETOWN COMMUNITY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2018-11-16",
-                "overallRating": null,
-                "totalFines": null
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 0,
-              "lowRatedFacilityCount": 0,
-              "averageOverallRating": null,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "HARGIS & ASSOCIATES, LLC",
-            "facilityCount": 4,
-            "totalBeds": 397,
-            "avgTotalMargin": 0.017693027097760862,
-            "facilities": [
-              {
-                "ccn": "185133",
-                "facilityName": "TRADEWATER POINTE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-16",
-                "overallRating": 3,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185138",
-                "facilityName": "NAZARETH HOME INC.",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2023-08-31",
-                "overallRating": 5,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185263",
-                "facilityName": "DAWSON POINTE  LLC",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-14",
-                "overallRating": 2,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185306",
-                "facilityName": "RIDGEWOOD TERRACE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-13",
-                "overallRating": 4,
-                "totalFines": 0
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 4,
-              "lowRatedFacilityCount": 1,
-              "averageOverallRating": 3.5,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "HISTORIC LIFEPOINT HOSPITALS LLC",
-            "facilityCount": 4,
-            "totalBeds": 272,
-            "avgTotalMargin": 0.13032406786815404,
-            "facilities": [
-              {
-                "ccn": "180019",
-                "facilityName": "MEADOWVIEW REGIONAL MEDICAL CENTER",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "1998-12-01",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180024",
-                "facilityName": "SPRING VIEW HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2003-10-01",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180046",
-                "facilityName": "BOURBON COMMUNITY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "1999-05-11",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "180101",
-                "facilityName": "GEORGETOWN COMMUNITY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2002-06-26",
-                "overallRating": null,
-                "totalFines": null
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 0,
-              "lowRatedFacilityCount": 0,
-              "averageOverallRating": null,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "OVATION HEALTH",
-            "facilityCount": 3,
-            "totalBeds": 156,
-            "avgTotalMargin": 0.05296044466556219,
-            "facilities": [
-              {
-                "ccn": "180051",
-                "facilityName": "JENNIE STUART MEDICAL CENTER",
-                "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
-                "percentageOwnership": null,
-                "associationDate": "2007-12-01",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "181322",
-                "facilityName": "CALDWELL COUNTY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
-                "percentageOwnership": null,
-                "associationDate": "1998-10-28",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "181323",
-                "facilityName": "OHIO COUNTY HOSPITAL",
-                "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
-                "percentageOwnership": null,
-                "associationDate": "1984-03-01",
-                "overallRating": null,
-                "totalFines": null
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 0,
-              "lowRatedFacilityCount": 0,
-              "averageOverallRating": null,
-              "publishedFineAmount": 0
-            }
-          },
-          {
             "ownerOrganizationName": "BRENDA LOWRY IRRV TR FBO JAMES LOWRY",
             "facilityCount": 3,
             "totalBeds": 229,
-            "avgTotalMargin": -0.001593218138926693,
+            "avgTotalMargin": -0.0015932181389266935,
             "facilities": [
               {
                 "ccn": "185133",
@@ -758,6 +720,186 @@ export const OWNERSHIP_NETWORK = {
                 "role": "ADP OF THE SNF",
                 "percentageOwnership": null,
                 "associationDate": "2025-12-31",
+                "overallRating": 4,
+                "totalFines": 0
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 3,
+              "lowRatedFacilityCount": 1,
+              "averageOverallRating": 3,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "CONCORD HEALTH SYSTEMS MANAGEMENT GROUP INC",
+            "facilityCount": 3,
+            "totalBeds": 229,
+            "avgTotalMargin": -0.0015932181389266935,
+            "facilities": [
+              {
+                "ccn": "185133",
+                "facilityName": "TRADEWATER POINTE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-16",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185263",
+                "facilityName": "DAWSON POINTE  LLC",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-14",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185306",
+                "facilityName": "RIDGEWOOD TERRACE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-13",
+                "overallRating": 4,
+                "totalFines": 0
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 3,
+              "lowRatedFacilityCount": 1,
+              "averageOverallRating": 3,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "CONCORD PROFESSIONAL PROPERTIES LLC",
+            "facilityCount": 3,
+            "totalBeds": 229,
+            "avgTotalMargin": -0.0015932181389266935,
+            "facilities": [
+              {
+                "ccn": "185133",
+                "facilityName": "TRADEWATER POINTE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-16",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185263",
+                "facilityName": "DAWSON POINTE  LLC",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-14",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185306",
+                "facilityName": "RIDGEWOOD TERRACE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-13",
+                "overallRating": 4,
+                "totalFines": 0
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 3,
+              "lowRatedFacilityCount": 1,
+              "averageOverallRating": 3,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "DAVID LOWRY IRRV TR FBO MATTHEW LOWRY",
+            "facilityCount": 3,
+            "totalBeds": 229,
+            "avgTotalMargin": -0.0015932181389266935,
+            "facilities": [
+              {
+                "ccn": "185133",
+                "facilityName": "TRADEWATER POINTE",
+                "facilityType": "snf",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "25.5",
+                "associationDate": "2025-12-31",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185263",
+                "facilityName": "DAWSON POINTE  LLC",
+                "facilityType": "snf",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "25.5",
+                "associationDate": "2025-12-31",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185306",
+                "facilityName": "RIDGEWOOD TERRACE",
+                "facilityType": "snf",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "25.5",
+                "associationDate": "2025-12-31",
+                "overallRating": 4,
+                "totalFines": 0
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 3,
+              "lowRatedFacilityCount": 1,
+              "averageOverallRating": 3,
+              "publishedFineAmount": 0
+            }
+          },
+          {
+            "ownerOrganizationName": "JAMES LOWRY FAMILY IRRV TR",
+            "facilityCount": 3,
+            "totalBeds": 229,
+            "avgTotalMargin": -0.0015932181389266935,
+            "facilities": [
+              {
+                "ccn": "185133",
+                "facilityName": "TRADEWATER POINTE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-16",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185263",
+                "facilityName": "DAWSON POINTE  LLC",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-14",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "185306",
+                "facilityName": "RIDGEWOOD TERRACE",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-01-13",
                 "overallRating": 4,
                 "totalFines": 0
               }
@@ -816,182 +958,47 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "CONCORD PROFESSIONAL PROPERTIES LLC",
+            "ownerOrganizationName": "OVATION HEALTH",
             "facilityCount": 3,
-            "totalBeds": 229,
-            "avgTotalMargin": -0.001593218138926693,
+            "totalBeds": 156,
+            "avgTotalMargin": 0.05296044466556219,
             "facilities": [
               {
-                "ccn": "185133",
-                "facilityName": "TRADEWATER POINTE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
+                "ccn": "180051",
+                "facilityName": "JENNIE STUART MEDICAL CENTER",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
                 "percentageOwnership": null,
-                "associationDate": "2025-01-16",
-                "overallRating": 3,
-                "totalFines": 0
+                "associationDate": "2007-12-01",
+                "overallRating": null,
+                "totalFines": null
               },
               {
-                "ccn": "185263",
-                "facilityName": "DAWSON POINTE  LLC",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
+                "ccn": "181322",
+                "facilityName": "CALDWELL COUNTY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
                 "percentageOwnership": null,
-                "associationDate": "2025-01-14",
-                "overallRating": 2,
-                "totalFines": 0
+                "associationDate": "1998-10-28",
+                "overallRating": null,
+                "totalFines": null
               },
               {
-                "ccn": "185306",
-                "facilityName": "RIDGEWOOD TERRACE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
+                "ccn": "181323",
+                "facilityName": "OHIO COUNTY HOSPITAL",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
                 "percentageOwnership": null,
-                "associationDate": "2025-01-13",
-                "overallRating": 4,
-                "totalFines": 0
+                "associationDate": "1984-03-01",
+                "overallRating": null,
+                "totalFines": null
               }
             ],
             "qualityContext": {
               "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 3,
-              "lowRatedFacilityCount": 1,
-              "averageOverallRating": 3,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "DAVID LOWRY IRRV TR FBO MATTHEW LOWRY",
-            "facilityCount": 3,
-            "totalBeds": 229,
-            "avgTotalMargin": -0.001593218138926693,
-            "facilities": [
-              {
-                "ccn": "185133",
-                "facilityName": "TRADEWATER POINTE",
-                "facilityType": "snf",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "25.5",
-                "associationDate": "2025-12-31",
-                "overallRating": 3,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185263",
-                "facilityName": "DAWSON POINTE  LLC",
-                "facilityType": "snf",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "25.5",
-                "associationDate": "2025-12-31",
-                "overallRating": 2,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185306",
-                "facilityName": "RIDGEWOOD TERRACE",
-                "facilityType": "snf",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "25.5",
-                "associationDate": "2025-12-31",
-                "overallRating": 4,
-                "totalFines": 0
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 3,
-              "lowRatedFacilityCount": 1,
-              "averageOverallRating": 3,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "CONCORD HEALTH SYSTEMS MANAGEMENT GROUP INC",
-            "facilityCount": 3,
-            "totalBeds": 229,
-            "avgTotalMargin": -0.001593218138926693,
-            "facilities": [
-              {
-                "ccn": "185133",
-                "facilityName": "TRADEWATER POINTE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-16",
-                "overallRating": 3,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185263",
-                "facilityName": "DAWSON POINTE  LLC",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-14",
-                "overallRating": 2,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185306",
-                "facilityName": "RIDGEWOOD TERRACE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-13",
-                "overallRating": 4,
-                "totalFines": 0
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 3,
-              "lowRatedFacilityCount": 1,
-              "averageOverallRating": 3,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "JAMES LOWRY FAMILY IRRV TR",
-            "facilityCount": 3,
-            "totalBeds": 229,
-            "avgTotalMargin": -0.001593218138926693,
-            "facilities": [
-              {
-                "ccn": "185133",
-                "facilityName": "TRADEWATER POINTE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-16",
-                "overallRating": 3,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185263",
-                "facilityName": "DAWSON POINTE  LLC",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-14",
-                "overallRating": 2,
-                "totalFines": 0
-              },
-              {
-                "ccn": "185306",
-                "facilityName": "RIDGEWOOD TERRACE",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-01-13",
-                "overallRating": 4,
-                "totalFines": 0
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 3,
-              "lowRatedFacilityCount": 1,
-              "averageOverallRating": 3,
+              "ratedFacilityCount": 0,
+              "lowRatedFacilityCount": 0,
+              "averageOverallRating": null,
               "publishedFineAmount": 0
             }
           },
@@ -2967,6 +2974,121 @@ export const OWNERSHIP_NETWORK = {
         "note": "Owner organizations controlling more than one loaded facility — a review candidate list for common-ownership analysis, never itself a finding of anticompetitive conduct, quality failure, or program integrity violation.",
         "chains": [
           {
+            "ownerOrganizationName": "LCE PARTNERS LLC",
+            "facilityCount": 10,
+            "totalBeds": 1475,
+            "avgTotalMargin": 0.07317908726641845,
+            "facilities": [
+              {
+                "ccn": "105135",
+                "facilityName": "RIVERWOOD CENTER",
+                "facilityType": "snf",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 2,
+                "totalFines": 34778
+              },
+              {
+                "ccn": "105305",
+                "facilityName": "FAIRWAY OAKS CENTER",
+                "facilityType": "snf",
+                "role": "INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105324",
+                "facilityName": "BAYVIEW CENTER",
+                "facilityType": "snf",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 5,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105398",
+                "facilityName": "TIERRA PINES CENTER",
+                "facilityType": "snf",
+                "role": "INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 2,
+                "totalFines": 4147
+              },
+              {
+                "ccn": "105402",
+                "facilityName": "BRIDGEVIEW CENTER",
+                "facilityType": "snf",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 4,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105589",
+                "facilityName": "COQUINA CENTER",
+                "facilityType": "snf",
+                "role": "INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 3,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105620",
+                "facilityName": "HIGHLANDS LAKE CENTER",
+                "facilityType": "snf",
+                "role": "INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 2,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105643",
+                "facilityName": "ISLAND LAKE CENTER",
+                "facilityType": "snf",
+                "role": "DIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": null,
+                "associationDate": "2021-01-01",
+                "overallRating": 4,
+                "totalFines": 0
+              },
+              {
+                "ccn": "105673",
+                "facilityName": "INDIAN RIVER CENTER",
+                "facilityType": "snf",
+                "role": "INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 2,
+                "totalFines": 74386
+              },
+              {
+                "ccn": "105855",
+                "facilityName": "RULEME CENTER",
+                "facilityType": "snf",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2021-01-01",
+                "overallRating": 4,
+                "totalFines": 24889
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 10,
+              "lowRatedFacilityCount": 5,
+              "averageOverallRating": 3,
+              "publishedFineAmount": 138200
+            }
+          },
+          {
             "ownerOrganizationName": "AG HOLDINGS, INC.",
             "facilityCount": 9,
             "totalBeds": 1015,
@@ -3074,8 +3196,8 @@ export const OWNERSHIP_NETWORK = {
           {
             "ownerOrganizationName": "GABRIEL LIVING CENTER, LLC",
             "facilityCount": 9,
-            "totalBeds": 2710,
-            "avgTotalMargin": 0.04806297779305887,
+            "totalBeds": 1355,
+            "avgTotalMargin": 0.07453802636709972,
             "facilities": [
               {
                 "ccn": "105135",
@@ -3377,88 +3499,88 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "DEBBIE KLURMAN 1994 TRUST",
+            "ownerOrganizationName": "ASTON HEALTHCARE LLC",
             "facilityCount": 7,
-            "totalBeds": 778,
-            "avgTotalMargin": 0.04888331348008295,
+            "totalBeds": 976,
+            "avgTotalMargin": 0.08094826441411317,
             "facilities": [
               {
-                "ccn": "105304",
-                "facilityName": "AVANTE AT LEESBURG",
+                "ccn": "105305",
+                "facilityName": "FAIRWAY OAKS CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-03-16",
                 "overallRating": 2,
                 "totalFines": 0
               },
               {
-                "ccn": "105333",
-                "facilityName": "AVANTE AT MT. DORA",
+                "ccn": "105398",
+                "facilityName": "TIERRA PINES CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1994-04-01",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2022-01-01",
+                "overallRating": 2,
+                "totalFines": 4147
+              },
+              {
+                "ccn": "105589",
+                "facilityName": "COQUINA CENTER",
+                "facilityType": "snf",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-07-09",
                 "overallRating": 3,
                 "totalFines": 0
               },
               {
-                "ccn": "105372",
-                "facilityName": "AVANTE AT LAKE WORTH",
+                "ccn": "105620",
+                "facilityName": "HIGHLANDS LAKE CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
-                "overallRating": 1,
-                "totalFines": 28275
-              },
-              {
-                "ccn": "105521",
-                "facilityName": "AVANTE AT BOCA RATON",
-                "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
-                "overallRating": 1,
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-07-09",
+                "overallRating": 2,
                 "totalFines": 0
               },
               {
-                "ccn": "105670",
-                "facilityName": "AVANTE AT ST. CLOUD",
+                "ccn": "105643",
+                "facilityName": "ISLAND LAKE CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2022-01-01",
                 "overallRating": 4,
                 "totalFines": 0
               },
               {
-                "ccn": "106027",
-                "facilityName": "AVANTE AT ORLANDO",
+                "ccn": "105673",
+                "facilityName": "INDIAN RIVER CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
-                "overallRating": 3,
-                "totalFines": 0
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2025-05-03",
+                "overallRating": 2,
+                "totalFines": 74386
               },
               {
-                "ccn": "106084",
-                "facilityName": "AVANTE AT OCALA",
+                "ccn": "105855",
+                "facilityName": "RULEME CENTER",
                 "facilityType": "snf",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "7.68",
-                "associationDate": "1989-06-20",
-                "overallRating": 1,
-                "totalFines": 0
+                "role": "ADP OF THE SNF",
+                "percentageOwnership": null,
+                "associationDate": "2022-01-01",
+                "overallRating": 4,
+                "totalFines": 24889
               }
             ],
             "qualityContext": {
               "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
               "ratedFacilityCount": 7,
               "lowRatedFacilityCount": 4,
-              "averageOverallRating": 2.142857142857143,
-              "publishedFineAmount": 28275
+              "averageOverallRating": 2.7142857142857144,
+              "publishedFineAmount": 103422
             }
           },
           {
@@ -3547,88 +3669,88 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "ASTON HEALTHCARE LLC",
+            "ownerOrganizationName": "DEBBIE KLURMAN 1994 TRUST",
             "facilityCount": 7,
-            "totalBeds": 1953,
-            "avgTotalMargin": 0.054086037311620254,
+            "totalBeds": 778,
+            "avgTotalMargin": 0.04888331348008296,
             "facilities": [
               {
-                "ccn": "105305",
-                "facilityName": "FAIRWAY OAKS CENTER",
+                "ccn": "105304",
+                "facilityName": "AVANTE AT LEESBURG",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-03-16",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
                 "overallRating": 2,
                 "totalFines": 0
               },
               {
-                "ccn": "105398",
-                "facilityName": "TIERRA PINES CENTER",
+                "ccn": "105333",
+                "facilityName": "AVANTE AT MT. DORA",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2022-01-01",
-                "overallRating": 2,
-                "totalFines": 4147
-              },
-              {
-                "ccn": "105589",
-                "facilityName": "COQUINA CENTER",
-                "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-07-09",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1994-04-01",
                 "overallRating": 3,
                 "totalFines": 0
               },
               {
-                "ccn": "105620",
-                "facilityName": "HIGHLANDS LAKE CENTER",
+                "ccn": "105372",
+                "facilityName": "AVANTE AT LAKE WORTH",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-07-09",
-                "overallRating": 2,
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
+                "overallRating": 1,
+                "totalFines": 28275
+              },
+              {
+                "ccn": "105521",
+                "facilityName": "AVANTE AT BOCA RATON",
+                "facilityType": "snf",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
+                "overallRating": 1,
                 "totalFines": 0
               },
               {
-                "ccn": "105643",
-                "facilityName": "ISLAND LAKE CENTER",
+                "ccn": "105670",
+                "facilityName": "AVANTE AT ST. CLOUD",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2022-01-01",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
                 "overallRating": 4,
                 "totalFines": 0
               },
               {
-                "ccn": "105673",
-                "facilityName": "INDIAN RIVER CENTER",
+                "ccn": "106027",
+                "facilityName": "AVANTE AT ORLANDO",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2025-05-03",
-                "overallRating": 2,
-                "totalFines": 74386
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
+                "overallRating": 3,
+                "totalFines": 0
               },
               {
-                "ccn": "105855",
-                "facilityName": "RULEME CENTER",
+                "ccn": "106084",
+                "facilityName": "AVANTE AT OCALA",
                 "facilityType": "snf",
-                "role": "ADP OF THE SNF",
-                "percentageOwnership": null,
-                "associationDate": "2022-01-01",
-                "overallRating": 4,
-                "totalFines": 24889
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "7.68",
+                "associationDate": "1989-06-20",
+                "overallRating": 1,
+                "totalFines": 0
               }
             ],
             "qualityContext": {
               "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
               "ratedFacilityCount": 7,
               "lowRatedFacilityCount": 4,
-              "averageOverallRating": 2.7142857142857144,
-              "publishedFineAmount": 103422
+              "averageOverallRating": 2.142857142857143,
+              "publishedFineAmount": 28275
             }
           },
           {
@@ -3707,6 +3829,71 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
+            "ownerOrganizationName": "UHS OF DELAWARE INC",
+            "facilityCount": 5,
+            "totalBeds": 550,
+            "avgTotalMargin": 0.04296747004044904,
+            "facilities": [
+              {
+                "ccn": "100299",
+                "facilityName": "LAKEWOOD RANCH MEDICAL CENTER",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "percentageOwnership": "100",
+                "associationDate": "2006-12-31",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104017",
+                "facilityName": "WINDMOOR HEALTHCARE",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "percentageOwnership": "100",
+                "associationDate": "2010-11-15",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104069",
+                "facilityName": "WEKIVA SPRINGS CENTER  LLC",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "percentageOwnership": "100",
+                "associationDate": "2010-11-15",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104073",
+                "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "percentageOwnership": "100",
+                "associationDate": "2010-11-15",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104080",
+                "facilityName": "CORAL SHORES BEHAVIORAL HEALTH",
+                "facilityType": "hospital",
+                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "percentageOwnership": "100",
+                "associationDate": "2013-08-01",
+                "overallRating": null,
+                "totalFines": null
+              }
+            ],
+            "qualityContext": {
+              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
+              "ratedFacilityCount": 0,
+              "lowRatedFacilityCount": 0,
+              "averageOverallRating": null,
+              "publishedFineAmount": 0
+            }
+          },
+          {
             "ownerOrganizationName": "UNIVERSAL HEALTH SERVICES INC",
             "facilityCount": 5,
             "totalBeds": 550,
@@ -3772,58 +3959,48 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "UHS OF DELAWARE INC",
-            "facilityCount": 5,
-            "totalBeds": 550,
-            "avgTotalMargin": 0.04296747004044904,
+            "ownerOrganizationName": "BAYCARE HEALTH SYSTEM, INC.",
+            "facilityCount": 4,
+            "totalBeds": 1047,
+            "avgTotalMargin": 0.1060489469074762,
             "facilities": [
               {
-                "ccn": "100299",
-                "facilityName": "LAKEWOOD RANCH MEDICAL CENTER",
+                "ccn": "100052",
+                "facilityName": "WINTER HAVEN HOSPITAL",
                 "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
                 "percentageOwnership": "100",
-                "associationDate": "2006-12-31",
+                "associationDate": "2013-08-30",
                 "overallRating": null,
                 "totalFines": null
               },
               {
-                "ccn": "104017",
-                "facilityName": "WINDMOOR HEALTHCARE",
+                "ccn": "100067",
+                "facilityName": "ST. ANTHONYS HOSPITAL",
                 "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
                 "percentageOwnership": "100",
-                "associationDate": "2010-11-15",
+                "associationDate": "2024-07-01",
                 "overallRating": null,
                 "totalFines": null
               },
               {
-                "ccn": "104069",
-                "facilityName": "WEKIVA SPRINGS CENTER  LLC",
+                "ccn": "100121",
+                "facilityName": "BARTOW REGIONAL MEDICAL CENTER",
                 "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
                 "percentageOwnership": "100",
-                "associationDate": "2010-11-15",
+                "associationDate": "2015-10-15",
                 "overallRating": null,
                 "totalFines": null
               },
               {
-                "ccn": "104073",
-                "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
+                "ccn": "100132",
+                "facilityName": "SOUTH FLORIDA BAPTIST HOSPITAL",
                 "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
+                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
                 "percentageOwnership": "100",
-                "associationDate": "2010-11-15",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "104080",
-                "facilityName": "CORAL SHORES BEHAVIORAL HEALTH",
-                "facilityType": "hospital",
-                "role": "OPERATIONAL/MANAGERIAL CONTROL",
-                "percentageOwnership": "100",
-                "associationDate": "2013-08-01",
+                "associationDate": "2024-07-01",
                 "overallRating": null,
                 "totalFines": null
               }
@@ -4002,110 +4179,10 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "BAYCARE HEALTH SYSTEM, INC.",
-            "facilityCount": 4,
-            "totalBeds": 1047,
-            "avgTotalMargin": 0.1060489469074762,
-            "facilities": [
-              {
-                "ccn": "100052",
-                "facilityName": "WINTER HAVEN HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2013-08-30",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "100067",
-                "facilityName": "ST. ANTHONYS HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2024-07-01",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "100121",
-                "facilityName": "BARTOW REGIONAL MEDICAL CENTER",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2015-10-15",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "100132",
-                "facilityName": "SOUTH FLORIDA BAPTIST HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER DIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2024-07-01",
-                "overallRating": null,
-                "totalFines": null
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 0,
-              "lowRatedFacilityCount": 0,
-              "averageOverallRating": null,
-              "publishedFineAmount": 0
-            }
-          },
-          {
-            "ownerOrganizationName": "PSYCHIATRIC SOLUTIONS, INC.",
-            "facilityCount": 3,
-            "totalBeds": 350,
-            "avgTotalMargin": 0.03280013526778676,
-            "facilities": [
-              {
-                "ccn": "104017",
-                "facilityName": "WINDMOOR HEALTHCARE",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2005-11-10",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "104069",
-                "facilityName": "WEKIVA SPRINGS CENTER  LLC",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2006-04-28",
-                "overallRating": null,
-                "totalFines": null
-              },
-              {
-                "ccn": "104073",
-                "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
-                "facilityType": "hospital",
-                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
-                "percentageOwnership": "100",
-                "associationDate": "2009-08-11",
-                "overallRating": null,
-                "totalFines": null
-              }
-            ],
-            "qualityContext": {
-              "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
-              "ratedFacilityCount": 0,
-              "lowRatedFacilityCount": 0,
-              "averageOverallRating": null,
-              "publishedFineAmount": 0
-            }
-          },
-          {
             "ownerOrganizationName": "PREMIER BEHAVIORAL SOLUTIONS, INC.",
             "facilityCount": 3,
             "totalBeds": 350,
-            "avgTotalMargin": 0.03280013526778676,
+            "avgTotalMargin": 0.032800135267786766,
             "facilities": [
               {
                 "ccn": "104017",
@@ -4147,11 +4224,42 @@ export const OWNERSHIP_NETWORK = {
             }
           },
           {
-            "ownerOrganizationName": "WELLS FARGO BANK, N.A.",
-            "facilityCount": 2,
-            "totalBeds": 147,
-            "avgTotalMargin": 0.05208262658414528,
-            "facilities": [],
+            "ownerOrganizationName": "PSYCHIATRIC SOLUTIONS, INC.",
+            "facilityCount": 3,
+            "totalBeds": 350,
+            "avgTotalMargin": 0.032800135267786766,
+            "facilities": [
+              {
+                "ccn": "104017",
+                "facilityName": "WINDMOOR HEALTHCARE",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2005-11-10",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104069",
+                "facilityName": "WEKIVA SPRINGS CENTER  LLC",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2006-04-28",
+                "overallRating": null,
+                "totalFines": null
+              },
+              {
+                "ccn": "104073",
+                "facilityName": "EMERALD COAST BEHAVIORAL HOSPITAL",
+                "facilityType": "hospital",
+                "role": "5% OR GREATER INDIRECT OWNERSHIP INTEREST",
+                "percentageOwnership": "100",
+                "associationDate": "2009-08-11",
+                "overallRating": null,
+                "totalFines": null
+              }
+            ],
             "qualityContext": {
               "note": "Public CMS nursing-facility ratings and fines joined by CCN for contextual chain review. Missing values mean no comparable row was available; they are never imputed.",
               "ratedFacilityCount": 0,
