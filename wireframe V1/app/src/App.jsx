@@ -1252,9 +1252,9 @@ function AppShell() {
               onChange={(e) => switchProductState(e.target.value)}
               title="Switch DecisionPro state product"
             >
-              <option value="KY">DecisionPro Kentucky</option>
-              <option value="FL">DecisionPro Florida</option>
-              {westVirginiaPackActive && <option value="WV">DecisionPro West Virginia</option>}
+              <option value="KY">{view === 'efficiency' ? 'Kentucky' : 'DecisionPro Kentucky'}</option>
+              <option value="FL">{view === 'efficiency' ? 'Florida' : 'DecisionPro Florida'}</option>
+              {westVirginiaPackActive && <option value="WV">West Virginia</option>}
             </select>
           </div> : null}
           {selectedRole && roleProfile ? (
