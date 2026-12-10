@@ -847,7 +847,7 @@ async function cmdCountyAccessContext() {
     await build.Run();
     for (const r of build.Checks) log(`accuracy ${r.check_id} ${r.ok ? 'PASS' : 'FAIL'} expected=${r.expected} actual=${r.actual} (${r.detail})`);
     if (build.Status !== 'SUCCEEDED') throw new Error(`county-access-context: ${build.ErrorMessage}`);
-    const exporter = new ExportCountyAccessContextForUi(c, build.Checks, build.Notes);
+    const exporter = new ExportCountyAccessContextForUi(c);
     await exporter.Run();
     if (exporter.Status !== 'SUCCEEDED') throw new Error(exporter.ErrorMessage);
     log(`export county-access-context OK counties=${exporter.CountyCount} path=${exporter.ExportPath}`);

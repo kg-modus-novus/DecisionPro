@@ -32,7 +32,7 @@ filters, demo-mode draft targets) holds no business datum and is never authorita
 
 | Business object | Disposition | Owner | Persistence | State diagram | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Published aggregate county counts | D1 | XenoDroid BW export `county-access-context` | BW | BW | Read-only in the app |
+| Published aggregate county count (state, canonical county and source period) | D1 | `BuildCountyAccessContext`, `xenodroid-bw/src/molecules/BuildCountyAccessContext.ts` | `bw_dso.dso_county_access_context` | [County access context reconciliation](planning/county-access-context-reconciliation.md). Absent → staged → loaded after reconciliation, or staged → failed. | `county-access-context` and the depot exporter read the same completed REAL snapshot and its checks. The app reads a projection. |
 | MCPAR plan-period record | D1 | XenoDroid BW export `mcpar-plan-period` | BW | BW | Read-only in the app |
 | Published fee schedules and Medicare amounts | D1 | Sourced research file `sourced/fees.json` (simple mode, Director exception 2026-10-01) | research file | n/a (read-only) | Read by `FeeComparison` |
 | Published county payments and deprivation index | D1 | Sourced research file `sourced/rural.json` | research file | n/a (read-only) | Read by `PaymentRedistributionScenario` |

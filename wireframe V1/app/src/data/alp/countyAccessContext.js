@@ -7,22 +7,30 @@
  */
 export const COUNTY_ACCESS_CONTEXT = {
   "schema": "decisionpro/county-access-context/v1",
-  "generatedAt": "2026-09-02T18:12:55.341Z",
+  "generatedAt": "2026-12-10T17:48:11.030Z",
   "loadClass": "REAL",
-  "note": "Each county row joins publisher facts by county name; a null means that source has no row for the county, never an imputed value. Members/eligibles are point-in-time counts, not people served or access.",
+  "note": "County rows use HRSA AHRF county identities. Missing or unreconciled source values are withheld. Members and eligibles are point-in-time counts.",
   "sourceNotes": [
+    "HRSA AHRF 2024-2025 primary-care HPSA code (hpsa_prim_care_25) for 187 KY+FL counties.",
     "Kentucky members from KYDWMMCC20260713.pdf (coverage month 2026-07), 120 counties, sha256 03e4da14aea6…",
     "Florida eligibles from age-by-county-202607.pdf (sha256 7005ea8ba1ae…), 67 counties.",
-    "HRSA AHRF 2024-2025 primary-care HPSA code (hpsa_prim_care_25) for 187 KY+FL counties."
+    "HCRIS Medicaid day shares divide Medicaid days by all patient days where each facility report in the county rollup has both figures. Other shares are withheld."
   ],
   "reconciliation": {
     "status": "PASS",
     "claimAllowed": true,
     "checks": [
       {
+        "check_id": "COUNTY-AHRF-ROWS",
+        "ok": true,
+        "expected": "120 KY and 67 FL counties with unique FIPS",
+        "actual": "120 KY and 67 FL counties",
+        "detail": "AHRF_2024-2025_CSV.zip field hpsa_prim_care_25"
+      },
+      {
         "check_id": "COUNTY-KY-PDF-COUNTIES",
         "ok": true,
-        "expected": ">=118 Kentucky counties parsed",
+        "expected": "120 unique AHRF Kentucky counties",
         "actual": "120",
         "detail": "KYDWMMCC20260713.pdf coverage month 2026-07"
       },
@@ -36,7 +44,7 @@ export const COUNTY_ACCESS_CONTEXT = {
       {
         "check_id": "COUNTY-FL-PDF-COUNTIES",
         "ok": true,
-        "expected": "67 Florida counties parsed",
+        "expected": "67 unique AHRF Florida counties",
         "actual": "67",
         "detail": "age-by-county-202607.pdf"
       },
@@ -48,11 +56,18 @@ export const COUNTY_ACCESS_CONTEXT = {
         "detail": "Sum of the 67 county rows vs the PDF STATE TOTAL row (the total also includes the OTHER STATES and UNKNOWN residual rows, so a small residual is expected)."
       },
       {
-        "check_id": "COUNTY-AHRF-ROWS",
+        "check_id": "COUNTY-SNF-COUNTY-TOTALS",
         "ok": true,
-        "expected": ">=180 KY+FL county rows (120 + 67)",
-        "actual": "187",
-        "detail": "AHRF_2024-2025_CSV.zip field hpsa_prim_care_25"
+        "expected": "KY: 267/25368/103 · FL: 694/84537/234",
+        "actual": "KY: 267/25368/103 · FL: 694/84537/234",
+        "detail": "Facilities / beds / review count. Unmatched publisher groups excluded (KY: 0, FL: 0)."
+      },
+      {
+        "check_id": "COUNTY-HCRIS-COUNTY-TOTALS",
+        "ok": true,
+        "expected": "KY: 391/41250/85 · FL: 970/144008/423",
+        "actual": "KY: 391/41250/85 · FL: 970/144008/423",
+        "detail": "Facilities / beds / review count. Unmatched publisher groups excluded (KY: 0, FL: 5)."
       }
     ]
   },
@@ -80,11 +95,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 153,
-          "hcrisAvgMedicaidDayShare": 0.38447309010339614,
+          "hcrisAvgMedicaidDayShare": 0.7660921680831612,
           "snfBedsPer1kMembers": 12.25,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -105,11 +120,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 25,
-          "hcrisAvgMedicaidDayShare": 0.093459523407132,
+          "hcrisAvgMedicaidDayShare": 0.12415527267012416,
           "snfBedsPer1kMembers": 16.15,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -130,11 +145,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 94,
-          "hcrisAvgMedicaidDayShare": 0.6790627362055933,
+          "hcrisAvgMedicaidDayShare": 0.706671373102718,
           "snfBedsPer1kMembers": 17.39,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -155,11 +170,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 68,
-          "hcrisAvgMedicaidDayShare": 0.6030187640500987,
+          "hcrisAvgMedicaidDayShare": 0.6270821892732931,
           "snfBedsPer1kMembers": 34.47,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -178,13 +193,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 5,
           "lowRatedSnfCount": 3,
           "hcrisFacilityCount": 5,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 540,
-          "hcrisAvgMedicaidDayShare": 0.7188017621145374,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 528,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 35.43,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -205,11 +220,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 99,
-          "hcrisAvgMedicaidDayShare": 0.7795376463052466,
+          "hcrisAvgMedicaidDayShare": 0.7757667169431876,
           "snfBedsPer1kMembers": 18.07,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -228,13 +243,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 0,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 256,
-          "hcrisAvgMedicaidDayShare": 0.7245596286598429,
+          "hcrisAvgMedicaidDayShare": 0.6929606520231996,
           "snfBedsPer1kMembers": 15.9,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -252,14 +267,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 444,
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 6,
+          "hcrisFacilityCount": 7,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 730,
-          "hcrisAvgMedicaidDayShare": 0.6254467180058827,
+          "hcrisTotalBeds": 903,
+          "hcrisAvgMedicaidDayShare": 0.5860561465045052,
           "snfBedsPer1kMembers": 18.03,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -278,13 +293,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 143,
-          "hcrisAvgMedicaidDayShare": 0.3153362332382689,
+          "hcrisAvgMedicaidDayShare": 0.5859121537309708,
           "snfBedsPer1kMembers": 15.95,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -302,14 +317,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 307,
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 4,
+          "hcrisFacilityCount": 7,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 674,
-          "hcrisAvgMedicaidDayShare": 0.5820275923291203,
+          "hcrisTotalBeds": 1218,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 20.16,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -330,11 +345,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 4,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 383,
-          "hcrisAvgMedicaidDayShare": 0.36289272266576433,
+          "hcrisAvgMedicaidDayShare": 0.4742787258880427,
           "snfBedsPer1kMembers": 21.67,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -355,11 +370,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 32,
-          "hcrisAvgMedicaidDayShare": 0.7829245283018867,
+          "hcrisAvgMedicaidDayShare": 0.7553719008264462,
           "snfBedsPer1kMembers": 13.17,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -380,11 +395,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 169,
-          "hcrisAvgMedicaidDayShare": 0.4152559737148445,
+          "hcrisAvgMedicaidDayShare": 0.7423037517685515,
           "snfBedsPer1kMembers": 19.05,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -403,13 +418,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 88,
-          "hcrisAvgMedicaidDayShare": 0.4297359599590309,
+          "hcrisAvgMedicaidDayShare": 0.791137095407558,
           "snfBedsPer1kMembers": 12.47,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -429,12 +444,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 219,
-          "hcrisAvgMedicaidDayShare": 0.46342543013100235,
+          "hcrisTotalBeds": 212,
+          "hcrisAvgMedicaidDayShare": 0.5086245538308293,
           "snfBedsPer1kMembers": 10.65,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -453,13 +468,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 122,
-          "hcrisAvgMedicaidDayShare": 0.7987954830614805,
+          "hcrisAvgMedicaidDayShare": 0.8132545900507228,
           "snfBedsPer1kMembers": 26.85,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -480,11 +495,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 129,
-          "hcrisAvgMedicaidDayShare": 0.778017838346906,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 27.78,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -502,14 +517,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 226,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 3,
+          "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 551,
-          "hcrisAvgMedicaidDayShare": 0.5644820295983086,
+          "hcrisTotalBeds": 325,
+          "hcrisAvgMedicaidDayShare": 0.4914854345558141,
           "snfBedsPer1kMembers": 25.58,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -529,12 +544,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 3,
           "hcrisFacilityCount": 6,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 780,
-          "hcrisAvgMedicaidDayShare": 0.38341848489107133,
+          "hcrisTotalBeds": 786,
+          "hcrisAvgMedicaidDayShare": 0.45258865573169615,
           "snfBedsPer1kMembers": 33.61,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -553,13 +568,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 61,
-          "hcrisAvgMedicaidDayShare": 0.544995187680462,
+          "hcrisAvgMedicaidDayShare": 0.647506421751563,
           "snfBedsPer1kMembers": 40.41,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -580,11 +595,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 103,
-          "hcrisAvgMedicaidDayShare": 0.4132081894559732,
+          "hcrisAvgMedicaidDayShare": 0.7787763431576469,
           "snfBedsPer1kMembers": 20.99,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -605,11 +620,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": 0.7788806707302383,
+          "hcrisAvgMedicaidDayShare": 0.769706746280156,
           "snfBedsPer1kMembers": 11.91,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -628,13 +643,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 121,
-          "hcrisAvgMedicaidDayShare": 0.38744325442021127,
+          "hcrisAvgMedicaidDayShare": 0.799509992842592,
           "snfBedsPer1kMembers": 15.29,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -652,14 +667,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 418,
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 7,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 713,
-          "hcrisAvgMedicaidDayShare": 0.599899849774662,
+          "hcrisFacilityCount": 6,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 642,
+          "hcrisAvgMedicaidDayShare": 0.38004368318197496,
           "snfBedsPer1kMembers": 22.8,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -679,12 +694,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 238,
-          "hcrisAvgMedicaidDayShare": 0.40390300519799016,
+          "hcrisTotalBeds": 254,
+          "hcrisAvgMedicaidDayShare": 0.593100937183384,
           "snfBedsPer1kMembers": 13.02,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -705,11 +720,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 155,
-          "hcrisAvgMedicaidDayShare": 0.38970229567464354,
+          "hcrisAvgMedicaidDayShare": 0.6565698658679515,
           "snfBedsPer1kMembers": 9.85,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -727,14 +742,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 52,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 97,
-          "hcrisAvgMedicaidDayShare": 0.02910266774454325,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 77,
+          "hcrisAvgMedicaidDayShare": 0.6871746095314377,
           "snfBedsPer1kMembers": 11.59,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -752,14 +767,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 101,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisFacilityCount": 3,
+          "hcrisNegativeMarginCount": 3,
           "hcrisTotalBeds": 149,
-          "hcrisAvgMedicaidDayShare": 0.3950454591185407,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 45.31,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -777,14 +792,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 84,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 193,
-          "hcrisAvgMedicaidDayShare": 0.8292419884963024,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 109,
+          "hcrisAvgMedicaidDayShare": 0.7590709761247361,
           "snfBedsPer1kMembers": 30.45,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -803,13 +818,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 7,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 7,
-          "hcrisNegativeMarginCount": 3,
+          "hcrisNegativeMarginCount": 2,
           "hcrisTotalBeds": 1061,
-          "hcrisAvgMedicaidDayShare": 0.565430506288294,
+          "hcrisAvgMedicaidDayShare": 0.45760536060659496,
           "snfBedsPer1kMembers": 22.3,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -827,14 +842,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 74,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 86,
-          "hcrisAvgMedicaidDayShare": 0.7296013761124822,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 172,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 18.89,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -855,11 +870,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 75,
-          "hcrisAvgMedicaidDayShare": 0.753255334862207,
+          "hcrisAvgMedicaidDayShare": 0.7650783599810036,
           "snfBedsPer1kMembers": 19.58,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -878,13 +893,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 111,
-          "hcrisAvgMedicaidDayShare": 0.4428491818272464,
+          "hcrisAvgMedicaidDayShare": 0.7441752672887955,
           "snfBedsPer1kMembers": 14.67,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -902,14 +917,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1303,
           "snfFacilityCount": 12,
           "lowRatedSnfCount": 7,
-          "hcrisFacilityCount": 23,
-          "hcrisNegativeMarginCount": 9,
-          "hcrisTotalBeds": 4111,
-          "hcrisAvgMedicaidDayShare": 0.14158895934352853,
+          "hcrisFacilityCount": 21,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 3810,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 17.8,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -930,11 +945,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 117,
-          "hcrisAvgMedicaidDayShare": 0.3731007539405204,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 16.78,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -955,11 +970,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 4,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 265,
-          "hcrisAvgMedicaidDayShare": 0.28086264595001975,
+          "hcrisAvgMedicaidDayShare": 0.5295145048167453,
           "snfBedsPer1kMembers": 10.56,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -977,14 +992,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 200,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 318,
-          "hcrisAvgMedicaidDayShare": 0.7578015836050302,
+          "hcrisFacilityCount": 5,
+          "hcrisNegativeMarginCount": 4,
+          "hcrisTotalBeds": 518,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 14.51,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1005,11 +1020,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.6773753681684302,
+          "hcrisAvgMedicaidDayShare": 0.7818846254241713,
           "snfBedsPer1kMembers": 23.01,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1030,11 +1045,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": 0.793334171802289,
+          "hcrisAvgMedicaidDayShare": 0.8154732712113781,
           "snfBedsPer1kMembers": 52.65,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1053,13 +1068,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 96,
-          "hcrisAvgMedicaidDayShare": 0.6602570296647019,
+          "hcrisAvgMedicaidDayShare": 0.679865381419312,
           "snfBedsPer1kMembers": 16.77,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1079,12 +1094,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 110,
-          "hcrisAvgMedicaidDayShare": 0.855755802354193,
+          "hcrisTotalBeds": 104,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 12.1,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1104,12 +1119,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 259,
-          "hcrisAvgMedicaidDayShare": 0.6130043847477382,
+          "hcrisTotalBeds": 253,
+          "hcrisAvgMedicaidDayShare": 0.5473414312725606,
           "snfBedsPer1kMembers": 14.34,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1127,14 +1142,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 143,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 222,
-          "hcrisAvgMedicaidDayShare": 0.5915140759861257,
+          "hcrisFacilityCount": 4,
+          "hcrisNegativeMarginCount": 2,
+          "hcrisTotalBeds": 324,
+          "hcrisAvgMedicaidDayShare": 0.655581221550377,
           "snfBedsPer1kMembers": 14.77,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1152,14 +1167,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 118,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 2,
+          "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 143,
-          "hcrisAvgMedicaidDayShare": 0.826709280087276,
+          "hcrisTotalBeds": 261,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 29.8,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1180,11 +1195,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 271,
-          "hcrisAvgMedicaidDayShare": 0.7863011575031005,
+          "hcrisAvgMedicaidDayShare": 0.7148565976314756,
           "snfBedsPer1kMembers": 27.04,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1202,14 +1217,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 45,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 1,
+          "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 45,
-          "hcrisAvgMedicaidDayShare": 0.7393285532399652,
+          "hcrisTotalBeds": 90,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 20.93,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1227,14 +1242,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 602,
           "snfFacilityCount": 7,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 9,
+          "hcrisFacilityCount": 11,
           "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 992,
-          "hcrisAvgMedicaidDayShare": 0.4970680416540289,
+          "hcrisTotalBeds": 1146,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 21,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1255,11 +1270,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 284,
-          "hcrisAvgMedicaidDayShare": 0.8187989319817169,
+          "hcrisAvgMedicaidDayShare": 0.7816596244448344,
           "snfBedsPer1kMembers": 17.33,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1279,12 +1294,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 4,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 242,
-          "hcrisAvgMedicaidDayShare": 0.5250003761934822,
+          "hcrisTotalBeds": 236,
+          "hcrisAvgMedicaidDayShare": 0.5509294678209516,
           "snfBedsPer1kMembers": 31.08,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1305,11 +1320,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 129,
-          "hcrisAvgMedicaidDayShare": 0.543153815762276,
+          "hcrisAvgMedicaidDayShare": 0.7398435018623856,
           "snfBedsPer1kMembers": 15.38,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1329,12 +1344,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 430,
-          "hcrisAvgMedicaidDayShare": 0.5963694177785828,
+          "hcrisTotalBeds": 463,
+          "hcrisAvgMedicaidDayShare": 0.5616209079662762,
           "snfBedsPer1kMembers": 24.93,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1355,11 +1370,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.8011730788348742,
+          "hcrisAvgMedicaidDayShare": 0.8687946937506478,
           "snfBedsPer1kMembers": 14.22,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1380,11 +1395,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 157,
-          "hcrisAvgMedicaidDayShare": 0.6475243900133714,
+          "hcrisAvgMedicaidDayShare": 0.6381324601246435,
           "snfBedsPer1kMembers": 93.84,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1402,14 +1417,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 590,
           "snfFacilityCount": 7,
           "lowRatedSnfCount": 4,
-          "hcrisFacilityCount": 9,
-          "hcrisNegativeMarginCount": 4,
-          "hcrisTotalBeds": 779,
-          "hcrisAvgMedicaidDayShare": 0.7369739764250327,
+          "hcrisFacilityCount": 10,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 857,
+          "hcrisAvgMedicaidDayShare": 0.5903021818652526,
           "snfBedsPer1kMembers": 41.91,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1430,11 +1445,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 51,
-          "hcrisAvgMedicaidDayShare": 0.7944433775046412,
+          "hcrisAvgMedicaidDayShare": 0.8328874621009452,
           "snfBedsPer1kMembers": 8.17,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1452,14 +1467,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 4024,
           "snfFacilityCount": 39,
           "lowRatedSnfCount": 17,
-          "hcrisFacilityCount": 49,
-          "hcrisNegativeMarginCount": 29,
-          "hcrisTotalBeds": 7341,
-          "hcrisAvgMedicaidDayShare": 0.6682288202213219,
+          "hcrisFacilityCount": 52,
+          "hcrisNegativeMarginCount": 18,
+          "hcrisTotalBeds": 7729,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 17.87,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1478,13 +1493,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 358,
-          "hcrisAvgMedicaidDayShare": 0.5142205804025325,
+          "hcrisAvgMedicaidDayShare": 0.41002914679385266,
           "snfBedsPer1kMembers": 23.71,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1505,11 +1520,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 165,
-          "hcrisAvgMedicaidDayShare": 0.3885596898844149,
+          "hcrisAvgMedicaidDayShare": 0.7089423903697335,
           "snfBedsPer1kMembers": 13.69,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1529,12 +1544,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 3,
           "hcrisFacilityCount": 7,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 1161,
-          "hcrisAvgMedicaidDayShare": 0.6302463630800722,
+          "hcrisTotalBeds": 1193,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 22.13,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1555,11 +1570,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 92,
-          "hcrisAvgMedicaidDayShare": 0.8532089788175783,
+          "hcrisAvgMedicaidDayShare": 0.8434644417957886,
           "snfBedsPer1kMembers": 14.61,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1580,11 +1595,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 266,
-          "hcrisAvgMedicaidDayShare": 0.7074397746219744,
+          "hcrisAvgMedicaidDayShare": 0.7720029982107453,
           "snfBedsPer1kMembers": 8.19,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1605,11 +1620,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 137,
-          "hcrisAvgMedicaidDayShare": 0.762317194377396,
+          "hcrisAvgMedicaidDayShare": 0.7624591176268783,
           "snfBedsPer1kMembers": 30.55,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1628,13 +1643,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 500,
-          "hcrisAvgMedicaidDayShare": 0.6910837516821053,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 508,
+          "hcrisAvgMedicaidDayShare": 0.5911427205355009,
           "snfBedsPer1kMembers": 6.35,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1653,13 +1668,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 169,
-          "hcrisAvgMedicaidDayShare": 0.42943646210928077,
+          "hcrisAvgMedicaidDayShare": 0.6922467263955893,
           "snfBedsPer1kMembers": 16.49,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1680,11 +1695,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 109,
-          "hcrisAvgMedicaidDayShare": 0.8670036838850198,
+          "hcrisAvgMedicaidDayShare": 0.8779298198076142,
           "snfBedsPer1kMembers": 28.69,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1703,13 +1718,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 119,
-          "hcrisAvgMedicaidDayShare": 0.4467288951547785,
+          "hcrisAvgMedicaidDayShare": 0.7876667574190035,
           "snfBedsPer1kMembers": 20.87,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1730,11 +1745,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 142,
-          "hcrisAvgMedicaidDayShare": 0.7989205229657664,
+          "hcrisAvgMedicaidDayShare": 0.8005095309585551,
           "snfBedsPer1kMembers": 15.07,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1752,14 +1767,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 94,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 1,
+          "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 94,
-          "hcrisAvgMedicaidDayShare": 0.8822300520719654,
+          "hcrisTotalBeds": 188,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 17.05,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1777,14 +1792,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 128,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 153,
-          "hcrisAvgMedicaidDayShare": 0.41723690634548194,
+          "hcrisFacilityCount": 3,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 281,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 13.75,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1805,11 +1820,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 100,
-          "hcrisAvgMedicaidDayShare": 0.3426812535391551,
+          "hcrisAvgMedicaidDayShare": 0.5882104274307186,
           "snfBedsPer1kMembers": 31.33,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1827,14 +1842,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 170,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 207,
-          "hcrisAvgMedicaidDayShare": 0.7147823411782802,
+          "hcrisFacilityCount": 4,
+          "hcrisNegativeMarginCount": 2,
+          "hcrisTotalBeds": 244,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 20.75,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1853,13 +1868,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 141,
-          "hcrisAvgMedicaidDayShare": 0.560730937113822,
+          "hcrisAvgMedicaidDayShare": 0.4434181267258021,
           "snfBedsPer1kMembers": 43.02,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1878,13 +1893,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 5,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 7,
-          "hcrisNegativeMarginCount": 5,
-          "hcrisTotalBeds": 491,
-          "hcrisAvgMedicaidDayShare": 0.6546031927676375,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 520,
+          "hcrisAvgMedicaidDayShare": 0.6046679559953785,
           "snfBedsPer1kMembers": 14.81,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1905,11 +1920,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 142,
-          "hcrisAvgMedicaidDayShare": 0.9069137407889033,
+          "hcrisAvgMedicaidDayShare": 0.9164766891299446,
           "snfBedsPer1kMembers": 24.48,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1928,13 +1943,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 2,
           "hcrisTotalBeds": 190,
-          "hcrisAvgMedicaidDayShare": 0.5229587996186079,
+          "hcrisAvgMedicaidDayShare": 0.4625095550253642,
           "snfBedsPer1kMembers": 20.38,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1953,13 +1968,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 3,
+          "hcrisNegativeMarginCount": 2,
           "hcrisTotalBeds": 316,
-          "hcrisAvgMedicaidDayShare": 0.5789034013733751,
+          "hcrisAvgMedicaidDayShare": 0.5997018057319565,
           "snfBedsPer1kMembers": 39.13,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -1980,11 +1995,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 65,
-          "hcrisAvgMedicaidDayShare": 0.761203673789634,
+          "hcrisAvgMedicaidDayShare": 0.7987051206592113,
           "snfBedsPer1kMembers": 14.2,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2005,11 +2020,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 230,
-          "hcrisAvgMedicaidDayShare": 0.3633708598312036,
+          "hcrisAvgMedicaidDayShare": 0.6100675432636585,
           "snfBedsPer1kMembers": 21.53,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2027,14 +2042,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 529,
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 6,
+          "hcrisFacilityCount": 7,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 750,
-          "hcrisAvgMedicaidDayShare": 0.5498461008340183,
+          "hcrisTotalBeds": 966,
+          "hcrisAvgMedicaidDayShare": 0.4031741379801606,
           "snfBedsPer1kMembers": 28.25,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2055,11 +2070,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.7287260341701918,
+          "hcrisAvgMedicaidDayShare": 0.7210450083150045,
           "snfBedsPer1kMembers": 6.59,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2080,11 +2095,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 79,
-          "hcrisAvgMedicaidDayShare": 0.8301894512868775,
+          "hcrisAvgMedicaidDayShare": 0.793775518064864,
           "snfBedsPer1kMembers": 29.62,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2105,11 +2120,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 57,
-          "hcrisAvgMedicaidDayShare": 0.8291866028708134,
+          "hcrisAvgMedicaidDayShare": 0.8026901294498382,
           "snfBedsPer1kMembers": 8.7,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2127,16 +2142,15 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 60,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 68,
-          "hcrisAvgMedicaidDayShare": 0.7650163693458943,
+          "hcrisFacilityCount": null,
+          "hcrisNegativeMarginCount": null,
+          "hcrisTotalBeds": null,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 19.97,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
-            "CMS_PROVIDER_DATA",
-            "CMS_HCRIS"
+            "KY_DMS_COUNTY_COUNTS",
+            "CMS_PROVIDER_DATA"
           ]
         },
         {
@@ -2153,13 +2167,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 218,
-          "hcrisAvgMedicaidDayShare": 0.17395204697439243,
+          "hcrisAvgMedicaidDayShare": 0.49361452267945394,
           "snfBedsPer1kMembers": 22.61,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2178,13 +2192,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 84,
-          "hcrisAvgMedicaidDayShare": 0.7268556447648697,
+          "hcrisAvgMedicaidDayShare": 0.6642692011302338,
           "snfBedsPer1kMembers": 17.24,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2203,13 +2217,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 2,
           "hcrisTotalBeds": 153,
-          "hcrisAvgMedicaidDayShare": 0.3974192529778236,
+          "hcrisAvgMedicaidDayShare": 0.6652162088659233,
           "snfBedsPer1kMembers": 24.77,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2228,13 +2242,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 0,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 186,
-          "hcrisAvgMedicaidDayShare": 0.3293135920208487,
+          "hcrisAvgMedicaidDayShare": 0.5454730045280107,
           "snfBedsPer1kMembers": 14.87,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2253,13 +2267,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 75,
-          "hcrisAvgMedicaidDayShare": 0.3855517206804036,
+          "hcrisAvgMedicaidDayShare": 0.7128102615358988,
           "snfBedsPer1kMembers": 7.88,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2279,12 +2293,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 234,
-          "hcrisAvgMedicaidDayShare": 0.8031370656370657,
+          "hcrisTotalBeds": 218,
+          "hcrisAvgMedicaidDayShare": 0.7287744777506281,
           "snfBedsPer1kMembers": 18.77,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2303,13 +2317,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 205,
-          "hcrisAvgMedicaidDayShare": 0.739931961768994,
+          "hcrisAvgMedicaidDayShare": 0.6652979924169622,
           "snfBedsPer1kMembers": 14.53,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2333,8 +2347,8 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 25.22,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA"
           ]
         },
@@ -2352,13 +2366,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 273,
-          "hcrisAvgMedicaidDayShare": 0.7514725643312543,
+          "hcrisAvgMedicaidDayShare": 0.7915269219769648,
           "snfBedsPer1kMembers": 30.19,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2377,13 +2391,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 263,
-          "hcrisAvgMedicaidDayShare": 0.017387616624257845,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 256,
+          "hcrisAvgMedicaidDayShare": 0.4317563669331575,
           "snfBedsPer1kMembers": 17.35,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2402,13 +2416,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 100,
-          "hcrisAvgMedicaidDayShare": 0.7844729249144468,
+          "hcrisAvgMedicaidDayShare": 0.789845180622607,
           "snfBedsPer1kMembers": 29.66,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2427,13 +2441,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 91,
-          "hcrisAvgMedicaidDayShare": 0.9313806926938495,
+          "hcrisAvgMedicaidDayShare": 0.9273498426597345,
           "snfBedsPer1kMembers": 35.53,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2451,14 +2465,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 60,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 2,
+          "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": 0.5887308560786426,
+          "hcrisTotalBeds": 60,
+          "hcrisAvgMedicaidDayShare": 0.6351184461659369,
           "snfBedsPer1kMembers": 14.9,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2477,13 +2491,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 448,
-          "hcrisAvgMedicaidDayShare": 0.3917679820688718,
+          "hcrisNegativeMarginCount": 2,
+          "hcrisTotalBeds": 452,
+          "hcrisAvgMedicaidDayShare": 0.522568632758352,
           "snfBedsPer1kMembers": 24.73,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2501,14 +2515,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 364,
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 7,
+          "hcrisFacilityCount": 6,
           "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 840,
-          "hcrisAvgMedicaidDayShare": 0.7644951472479429,
+          "hcrisTotalBeds": 722,
+          "hcrisAvgMedicaidDayShare": 0.47497914199198354,
           "snfBedsPer1kMembers": 16.78,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2529,11 +2543,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 82,
-          "hcrisAvgMedicaidDayShare": 0.8994865113427345,
+          "hcrisAvgMedicaidDayShare": 0.913557779799818,
           "snfBedsPer1kMembers": 14.5,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2552,13 +2566,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 3,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 564,
-          "hcrisAvgMedicaidDayShare": 0.764129473719103,
+          "hcrisAvgMedicaidDayShare": 0.5907710272709977,
           "snfBedsPer1kMembers": 14.65,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2579,11 +2593,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.7078242537492214,
+          "hcrisAvgMedicaidDayShare": 0.7305309943732564,
           "snfBedsPer1kMembers": 77.72,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2604,11 +2618,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 134,
-          "hcrisAvgMedicaidDayShare": 0.394134331808323,
+          "hcrisAvgMedicaidDayShare": 0.7058661904107707,
           "snfBedsPer1kMembers": 36.23,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2627,13 +2641,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 196,
-          "hcrisAvgMedicaidDayShare": 0.418396021900106,
+          "hcrisAvgMedicaidDayShare": 0.4824769233685248,
           "snfBedsPer1kMembers": 10.82,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2654,11 +2668,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 139,
-          "hcrisAvgMedicaidDayShare": 0.3878328181009896,
+          "hcrisAvgMedicaidDayShare": 0.7349292881409497,
           "snfBedsPer1kMembers": 15.58,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2677,13 +2691,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 225,
-          "hcrisAvgMedicaidDayShare": 0.6074503844914123,
+          "hcrisAvgMedicaidDayShare": 0.6093300159943131,
           "snfBedsPer1kMembers": 12.55,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2701,14 +2715,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 148,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 251,
-          "hcrisAvgMedicaidDayShare": 0.5195127178576232,
+          "hcrisFacilityCount": 4,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 476,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 15.83,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2729,11 +2743,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 123,
-          "hcrisAvgMedicaidDayShare": 0.4712558310729624,
+          "hcrisAvgMedicaidDayShare": 0.7553317706976879,
           "snfBedsPer1kMembers": 17.3,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2752,13 +2766,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": 0.7877168212989109,
+          "hcrisAvgMedicaidDayShare": 0.7244374132308785,
           "snfBedsPer1kMembers": 36.87,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2778,12 +2792,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 233,
-          "hcrisAvgMedicaidDayShare": 0.5535720699687511,
+          "hcrisTotalBeds": 238,
+          "hcrisAvgMedicaidDayShare": 0.5842828129840625,
           "snfBedsPer1kMembers": 15.9,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2802,13 +2816,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.8308771929824561,
+          "hcrisAvgMedicaidDayShare": 0.8378885163929769,
           "snfBedsPer1kMembers": 18.07,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2829,11 +2843,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 75,
-          "hcrisAvgMedicaidDayShare": 0.32803156623997576,
+          "hcrisAvgMedicaidDayShare": 0.6187487242294346,
           "snfBedsPer1kMembers": 13.46,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2852,13 +2866,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.768020022246941,
+          "hcrisAvgMedicaidDayShare": 0.8620152354570637,
           "snfBedsPer1kMembers": 28.86,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2877,13 +2891,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 109,
-          "hcrisAvgMedicaidDayShare": 0.5089254462723136,
+          "hcrisAvgMedicaidDayShare": 0.6555955287164332,
           "snfBedsPer1kMembers": 22.96,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2901,14 +2915,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 567,
           "snfFacilityCount": 7,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 12,
-          "hcrisNegativeMarginCount": 6,
-          "hcrisTotalBeds": 1154,
-          "hcrisAvgMedicaidDayShare": 0.35260246634309017,
+          "hcrisFacilityCount": 15,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 1354,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 13.1,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2929,11 +2943,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 129,
-          "hcrisAvgMedicaidDayShare": 0.8417909608724904,
+          "hcrisAvgMedicaidDayShare": 0.8717707963254326,
           "snfBedsPer1kMembers": 27.2,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2951,14 +2965,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 59,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 85,
-          "hcrisAvgMedicaidDayShare": 0.4103097729722212,
+          "hcrisFacilityCount": 3,
+          "hcrisNegativeMarginCount": 0,
+          "hcrisTotalBeds": 145,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 6.5,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -2979,11 +2993,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 87,
-          "hcrisAvgMedicaidDayShare": 0.7545593387835774,
+          "hcrisAvgMedicaidDayShare": 0.792345088355583,
           "snfBedsPer1kMembers": 23.94,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3002,13 +3016,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 5,
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 447,
-          "hcrisAvgMedicaidDayShare": 0.356100501919606,
+          "hcrisAvgMedicaidDayShare": 0.4033569821768472,
           "snfBedsPer1kMembers": 28.86,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3029,11 +3043,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 100,
-          "hcrisAvgMedicaidDayShare": 0.8362381167949299,
+          "hcrisAvgMedicaidDayShare": 0.7918412476722533,
           "snfBedsPer1kMembers": 27.01,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3054,11 +3068,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 53,
-          "hcrisAvgMedicaidDayShare": 0.2152628280020576,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 5.76,
           "sources": [
-            "KY_DMS_COUNTY_COUNTS",
             "HRSA_AHRF",
+            "KY_DMS_COUNTY_COUNTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3068,7 +3082,7 @@ export const COUNTY_ACCESS_CONTEXT = {
     "FL": {
       "state": "FL",
       "membersLabel": "Medicaid eligibles (AHCA point-in-time count)",
-      "countyCount": 70,
+      "countyCount": 67,
       "countiesWithMembers": 67,
       "countiesWithHpsa": 67,
       "counties": [
@@ -3085,14 +3099,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1272,
           "snfFacilityCount": 9,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 14,
-          "hcrisNegativeMarginCount": 7,
-          "hcrisTotalBeds": 2614,
-          "hcrisAvgMedicaidDayShare": 0.5886501758165816,
+          "hcrisFacilityCount": 13,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 2553,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 30.82,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3111,13 +3125,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 201,
-          "hcrisAvgMedicaidDayShare": 0.5839766190318841,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 32.7,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3135,14 +3149,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 538,
           "snfFacilityCount": 5,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 30,
+          "hcrisFacilityCount": 9,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 806,
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 15.55,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3160,14 +3174,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 240,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 240,
-          "hcrisAvgMedicaidDayShare": 0.626735219953131,
+          "hcrisFacilityCount": 3,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 360,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 39.71,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3186,13 +3200,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 21,
           "lowRatedSnfCount": 11,
           "hcrisFacilityCount": 36,
-          "hcrisNegativeMarginCount": 16,
-          "hcrisTotalBeds": 5162,
-          "hcrisAvgMedicaidDayShare": 0.5559059352693849,
+          "hcrisNegativeMarginCount": 11,
+          "hcrisTotalBeds": 5305,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 31.43,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3210,14 +3224,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 4314,
           "snfFacilityCount": 33,
           "lowRatedSnfCount": 5,
-          "hcrisFacilityCount": 50,
-          "hcrisNegativeMarginCount": 22,
-          "hcrisTotalBeds": 8858,
-          "hcrisAvgMedicaidDayShare": 0.49191555851453983,
+          "hcrisFacilityCount": 47,
+          "hcrisNegativeMarginCount": 13,
+          "hcrisTotalBeds": 8511,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 13.46,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3238,11 +3252,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 256,
-          "hcrisAvgMedicaidDayShare": 0.7777541787906463,
+          "hcrisAvgMedicaidDayShare": 0.7056396828141597,
           "snfBedsPer1kMembers": 76.88,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3260,14 +3274,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1124,
           "snfFacilityCount": 8,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 12,
-          "hcrisNegativeMarginCount": 6,
-          "hcrisTotalBeds": 1833,
-          "hcrisAvgMedicaidDayShare": 0.4791600063938619,
+          "hcrisFacilityCount": 13,
+          "hcrisNegativeMarginCount": 5,
+          "hcrisTotalBeds": 2041,
+          "hcrisAvgMedicaidDayShare": 0.36806579513626775,
           "snfBedsPer1kMembers": 44.14,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3285,14 +3299,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1103,
           "snfFacilityCount": 9,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 11,
-          "hcrisNegativeMarginCount": 4,
-          "hcrisTotalBeds": 1428,
-          "hcrisAvgMedicaidDayShare": 0.5968481454026302,
+          "hcrisFacilityCount": 14,
+          "hcrisNegativeMarginCount": 9,
+          "hcrisTotalBeds": 1627,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 37.86,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3310,14 +3324,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1332,
           "snfFacilityCount": 12,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 16,
-          "hcrisNegativeMarginCount": 9,
-          "hcrisTotalBeds": 1946,
-          "hcrisAvgMedicaidDayShare": 0.6244783072891391,
+          "hcrisFacilityCount": 15,
+          "hcrisNegativeMarginCount": 8,
+          "hcrisTotalBeds": 1849,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 38.94,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3335,14 +3349,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 876,
           "snfFacilityCount": 11,
           "lowRatedSnfCount": 5,
-          "hcrisFacilityCount": 16,
-          "hcrisNegativeMarginCount": 12,
-          "hcrisTotalBeds": 2085,
-          "hcrisAvgMedicaidDayShare": 0.5026683472337686,
+          "hcrisFacilityCount": 15,
+          "hcrisNegativeMarginCount": 10,
+          "hcrisTotalBeds": 1908,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 20.74,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3361,13 +3375,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 6,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 626,
-          "hcrisAvgMedicaidDayShare": 0.5854525722912779,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 621,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 23.39,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3386,13 +3400,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
+          "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 127,
-          "hcrisAvgMedicaidDayShare": 0.45150031765281534,
+          "hcrisAvgMedicaidDayShare": 0.6256689943422192,
           "snfBedsPer1kMembers": 10.1,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3413,11 +3427,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.47496158126225424,
+          "hcrisAvgMedicaidDayShare": 0.5639154886760905,
           "snfBedsPer1kMembers": 13.28,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3435,14 +3449,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 4400,
           "snfFacilityCount": 34,
           "lowRatedSnfCount": 5,
-          "hcrisFacilityCount": 48,
-          "hcrisNegativeMarginCount": 26,
-          "hcrisTotalBeds": 8308,
-          "hcrisAvgMedicaidDayShare": 0.6625043357613597,
+          "hcrisFacilityCount": 45,
+          "hcrisNegativeMarginCount": 17,
+          "hcrisTotalBeds": 8070,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 20.95,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3460,14 +3474,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1965,
           "snfFacilityCount": 16,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 21,
-          "hcrisNegativeMarginCount": 8,
-          "hcrisTotalBeds": 3271,
-          "hcrisAvgMedicaidDayShare": 0.5743869098624883,
+          "hcrisFacilityCount": 22,
+          "hcrisNegativeMarginCount": 10,
+          "hcrisTotalBeds": 3436,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 30.92,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3485,14 +3499,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 240,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 339,
-          "hcrisAvgMedicaidDayShare": 0.5047405879838041,
+          "hcrisFacilityCount": 4,
+          "hcrisNegativeMarginCount": 2,
+          "hcrisTotalBeds": 459,
+          "hcrisAvgMedicaidDayShare": 0.3643880926130099,
           "snfBedsPer1kMembers": 12.97,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3510,14 +3524,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 74,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 205,
-          "hcrisAvgMedicaidDayShare": 0.5525276561158654,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 115,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 35.75,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3536,13 +3550,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 0,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 144,
-          "hcrisAvgMedicaidDayShare": 0.7632583998066231,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 10.35,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3563,11 +3577,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 201,
-          "hcrisAvgMedicaidDayShare": 0.5777770600230083,
+          "hcrisAvgMedicaidDayShare": 0.5247170038535646,
           "snfBedsPer1kMembers": 45.9,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3591,8 +3605,8 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": null,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
-            "HRSA_AHRF"
+            "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS"
           ]
         },
         {
@@ -3608,14 +3622,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 120,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 19,
-          "hcrisAvgMedicaidDayShare": 0.0036603221083455345,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 2,
+          "hcrisTotalBeds": 139,
+          "hcrisAvgMedicaidDayShare": 0.6628776838628194,
           "snfBedsPer1kMembers": 47.87,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3634,13 +3648,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.7138196338137904,
+          "hcrisAvgMedicaidDayShare": 0.6905614121108115,
           "snfBedsPer1kMembers": 16.17,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3658,14 +3672,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 79,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 208,
-          "hcrisAvgMedicaidDayShare": 0.504612554526496,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 104,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 11.33,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3686,11 +3700,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 273,
-          "hcrisAvgMedicaidDayShare": 0.7866661257386522,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 17.94,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3708,14 +3722,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 769,
           "snfFacilityCount": 6,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 10,
+          "hcrisFacilityCount": 11,
           "hcrisNegativeMarginCount": 6,
-          "hcrisTotalBeds": 1509,
-          "hcrisAvgMedicaidDayShare": 0.5954341086862798,
+          "hcrisTotalBeds": 1504,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 19.46,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3733,14 +3747,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 598,
           "snfFacilityCount": 5,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 7,
-          "hcrisNegativeMarginCount": 4,
-          "hcrisTotalBeds": 906,
-          "hcrisAvgMedicaidDayShare": 0.5921579087756735,
+          "hcrisFacilityCount": 5,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 682,
+          "hcrisAvgMedicaidDayShare": 0.39484214769587744,
           "snfBedsPer1kMembers": 24.61,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3758,14 +3772,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 3943,
           "snfFacilityCount": 30,
           "lowRatedSnfCount": 13,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 284,
-          "hcrisAvgMedicaidDayShare": 0.011050334272611746,
+          "hcrisFacilityCount": 44,
+          "hcrisNegativeMarginCount": 13,
+          "hcrisTotalBeds": 9041,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 13.87,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3786,11 +3800,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 200,
-          "hcrisAvgMedicaidDayShare": 0.8007507355179061,
+          "hcrisAvgMedicaidDayShare": 0.754592427181301,
           "snfBedsPer1kMembers": 34.5,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3811,11 +3825,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 9,
           "hcrisNegativeMarginCount": 3,
           "hcrisTotalBeds": 1305,
-          "hcrisAvgMedicaidDayShare": 0.5349340463316699,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 27.41,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3834,36 +3848,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 5,
-          "hcrisNegativeMarginCount": 5,
+          "hcrisNegativeMarginCount": 3,
           "hcrisTotalBeds": 606,
-          "hcrisAvgMedicaidDayShare": 0.6849498659783579,
+          "hcrisAvgMedicaidDayShare": 0.6710782987979261,
           "snfBedsPer1kMembers": 43.28,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
-            "CMS_HCRIS"
-          ]
-        },
-        {
-          "county": "JACKSONVILLE",
-          "countyKey": "JACKSONVILLE",
-          "fips": null,
-          "medicaidMembers": null,
-          "membersPeriod": null,
-          "membersSource": null,
-          "hpsaPrimaryCareCode": null,
-          "hpsaPrimaryCareLabel": null,
-          "hpsaVintage": null,
-          "certifiedSnfBeds": null,
-          "snfFacilityCount": null,
-          "lowRatedSnfCount": null,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": null,
-          "snfBedsPer1kMembers": null,
-          "sources": [
             "CMS_HCRIS"
           ]
         },
@@ -3880,37 +3872,15 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 97,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 157,
-          "hcrisAvgMedicaidDayShare": 0.6081267748737003,
-          "snfBedsPer1kMembers": 33.14,
-          "sources": [
-            "FL_ELIGIBILITY_REPORTS",
-            "HRSA_AHRF",
-            "CMS_PROVIDER_DATA",
-            "CMS_HCRIS"
-          ]
-        },
-        {
-          "county": "KERSHAW",
-          "countyKey": "KERSHAW",
-          "fips": null,
-          "medicaidMembers": null,
-          "membersPeriod": null,
-          "membersSource": null,
-          "hpsaPrimaryCareCode": null,
-          "hpsaPrimaryCareLabel": null,
-          "hpsaVintage": null,
-          "certifiedSnfBeds": null,
-          "snfFacilityCount": null,
-          "lowRatedSnfCount": null,
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 90,
-          "hcrisAvgMedicaidDayShare": 0.10709163346613546,
-          "snfBedsPer1kMembers": null,
+          "hcrisTotalBeds": 97,
+          "hcrisAvgMedicaidDayShare": 0.6691242526563613,
+          "snfBedsPer1kMembers": 33.14,
           "sources": [
+            "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
+            "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
         },
@@ -3930,11 +3900,11 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 60,
-          "hcrisAvgMedicaidDayShare": 0.5820069926420707,
+          "hcrisAvgMedicaidDayShare": 0.2450013051422605,
           "snfBedsPer1kMembers": 42.55,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3952,14 +3922,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1779,
           "snfFacilityCount": 17,
           "lowRatedSnfCount": 4,
-          "hcrisFacilityCount": 23,
-          "hcrisNegativeMarginCount": 9,
-          "hcrisTotalBeds": 3008,
-          "hcrisAvgMedicaidDayShare": 0.5964296324303886,
+          "hcrisFacilityCount": 24,
+          "hcrisNegativeMarginCount": 6,
+          "hcrisTotalBeds": 3054,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 27.43,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -3977,14 +3947,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 2177,
           "snfFacilityCount": 20,
           "lowRatedSnfCount": 8,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 75,
-          "hcrisAvgMedicaidDayShare": 0.3154870183562097,
+          "hcrisFacilityCount": 26,
+          "hcrisNegativeMarginCount": 15,
+          "hcrisTotalBeds": 4472,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 15.76,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4002,14 +3972,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1039,
           "snfFacilityCount": 8,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 12,
-          "hcrisNegativeMarginCount": 7,
-          "hcrisTotalBeds": 1823,
-          "hcrisAvgMedicaidDayShare": 0.5083196625263652,
+          "hcrisFacilityCount": 14,
+          "hcrisNegativeMarginCount": 8,
+          "hcrisTotalBeds": 2125,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 24.26,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4027,14 +3997,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 120,
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 2,
+          "hcrisFacilityCount": 1,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 240,
-          "hcrisAvgMedicaidDayShare": 0.6207730701031201,
+          "hcrisTotalBeds": 120,
+          "hcrisAvgMedicaidDayShare": 0.6013293872204163,
           "snfBedsPer1kMembers": 11.64,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4058,8 +4028,8 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": null,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
-            "HRSA_AHRF"
+            "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS"
           ]
         },
         {
@@ -4075,14 +4045,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 231,
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 4,
+          "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 296,
-          "hcrisAvgMedicaidDayShare": 0.7299460940226381,
+          "hcrisTotalBeds": 238,
+          "hcrisAvgMedicaidDayShare": 0.7361985453053754,
           "snfBedsPer1kMembers": 50.76,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4100,14 +4070,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1536,
           "snfFacilityCount": 12,
           "lowRatedSnfCount": 5,
-          "hcrisFacilityCount": 17,
-          "hcrisNegativeMarginCount": 7,
-          "hcrisTotalBeds": 2488,
-          "hcrisAvgMedicaidDayShare": 0.5879888417957171,
+          "hcrisFacilityCount": 16,
+          "hcrisNegativeMarginCount": 8,
+          "hcrisTotalBeds": 2257,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 27.61,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4126,13 +4096,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 11,
           "lowRatedSnfCount": 3,
           "hcrisFacilityCount": 16,
-          "hcrisNegativeMarginCount": 5,
+          "hcrisNegativeMarginCount": 3,
           "hcrisTotalBeds": 2591,
-          "hcrisAvgMedicaidDayShare": 0.5111631032680389,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 18.1,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4151,13 +4121,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 6,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 10,
-          "hcrisNegativeMarginCount": 5,
-          "hcrisTotalBeds": 1514,
-          "hcrisAvgMedicaidDayShare": 0.5666723643631748,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 1450,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 42.45,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4175,14 +4145,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 8281,
           "snfFacilityCount": 54,
           "lowRatedSnfCount": 11,
-          "hcrisFacilityCount": 2,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 90,
-          "hcrisAvgMedicaidDayShare": 0.12692307692307692,
+          "hcrisFacilityCount": 75,
+          "hcrisNegativeMarginCount": 25,
+          "hcrisTotalBeds": 15036,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 13.03,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4202,12 +4172,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 6,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 483,
-          "hcrisAvgMedicaidDayShare": 0.6960595522087776,
+          "hcrisTotalBeds": 486,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 29.22,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4228,34 +4198,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 0,
           "hcrisTotalBeds": 294,
-          "hcrisAvgMedicaidDayShare": 0.5256963716723199,
+          "hcrisAvgMedicaidDayShare": 0.5587134160237003,
           "snfBedsPer1kMembers": 22.65,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
-            "CMS_HCRIS"
-          ]
-        },
-        {
-          "county": "OCALA",
-          "countyKey": "OCALA",
-          "fips": null,
-          "medicaidMembers": null,
-          "membersPeriod": null,
-          "membersSource": null,
-          "hpsaPrimaryCareCode": null,
-          "hpsaPrimaryCareLabel": null,
-          "hpsaVintage": null,
-          "certifiedSnfBeds": null,
-          "snfFacilityCount": null,
-          "lowRatedSnfCount": null,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 98,
-          "hcrisAvgMedicaidDayShare": null,
-          "snfBedsPer1kMembers": null,
-          "sources": [
             "CMS_HCRIS"
           ]
         },
@@ -4272,14 +4220,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 899,
           "snfFacilityCount": 8,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 9,
-          "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 955,
-          "hcrisAvgMedicaidDayShare": 0.5016438217591421,
+          "hcrisFacilityCount": 12,
+          "hcrisNegativeMarginCount": 4,
+          "hcrisTotalBeds": 1313,
+          "hcrisAvgMedicaidDayShare": 0.5521469410992811,
           "snfBedsPer1kMembers": 32.69,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4299,12 +4247,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 2,
           "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 310,
-          "hcrisAvgMedicaidDayShare": 0.7145286891006719,
+          "hcrisTotalBeds": 305,
+          "hcrisAvgMedicaidDayShare": 0.6124289114088111,
           "snfBedsPer1kMembers": 20.79,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4322,14 +4270,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 4559,
           "snfFacilityCount": 36,
           "lowRatedSnfCount": 15,
-          "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
-          "hcrisTotalBeds": 0,
+          "hcrisFacilityCount": 51,
+          "hcrisNegativeMarginCount": 25,
+          "hcrisTotalBeds": 7640,
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 18.64,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4347,14 +4295,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1191,
           "snfFacilityCount": 10,
           "lowRatedSnfCount": 3,
-          "hcrisFacilityCount": 16,
-          "hcrisNegativeMarginCount": 10,
-          "hcrisTotalBeds": 2099,
-          "hcrisAvgMedicaidDayShare": 0.6449969175241757,
+          "hcrisFacilityCount": 15,
+          "hcrisNegativeMarginCount": 9,
+          "hcrisTotalBeds": 1905,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 11.34,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4372,14 +4320,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 6163,
           "snfFacilityCount": 54,
           "lowRatedSnfCount": 16,
-          "hcrisFacilityCount": 76,
-          "hcrisNegativeMarginCount": 43,
-          "hcrisTotalBeds": 11181,
-          "hcrisAvgMedicaidDayShare": 0.5152061889404131,
+          "hcrisFacilityCount": 73,
+          "hcrisNegativeMarginCount": 40,
+          "hcrisTotalBeds": 10980,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 28.16,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4397,14 +4345,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 2194,
           "snfFacilityCount": 18,
           "lowRatedSnfCount": 6,
-          "hcrisFacilityCount": 31,
-          "hcrisNegativeMarginCount": 19,
-          "hcrisTotalBeds": 3981,
-          "hcrisAvgMedicaidDayShare": 0.5895104459946302,
+          "hcrisFacilityCount": 26,
+          "hcrisNegativeMarginCount": 14,
+          "hcrisTotalBeds": 3545,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 21.58,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4422,14 +4370,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 7485,
           "snfFacilityCount": 65,
           "lowRatedSnfCount": 39,
-          "hcrisFacilityCount": 87,
-          "hcrisNegativeMarginCount": 52,
-          "hcrisTotalBeds": 11708,
-          "hcrisAvgMedicaidDayShare": 0.650759162946505,
+          "hcrisFacilityCount": 81,
+          "hcrisNegativeMarginCount": 50,
+          "hcrisTotalBeds": 11017,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 59.9,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4447,14 +4395,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 3174,
           "snfFacilityCount": 25,
           "lowRatedSnfCount": 16,
-          "hcrisFacilityCount": 36,
-          "hcrisNegativeMarginCount": 22,
-          "hcrisTotalBeds": 5319,
-          "hcrisAvgMedicaidDayShare": 0.6293750289011052,
+          "hcrisFacilityCount": 33,
+          "hcrisNegativeMarginCount": 13,
+          "hcrisTotalBeds": 5047,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 16.93,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4474,12 +4422,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 4,
           "hcrisNegativeMarginCount": 1,
-          "hcrisTotalBeds": 419,
-          "hcrisAvgMedicaidDayShare": 0.6670089679196708,
+          "hcrisTotalBeds": 409,
+          "hcrisAvgMedicaidDayShare": 0.5902629271849831,
           "snfBedsPer1kMembers": 15.81,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4497,14 +4445,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 410,
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 7,
+          "hcrisFacilityCount": 8,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 581,
-          "hcrisAvgMedicaidDayShare": 0.5363123971845419,
+          "hcrisTotalBeds": 600,
+          "hcrisAvgMedicaidDayShare": 0.4939764781621254,
           "snfBedsPer1kMembers": 16.88,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4523,13 +4471,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 30,
           "lowRatedSnfCount": 17,
           "hcrisFacilityCount": 37,
-          "hcrisNegativeMarginCount": 20,
-          "hcrisTotalBeds": 4798,
-          "hcrisAvgMedicaidDayShare": 0.5423443474290932,
+          "hcrisNegativeMarginCount": 21,
+          "hcrisTotalBeds": 4792,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 65.9,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4547,20 +4495,20 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1246,
           "snfFacilityCount": 10,
           "lowRatedSnfCount": 4,
-          "hcrisFacilityCount": 11,
+          "hcrisFacilityCount": 13,
           "hcrisNegativeMarginCount": 5,
-          "hcrisTotalBeds": 1467,
-          "hcrisAvgMedicaidDayShare": 0.5622097963929801,
+          "hcrisTotalBeds": 1394,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 22.57,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
         },
         {
-          "county": "ST JOHNS",
+          "county": "ST. JOHNS",
           "countyKey": "STJOHNS",
           "fips": "12109",
           "medicaidMembers": 21349,
@@ -4573,19 +4521,19 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 8,
           "lowRatedSnfCount": 2,
           "hcrisFacilityCount": 9,
-          "hcrisNegativeMarginCount": 6,
+          "hcrisNegativeMarginCount": 4,
           "hcrisTotalBeds": 1141,
-          "hcrisAvgMedicaidDayShare": 0.22734222948274185,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 33.73,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
         },
         {
-          "county": "ST LUCIE",
+          "county": "ST. LUCIE",
           "countyKey": "STLUCIE",
           "fips": "12111",
           "medicaidMembers": 69105,
@@ -4597,14 +4545,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 1140,
           "snfFacilityCount": 9,
           "lowRatedSnfCount": 2,
-          "hcrisFacilityCount": 16,
-          "hcrisNegativeMarginCount": 8,
-          "hcrisTotalBeds": 2282,
-          "hcrisAvgMedicaidDayShare": 0.5161669606114051,
+          "hcrisFacilityCount": 12,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 1847,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 16.5,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4622,14 +4570,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 428,
           "snfFacilityCount": 4,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 5,
+          "hcrisFacilityCount": 6,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 677,
-          "hcrisAvgMedicaidDayShare": 0.30028271509730625,
+          "hcrisTotalBeds": 737,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 35.75,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4647,14 +4595,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 401,
           "snfFacilityCount": 3,
           "lowRatedSnfCount": 1,
-          "hcrisFacilityCount": 4,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 461,
-          "hcrisAvgMedicaidDayShare": 0.6091757595497856,
+          "hcrisFacilityCount": 3,
+          "hcrisNegativeMarginCount": 3,
+          "hcrisTotalBeds": 401,
+          "hcrisAvgMedicaidDayShare": 0.6766716344592738,
           "snfBedsPer1kMembers": 34.26,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4674,12 +4622,12 @@ export const COUNTY_ACCESS_CONTEXT = {
           "lowRatedSnfCount": 1,
           "hcrisFacilityCount": 3,
           "hcrisNegativeMarginCount": 3,
-          "hcrisTotalBeds": 288,
-          "hcrisAvgMedicaidDayShare": 0.8943650394921481,
+          "hcrisTotalBeds": 170,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 22.41,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4703,8 +4651,8 @@ export const COUNTY_ACCESS_CONTEXT = {
           "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": null,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_HCRIS"
           ]
         },
@@ -4721,14 +4669,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 3427,
           "snfFacilityCount": 29,
           "lowRatedSnfCount": 4,
-          "hcrisFacilityCount": 41,
-          "hcrisNegativeMarginCount": 20,
-          "hcrisTotalBeds": 5373,
-          "hcrisAvgMedicaidDayShare": 0.5640418973965988,
+          "hcrisFacilityCount": 38,
+          "hcrisNegativeMarginCount": 14,
+          "hcrisTotalBeds": 5214,
+          "hcrisAvgMedicaidDayShare": null,
           "snfBedsPer1kMembers": 34.55,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4747,13 +4695,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 1,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 1,
-          "hcrisNegativeMarginCount": 0,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 120,
-          "hcrisAvgMedicaidDayShare": 0.6743820907617504,
+          "hcrisAvgMedicaidDayShare": 0.6951006456513483,
           "snfBedsPer1kMembers": 24.37,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4772,13 +4720,13 @@ export const COUNTY_ACCESS_CONTEXT = {
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
           "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
+          "hcrisNegativeMarginCount": 1,
           "hcrisTotalBeds": 357,
-          "hcrisAvgMedicaidDayShare": 0.21516114389468907,
+          "hcrisAvgMedicaidDayShare": 0.5415095314356564,
           "snfBedsPer1kMembers": 25.74,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
@@ -4796,14 +4744,14 @@ export const COUNTY_ACCESS_CONTEXT = {
           "certifiedSnfBeds": 214,
           "snfFacilityCount": 2,
           "lowRatedSnfCount": 0,
-          "hcrisFacilityCount": 3,
-          "hcrisNegativeMarginCount": 2,
-          "hcrisTotalBeds": 385,
-          "hcrisAvgMedicaidDayShare": 0.786429324100557,
+          "hcrisFacilityCount": 2,
+          "hcrisNegativeMarginCount": 1,
+          "hcrisTotalBeds": 205,
+          "hcrisAvgMedicaidDayShare": 0.7154125453862527,
           "snfBedsPer1kMembers": 39.66,
           "sources": [
-            "FL_ELIGIBILITY_REPORTS",
             "HRSA_AHRF",
+            "FL_ELIGIBILITY_REPORTS",
             "CMS_PROVIDER_DATA",
             "CMS_HCRIS"
           ]
